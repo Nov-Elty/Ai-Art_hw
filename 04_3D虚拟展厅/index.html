@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 虚拟展厅 · 《在生命有限的地方》单元四《芳草年年》</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="gallery3d.css" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="../03_芳草年年互动装置/art-engine.js"></script>
+</head>
+<body>
+  <!-- 3D 渲染容器 -->
+  <div id="scene-container"></div>
+
+  <!-- 顶部 HUD：展厅标识与小地图 -->
+  <div class="hud-top-left">
+    <div class="hud-badge">
+      <span class="seal">芳</span>
+      <div>
+        <div class="hud-title">《在生命有限的地方》· 3D 虚拟展厅</div>
+        <div class="hud-sub" id="zone-indicator">当前区域：单元四入口 · 万寿菊引路花径</div>
+      </div>
+    </div>
+    <div class="minimap-box">
+      <div class="minimap-title">展厅平面定位 · UNIT 04</div>
+      <canvas id="minimap-canvas" width="210" height="140"></canvas>
+    </div>
+  </div>
+
+  <!-- 右上角快捷传送与音效开关 -->
+  <div class="hud-top-right">
+    <button type="button" class="hud-btn" id="btn-tp-intro">① 亡灵节祭坛</button>
+    <button type="button" class="hud-btn" id="btn-tp-hourglass">② 生命刻度柱</button>
+    <button type="button" class="hud-btn" id="btn-tp-refs">③ 墓志铭展墙</button>
+    <button type="button" class="hud-btn" id="btn-tp-garden">④ 发光花海</button>
+    <button type="button" class="hud-btn" id="btn-tp-kiosk">⑤ 互动创作台</button>
+    <button type="button" class="hud-btn" id="btn-tp-wall">⑥ 记忆投影墙</button>
+    <button type="button" class="hud-btn hud-btn-sound" id="btn-toggle-sound">🔔 音效：开</button>
+    <a class="hud-btn hud-btn-accent" href="../03_芳草年年互动装置/index.html" target="_blank">↗ 2D装置</a>
+  </div>
+
+  <!-- 屏幕中央准星（含凝视唤醒进度环） -->
+  <div class="crosshair" id="crosshair" aria-hidden="true">
+    <svg class="gaze-svg" width="44" height="44" viewBox="0 0 44 44">
+      <circle class="gaze-track" cx="22" cy="22" r="18"></circle>
+      <circle class="gaze-progress" id="gaze-progress-circle" cx="22" cy="22" r="18"></circle>
+    </svg>
+    <div class="crosshair-dot"></div>
+  </div>
+
+  <!-- 底部交互提示条 -->
+  <div class="interact-prompt hidden" id="interact-prompt">
+    <span class="key-cap">E</span>
+    <span id="interact-label">查看展品</span>
+  </div>
+
+  <!-- 底部操作说明条 -->
+  <div class="hud-bottom-bar">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 漫游</span>
+    <span><kbd>鼠标</kbd> 环顾（点击锁定 / 拖拽转向）</span>
+    <span><kbd>凝视</kbd> 唤醒褪色记忆墙</span>
+    <span><kbd>E</kbd> 交互查看</span>
+    <span><kbd>ESC</kbd> 释放鼠标</span>
+  </div>
+
+  <!-- 入场引导遮罩 -->
+  <div class="welcome-overlay" id="welcome-overlay">
+    <div class="welcome-card">
+      <p class="welcome-eyebrow">VISUAL ART & COMPUTATIONAL AESTHETICS · 2026</p>
+      <h1>芳草年年</h1>
+      <p class="welcome-sub">《在生命有限的地方》 · 第四单元 3D 沉浸式交互展厅</p>
+      <p class="welcome-desc">
+        依据课程给定展厅平面图最右侧拐角区域构筑，融合五重感官交互体验：<br />
+        <strong>① 900个月生命刻度柱</strong> · <strong>② 声波化花创作台</strong> · <strong>③ 3D 发光芳草花海</strong> · <strong>④ 凝视即留存的褪色记忆墙</strong> · <strong>⑤ 来自米特兰的回信</strong>。
+      </p>
+      <div class="welcome-keys">
+        <div><strong>WASD / 鼠标</strong><span>第一人称漫游与穿过花海</span></div>
+        <div><strong>凝视卡片</strong><span>阻止遗忘 · 唤醒褪色记忆</span></div>
+        <div><strong>E 键交互</strong><span>生命刻度 · 声波创作 · 献花</span></div>
+      </div>
+      <button type="button" class="btn-enter" id="btn-enter-gallery">踏上万寿菊花径 · 进入展厅 →</button>
+    </div>
+  </div>
+
+  <!-- 展品 / 记忆墙卡片详情弹窗 -->
+  <div class="modal-overlay hidden" id="exhibit-modal">
+    <div class="exhibit-dialog">
+      <button type="button" class="close-btn" id="btn-close-exhibit">✕</button>
+      <div class="exhibit-layout">
+        <div class="exhibit-visual-wrap">
+          <img id="exhibit-img" src="" alt="展品高清视图" />
+        </div>
+        <div class="exhibit-info">
+          <span class="exhibit-cat" id="exhibit-cat">第一幕 · 文化导入</span>
+          <h2 id="exhibit-title"></h2>
+          <p class="exhibit-meta" id="exhibit-meta"></p>
+          <p class="exhibit-desc" id="exhibit-desc"></p>
+          <div class="exhibit-actions">
+            <button type="button" class="btn-flower hidden" id="btn-3d-flower">🌼 献一朵万寿菊（唤醒记忆）<span id="flower-num">0</span></button>
+            <button type="button" class="btn-resume" id="btn-resume-walk">继续漫游 (ESC)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 【亮点3】900个月的生命刻度弹窗 -->
+  <div class="modal-overlay hidden" id="hourglass-modal">
+    <div class="hourglass-dialog">
+      <button type="button" class="close-btn" id="btn-close-hourglass">✕</button>
+      <div class="hg-header">
+        <div>
+          <p class="kiosk-eyebrow">THE FINITE TICKER · 900 个月的生命刻度</p>
+          <h2>假如人生有 75 年，一共是 900 个月</h2>
+        </div>
+        <label class="hg-age-box">
+          <span>你今年</span>
+          <input type="number" id="hg-age-input" min="1" max="74" value="21" />
+          <span>岁</span>
+        </label>
+      </div>
+      <div class="hg-stats" id="hg-stats">
+        你已经走过 <strong>252</strong> 个月，余下约 <strong>648</strong> 个月。点击任意一颗未来的星格，写下你想留住的心愿。
+      </div>
+      <div class="hg-grid" id="hg-grid"></div>
+      <div class="hg-footer">
+        <div class="hg-legend">
+          <span><i class="lg-past"></i>已度过的时光</span>
+          <span><i class="lg-now"></i>此刻正在呼吸的本月</span>
+          <span><i class="lg-future"></i>尚可点亮的未来（点击选择）</span>
+        </div>
+        <div class="hg-selected-bar">
+          <span id="hg-selected-info">点击上方任意一颗未来的月格，带它去写下你的墓志铭</span>
+          <button type="button" class="btn-enter btn-sm-enter" id="btn-hg-to-kiosk">带着这颗星去写墓志铭 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 【亮点2+4】中央互动触摸台弹窗（含声波化花） -->
+  <div class="modal-overlay hidden" id="kiosk-modal">
+    <div class="kiosk-dialog">
+      <button type="button" class="close-btn" id="btn-close-kiosk">✕</button>
+      <div class="kiosk-grid">
+        <div class="kiosk-form">
+          <p class="kiosk-eyebrow">INTERACTIVE KIOSK · 声波化花与墓志铭创作台</p>
+          <h2>写下你的墓志铭</h2>
+          <p class="kiosk-tip">提交后将同时：<strong>① 挂上 3D 记忆投影墙</strong> · <strong>② 在庭院破土长出一株 3D 发光花</strong> · <strong>③ 收到一封米特兰回信</strong>。</p>
+
+          <label class="k-label">
+            <span>墓志铭内容</span>
+            <textarea id="k-text" rows="2" maxlength="70" placeholder="写下一句想被世界记住的话…"></textarea>
+          </label>
+          <div class="k-samples">
+            <button type="button" class="k-chip" data-t="春风吹过的地方，我曾认真爱过这人间。">诗意</button>
+            <button type="button" class="k-chip" data-t="假寐，盖以诱敌。">幽默</button>
+            <button type="button" class="k-chip" data-t="别哭，去吃顿热腾腾的炒饭吧！">烟火</button>
+          </div>
+
+          <!-- 声波化花控件 -->
+          <div class="voice-box">
+            <div class="voice-top">
+              <span class="voice-title">🎙 声波化花（用声音长出专属年轮花）</span>
+              <span class="voice-status" id="voice-status">未采集</span>
+            </div>
+            <div class="voice-controls">
+              <button type="button" class="btn-voice" id="btn-record-voice">● 录制 3 秒声音化花</button>
+              <button type="button" class="k-st-btn" id="btn-mock-voice">✦ 模拟声纹演示</button>
+              <button type="button" class="k-st-btn" id="btn-clear-voice">清除声纹</button>
+            </div>
+            <canvas id="voice-wave-canvas" width="420" height="36"></canvas>
+          </div>
+
+          <div class="k-row">
+            <label class="k-label">
+              <span>落款署名</span>
+              <input type="text" id="k-author" maxlength="14" placeholder="一位路过的生者" />
+            </label>
+            <label class="k-label">
+              <span>意象画风</span>
+              <select id="k-theme">
+                <option value="marigold">万寿菊与新芽</option>
+                <option value="ink">水墨涟漪</option>
+                <option value="cosmos">微光星轨</option>
+                <option value="mountain">远山流云</option>
+                <option value="collage">烟火拼贴</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="k-row">
+            <label class="k-label">
+              <span>纸张肌理</span>
+              <select id="k-paper">
+                <option value="rice">宣纸米白</option>
+                <option value="kraft">复古牛皮</option>
+                <option value="moss">芳草淡青</option>
+                <option value="night">暗夜鎏金</option>
+              </select>
+            </label>
+            <label class="k-label">
+              <span>排版风格</span>
+              <select id="k-layout">
+                <option value="postcard">手账明信片</option>
+                <option value="monument">居中碑铭</option>
+                <option value="vertical">竖排诗签</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="k-stickers">
+            <span>拼贴：</span>
+            <button type="button" class="k-st-btn" data-st="marigold">🌼</button>
+            <button type="button" class="k-st-btn" data-st="sprout">🌿</button>
+            <button type="button" class="k-st-btn" data-st="seal">印</button>
+            <button type="button" class="k-st-btn" data-st="stamp">✉</button>
+            <button type="button" class="k-st-btn" data-st="candle">🕯</button>
+            <button type="button" class="k-st-btn" id="k-st-clear">清空</button>
+          </div>
+
+          <div class="k-actions">
+            <button type="button" class="btn-enter btn-k-submit" id="btn-k-publish">🌼 种下花朵并点亮 3D 记忆墙</button>
+            <button type="button" class="btn-resume" id="btn-k-download">↓ PNG</button>
+          </div>
+        </div>
+
+        <div class="kiosk-preview">
+          <canvas id="kiosk-canvas" width="900" height="1200"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 【亮点5】来自米特兰的回信 · 盲盒交换弹窗 -->
+  <div class="modal-overlay hidden" id="letter-modal">
+    <div class="letter-dialog">
+      <!-- 未拆封状态 -->
+      <div class="envelope-closed" id="envelope-closed">
+        <p class="letter-eyebrow">A LETTER FROM MICTLAN</p>
+        <h2>你收到了一封来自米特兰的回信</h2>
+        <p class="letter-sub">你的墓志铭已化作庭院里的一株发光花，并点亮在 3D 记忆墙上。<br />作为回礼，一位跨越时空的同行者为你留下了一句话。</p>
+        <button type="button" class="wax-seal-btn" id="btn-open-letter" title="点击火漆印拆信">
+          <span>芳</span>
+          <small>点击拆信</small>
+        </button>
+      </div>
+      <!-- 已拆封状态 -->
+      <div class="envelope-opened hidden" id="envelope-opened">
+        <p class="letter-eyebrow">✦ 来自米特兰的共鸣回信 ✦</p>
+        <blockquote id="letter-quote"></blockquote>
+        <p class="letter-from" id="letter-from"></p>
+        <p class="letter-blessing" id="letter-blessing"></p>
+        <button type="button" class="btn-enter" id="btn-letter-done">收好回信 · 去看看刚长出的花与记忆墙 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="gallery3d.js"></script>
+</body>
+</html>

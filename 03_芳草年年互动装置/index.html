@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>芳草年年 · 我的墓志铭 | 《在生命有限的地方》单元四互动装置</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- p5.js 用于背景万寿菊微光氛围与生成艺术支持（离线时自动无缝降级至原生 Canvas） -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.2/lib/p5.min.js" defer></script>
+</head>
+<body class="mode-studio">
+  <!-- 背景飘落花瓣/微光层 -->
+  <div id="ambient-bg" aria-hidden="true"></div>
+
+  <!-- 顶部极简美术馆导航 -->
+  <header class="top-nav" id="top-nav">
+    <div class="brand">
+      <span class="brand-seal" aria-hidden="true">芳</span>
+      <div class="brand-text">
+        <div class="brand-title">芳草年年 · 我的墓志铭</div>
+        <div class="brand-sub">《在生命有限的地方》单元四互动装置</div>
+      </div>
+    </div>
+
+    <nav class="view-switcher" role="tablist" aria-label="视图切换">
+      <button class="nav-pill active" data-view="studio" role="tab" aria-selected="true">
+        <span class="dot"></span>创作台 · 触摸屏
+      </button>
+      <button class="nav-pill" data-view="wall" role="tab" aria-selected="false">
+        <span class="dot"></span>记忆墙 · 展厅投影
+        <span class="wall-count" id="nav-wall-count">10</span>
+      </button>
+      <button class="nav-pill" data-view="guide" role="tab" aria-selected="false">
+        <span class="dot"></span>策展导览
+      </button>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn-ghost btn-sm" id="btn-ai-config" title="可选配置大模型文生图接口">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 5.8L20 10.7l-5.1 3.7 1.9 5.8L12 16.5l-4.8 3.7 1.9-5.8L4 10.7l6.1-1.9L12 3z"/></svg>
+        <span id="ai-status-label">AI 文生图</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="main-container">
+    <!-- ==================== 视图 1：创作台（触摸屏视角） ==================== -->
+    <section class="view-section active" id="view-studio">
+      <div class="studio-grid">
+        <!-- 左侧：四步创作控制面板 -->
+        <aside class="control-panel">
+          <div class="panel-intro">
+            <p class="eyebrow">UNIT 04 · EPITAPH WORKSHOP</p>
+            <h1>如果遗忘才是终点，<br />你希望如何被记住？</h1>
+            <p class="intro-desc">写下一句属于自己的墓志铭，系统将把文字转译为专属意象画作，并可自由拼贴装饰，留存在展厅的「芳草年年」记忆墙上。</p>
+          </div>
+
+          <!-- Step 1: 写下墓志铭 -->
+          <div class="control-card">
+            <div class="step-header">
+              <span class="step-num">01</span>
+              <h2>写下你的墓志铭</h2>
+              <button class="btn-link" id="btn-draw-prompt" type="button">✦ 抽一张灵感签</button>
+            </div>
+            <div class="prompt-banner hidden" id="prompt-banner">
+              <span class="prompt-tag">灵感签</span>
+              <span id="prompt-text"></span>
+            </div>
+            <textarea
+              id="input-epitaph"
+              rows="3"
+              maxlength="80"
+              placeholder="例如：野火烧不尽，春风吹又生。 / 假寐，盖以诱敌。 / 我爱吃炒饭！"
+            ></textarea>
+            <div class="input-meta-row">
+              <div class="sample-chips">
+                <button type="button" class="chip-btn" data-sample="春风吹过的地方，我曾认真爱过这人间。">诗意示例</button>
+                <button type="button" class="chip-btn" data-sample="假寐，盖以诱敌。">幽默示例</button>
+                <button type="button" class="chip-btn" data-sample="别哭，去吃顿热腾腾的炒饭吧！">烟火示例</button>
+              </div>
+              <span class="char-count"><span id="char-current">0</span>/80</span>
+            </div>
+            <div class="author-row">
+              <label class="inline-field">
+                <span>落款 / 署名</span>
+                <input type="text" id="input-author" maxlength="16" placeholder="一位路过的生者" />
+              </label>
+              <label class="inline-field">
+                <span>情绪标签</span>
+                <select id="input-tag">
+                  <option value="诗意哲思">诗意哲思</option>
+                  <option value="幽默烟火">幽默烟火</option>
+                  <option value="温柔告别">温柔告别</option>
+                  <option value="热烈当下">热烈当下</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Step 2: 意象与配图生成 -->
+          <div class="control-card">
+            <div class="step-header">
+              <span class="step-num">02</span>
+              <h2>生成意象配图</h2>
+              <span class="auto-badge" id="auto-theme-badge">已智能匹配：万寿菊</span>
+            </div>
+            <div class="theme-grid" id="theme-selector">
+              <button type="button" class="theme-btn active" data-theme="marigold">
+                <span class="swatch swatch-marigold"></span>万寿菊与新芽
+              </button>
+              <button type="button" class="theme-btn" data-theme="ink">
+                <span class="swatch swatch-ink"></span>水墨涟漪
+              </button>
+              <button type="button" class="theme-btn" data-theme="cosmos">
+                <span class="swatch swatch-cosmos"></span>微光星轨
+              </button>
+              <button type="button" class="theme-btn" data-theme="mountain">
+                <span class="swatch swatch-mountain"></span>远山流云
+              </button>
+              <button type="button" class="theme-btn" data-theme="collage">
+                <span class="swatch swatch-collage"></span>烟火拼贴
+              </button>
+            </div>
+            <div class="gen-actions">
+              <button type="button" class="btn-secondary" id="btn-regenerate">
+                ↻ 重新生成构图
+              </button>
+              <button type="button" class="btn-ai" id="btn-ai-generate">
+                ✦ AI 文生图生成
+              </button>
+            </div>
+            <p class="hint-text" id="gen-hint">默认采用内置 p5.js/Canvas 算法引擎，根据文字实时生成独一无二的意象画面；点击右上角可接入外部文生图 API。</p>
+          </div>
+
+          <!-- Step 3: 纸张、排版与手作拼贴 -->
+          <div class="control-card">
+            <div class="step-header">
+              <span class="step-num">03</span>
+              <h2>纸张与手作拼贴</h2>
+              <button type="button" class="btn-link danger-link" id="btn-clear-stickers">清空贴纸</button>
+            </div>
+
+            <div class="sub-row">
+              <span class="sub-label">纸张肌理</span>
+              <div class="pill-group" id="paper-selector">
+                <button type="button" class="mini-pill active" data-paper="rice">宣纸米白</button>
+                <button type="button" class="mini-pill" data-paper="kraft">复古牛皮</button>
+                <button type="button" class="mini-pill" data-paper="moss">芳草淡青</button>
+                <button type="button" class="mini-pill" data-paper="night">暗夜鎏金</button>
+              </div>
+            </div>
+
+            <div class="sub-row">
+              <span class="sub-label">排版样式</span>
+              <div class="pill-group" id="layout-selector">
+                <button type="button" class="mini-pill active" data-layout="postcard">手账明信片</button>
+                <button type="button" class="mini-pill" data-layout="monument">居中碑铭</button>
+                <button type="button" class="mini-pill" data-layout="vertical">竖排诗签</button>
+              </div>
+            </div>
+
+            <div class="sub-row">
+              <span class="sub-label">点击添加贴纸（画布上可自由拖拽、双击删除）</span>
+              <div class="sticker-tray" id="sticker-tray">
+                <button type="button" class="sticker-item" data-sticker="marigold" title="万寿菊">🌼<span>万寿菊</span></button>
+                <button type="button" class="sticker-item" data-sticker="petal" title="飘落花瓣">🍂<span>花瓣</span></button>
+                <button type="button" class="sticker-item" data-sticker="sprout" title="芳草新芽">🌿<span>新芽</span></button>
+                <button type="button" class="sticker-item" data-sticker="seal" title="芳草年年朱砂印">印<span>朱砂印</span></button>
+                <button type="button" class="sticker-item" data-sticker="stamp" title="米特兰来信邮票">✉<span>邮票</span></button>
+                <button type="button" class="sticker-item" data-sticker="tape" title="和纸胶带">▭<span>胶带</span></button>
+                <button type="button" class="sticker-item" data-sticker="candle" title="亡灵节烛火">🕯<span>烛火</span></button>
+                <button type="button" class="sticker-item" data-sticker="star" title="星芒">✦<span>星芒</span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 4: 提交上墙与下载 -->
+          <div class="action-bar">
+            <button type="button" class="btn-primary btn-lg" id="btn-publish">
+              <span>种下这株芳草 · 贴上记忆墙</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+            <button type="button" class="btn-outline" id="btn-download">
+              ↓ 保存高清纪念卡 (PNG)
+            </button>
+          </div>
+        </aside>
+
+        <!-- 右侧：实时高清卡片预览台 -->
+        <div class="canvas-stage">
+          <div class="stage-frame">
+            <div class="stage-toolbar">
+              <span class="stage-caption">实时卡片预览 · 支持直接拖拽拼贴元素</span>
+              <div class="sticker-controls hidden" id="active-sticker-controls">
+                <span>已选中贴纸：</span>
+                <button type="button" class="tool-mini" id="btn-sticker-smaller" title="缩小">A-</button>
+                <button type="button" class="tool-mini" id="btn-sticker-larger" title="放大">A+</button>
+                <button type="button" class="tool-mini" id="btn-sticker-rotate" title="旋转">↻</button>
+                <button type="button" class="tool-mini danger" id="btn-sticker-delete" title="删除">✕</button>
+              </div>
+            </div>
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="epitaph-canvas" width="900" height="1200"></canvas>
+              <div class="ai-loading-overlay hidden" id="ai-loading">
+                <div class="spinner"></div>
+                <p>正在生成专属意象画作…</p>
+              </div>
+            </div>
+            <div class="stage-footnote">
+              <span>「野火烧不尽，春风吹又生」</span>
+              <span>《在生命有限的地方》 · 单元四互动装置</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：记忆墙（展厅大屏投影视角） ==================== -->
+    <section class="view-section" id="view-wall">
+      <div class="wall-header">
+        <div class="wall-title-group">
+          <p class="eyebrow wall-eyebrow">EXHIBITION PROJECTION WALL · 展厅投影墙视图</p>
+          <h2>芳草年年 · 公共记忆墙</h2>
+          <p class="wall-subtitle">每一句墓志铭都是一朵不灭的万寿菊。点击任意卡片阅读全文，或为它献上一朵花。</p>
+        </div>
+        <div class="wall-controls">
+          <div class="filter-pills" id="wall-filters">
+            <button type="button" class="filter-pill active" data-filter="all">全部留痕</button>
+            <button type="button" class="filter-pill" data-filter="观众共创">观众共创</button>
+            <button type="button" class="filter-pill" data-filter="诗意哲思">诗意哲思</button>
+            <button type="button" class="filter-pill" data-filter="幽默烟火">幽默烟火</button>
+          </div>
+          <button type="button" class="btn-wall-action" id="btn-fullscreen-wall">
+            ⛶ 沉浸投影模式
+          </button>
+          <button type="button" class="btn-wall-primary" id="btn-go-create">
+            ＋ 我也要写一句
+          </button>
+        </div>
+      </div>
+
+      <div class="memory-masonry" id="memory-wall-grid">
+        <!-- 由 JS 动态渲染卡片 -->
+      </div>
+    </section>
+
+    <!-- ==================== 视图 3：策展导览（单元四脉络） ==================== -->
+    <section class="view-section" id="view-guide">
+      <div class="guide-wrapper">
+        <div class="guide-hero">
+          <p class="eyebrow">UNIT 04 CURATORIAL STATEMENT · 单元四策展导览</p>
+          <h1>芳草年年</h1>
+          <p class="guide-quote">“野火烧不尽，春风吹又生。”</p>
+          <p class="guide-lead">
+            在经历了前三个单元对临终自述、生者追忆与死亡美学的凝视之后，单元四将沉重、肃穆的观展情绪温柔托起。我们借由墨西哥亡灵节的循环生死观，穿过古今中外的文学铭文与普通人的鲜活自白，邀请每一位观众回到当下——以一句墓志铭，与有限的生命达成和解。
+          </p>
+        </div>
+
+        <div class="acts-grid">
+          <article class="act-card">
+            <div class="act-num">第一幕 · 文化导入</div>
+            <h3>遗忘才是真正的终点</h3>
+            <p>源自阿兹特克古老宇宙观与墨西哥亡灵节：死亡不是毁灭，而是前往米特兰的旅程。橙黄色的万寿菊（Cempasúchil）铺成引路花径，烛火与照片照亮归途——只要还有人记得，灵魂便从未真正消逝。</p>
+            <ul class="act-list">
+              <li>《博尔贾手抄本》阿兹特克生死循环图像</li>
+              <li>墨西哥城传统亡灵节家庭祭坛（Ofrenda）与万寿菊花路</li>
+              <li>电影《寻梦环游记》万寿菊花瓣桥设定解析</li>
+            </ul>
+          </article>
+
+          <article class="act-card">
+            <div class="act-num">第二幕 · 灵感参考</div>
+            <h3>别人如何与世界道别</h3>
+            <p>为了消解面对“墓志铭”时的沉重与陌生，展墙并置了两组形成鲜明张力的书写：一边是济慈、史铁生、萧伯纳的诗意与豁达，另一边是当代普通人在展厅留下的幽默与烟火气。</p>
+            <ul class="act-list">
+              <li>史铁生：“死是一个必然会降临的节日。”</li>
+              <li>萧伯纳：“我就知道，如果我活得够久，这种事迟早会发生。”</li>
+              <li>普通观众手迹：“假寐，盖以诱敌。” / “我爱吃炒饭！”</li>
+            </ul>
+          </article>
+
+          <article class="act-card act-highlight">
+            <div class="act-num">第三幕 · 核心互动</div>
+            <h3>种下你的一株芳草</h3>
+            <p>观众在互动台写下自己的墓志铭，算法或大模型将文字转译为意象画作，再经由亲手拼贴装饰，汇入展厅的《芳草年年》公共记忆墙。每一次驻足与书写，都是对“如何活在当下”的重新确认。</p>
+            <button type="button" class="btn-primary" id="btn-guide-start">前往互动创作台 →</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 沉浸投影模式退出悬浮按钮 -->
+  <button type="button" class="exit-projection-btn hidden" id="btn-exit-projection">
+    退出沉浸投影 (ESC)
+  </button>
+
+  <!-- 卡片放大阅读与献花弹窗 -->
+  <div class="modal-backdrop hidden" id="card-modal">
+    <div class="modal-dialog card-modal-dialog">
+      <button type="button" class="modal-close" id="btn-close-card-modal" aria-label="关闭">✕</button>
+      <div class="card-modal-body">
+        <div class="card-modal-visual">
+          <img id="modal-card-img" src="" alt="墓志铭卡片" />
+        </div>
+        <div class="card-modal-info">
+          <span class="modal-tag" id="modal-card-tag">诗意哲思</span>
+          <blockquote id="modal-card-text"></blockquote>
+          <div class="modal-author" id="modal-card-author"></div>
+          <div class="modal-date" id="modal-card-date"></div>
+          <p class="modal-note" id="modal-card-note"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn-flower" id="btn-give-flower">
+              🌼 献一朵万寿菊 <span id="modal-flower-count">0</span>
+            </button>
+            <button type="button" class="btn-outline btn-sm" id="btn-modal-download">↓ 保存此卡</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 文生图 API 配置弹窗 -->
+  <div class="modal-backdrop hidden" id="ai-modal">
+    <div class="modal-dialog ai-modal-dialog">
+      <button type="button" class="modal-close" id="btn-close-ai-modal" aria-label="关闭">✕</button>
+      <h3>可选配置：接入大模型文生图 API</h3>
+      <p class="modal-desc">
+        本装置默认内置 <strong>p5.js / Canvas 意象生成引擎</strong>，无需联网或 API Key 即可稳定演示。如需在演示时调用外部文生图大模型（支持 OpenAI 兼容的 <code>/v1/images/generations</code> 接口），可在此填入配置（仅保存在本地浏览器）。
+      </p>
+      <div class="form-stack">
+        <label>
+          <span>接口地址 (Endpoint)</span>
+          <input type="url" id="ai-endpoint" placeholder="https://api.openai.com/v1/images/generations" />
+        </label>
+        <label>
+          <span>模型名称 (Model)</span>
+          <input type="text" id="ai-model" placeholder="dall-e-3 或 black-forest-labs/FLUX.1-schnell" />
+        </label>
+        <label>
+          <span>API Key</span>
+          <input type="password" id="ai-key" placeholder="sk-..." />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="btn-clear-ai">恢复内置算法引擎</button>
+        <button type="button" class="btn-primary" id="btn-save-ai">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="art-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
