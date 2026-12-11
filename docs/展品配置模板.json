@@ -1,0 +1,37 @@
+{
+  "id": "sample-new-exhibit",
+  "unit": "remembrance",
+  "title": "待补展品标题",
+  "author": "",
+  "year": "",
+  "description": "简短展签文字。",
+  "text": "填写原文节选与策展解读。",
+  "type": "comparison",
+  "status": "candidate",
+  "category": "候选对照",
+  "source": "填写原始馆藏记录、出处或作者授权凭证",
+  "license": "待核验",
+  "warning": null,
+  "media": [
+    {
+      "kind": "image",
+      "url": "assets/remembrance/record.webp",
+      "label": "记录图像",
+      "category": "真实记录"
+    },
+    {
+      "kind": "image",
+      "url": "assets/remembrance/interpretation.webp",
+      "label": "视觉联想",
+      "category": "AIGC"
+    }
+  ],
+  "display": {
+    "wall": "north",
+    "along": 0.32,
+    "side": 1,
+    "y": 1.6,
+    "width": 2.4,
+    "height": 1.42
+  }
+}

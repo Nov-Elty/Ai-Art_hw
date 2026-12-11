@@ -5,3 +5,8 @@ desktop.ini
 .vscode/
 .idea/
 node_modules/
+dist/
+.env
+var/
+.npm-cache/
+test-results/

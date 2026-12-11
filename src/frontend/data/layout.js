@@ -1,0 +1,133 @@
+export const calibration = {
+  xOrigin: 5, zOrigin: 79, pixelsPerX: (1055 - 5) / 45, pixelsPerZ: (261 - 79) / 8.6,
+  imageWidth: 1078, imageHeight: 374
+};
+
+export const point = ([x, z]) => [
+  (x - calibration.xOrigin) / calibration.pixelsPerX,
+  (z - calibration.zOrigin) / calibration.pixelsPerZ
+];
+
+export const pixel = ([x, z]) => [
+  x * calibration.pixelsPerX + calibration.xOrigin,
+  z * calibration.pixelsPerZ + calibration.zOrigin
+];
+
+const wall = (id, points, settings = {}) => ({ id, points: points.map(point), thickness: .18, height: 3.65, ...settings });
+const display = { height: 2.86, thickness: .13 };
+const annex = { thickness: .22 };
+const curve = (id, start, segments, settings = display) => {
+  const points = [start];
+  for (const [b, c, d] of segments) {
+    const a = points.at(-1);
+    for (let i = 1; i <= 36; i++) {
+      const t = i / 36, s = 1 - t;
+      points.push(a.map((v, axis) => s**3*v + 3*s*s*t*b[axis] + 3*s*t*t*c[axis] + t**3*d[axis]));
+    }
+  }
+  return wall(id, points, settings);
+};
+
+const pillar = (id, at, dimensions) => ({ id, at: point(at), dimensions });
+const fixture = (id, at, dimensions, style, angle = 0) => ({ id, at: point(at), dimensions, style, angle });
+const area = (id, a, b, label) => ({id, a: point(a), b: point(b), label: point(label)});
+const view = (id, title, at, towards, pitch = 0) => ({ id, title, at: point(at), towards: point(towards), pitch });
+
+export const layout = {
+  width: 45, depth: 8.6, ceiling: 3.65, eye: 1.64, radius: .23, speed: 2.18,
+  bounds: [point([5, 62]), point([1042, 340])],
+  gridAxes: [5, 213, 421, 631, 840, 1055].map(x => point([x, 79])[0]),
+  doors: [
+    ['entrance', [18, 271], [48, 271]],
+    ['secondary', [389, 271], [413, 271]],
+    ['exit', [644, 271], [677, 271]],
+    ['west-portal-a', [99, 200], [126, 177]],
+    ['west-portal-b', [140, 161], [163, 137]],
+    ['third', [584, 167], [607, 114]]
+  ].map(([id,a,b]) => ({id,a:point(a),b:point(b)})),
+  walls: [
+    wall('north', [[5,62],[1042,62]], annex),
+    wall('west', [[5,62],[5,271]], annex),
+    wall('east', [[1042,62],[1042,271]], annex),
+    wall('corridor-west', [[5,271],[5,340]], annex),
+    wall('corridor-east', [[1042,271],[1042,340]], annex),
+    wall('corridor-south', [[5,340],[1042,340]], annex),
+    wall('south-west', [[5,271],[18,271]], annex),
+    wall('south-a', [[48,271],[389,271]], annex),
+    wall('south-b', [[413,271],[644,271]], annex),
+    wall('south-c', [[677,271],[1042,271]], annex),
+    wall('intro', [[59,239],[99,200]], {...display, thickness:.20, finish:'slate'}),
+    wall('portal-pier', [[126,177],[140,161]], display),
+    wall('portal-return', [[163,137],[206,77]], display),
+    wall('storage', [[59,239],[59,251],[72,251],[72,271],[97,271],[97,204],[115,204]], annex),
+    curve('west-display', [8,143], [[[53,160],[14,194],[22,253]]], {...display, height:1.0}),
+    curve('upper-west', [241,63], [[[220,68],[207,94],[221,119]], [[201,108],[184,107],[163,137]]]),
+    curve('upper-arc-a', [374,63], [[[403,63],[425,93],[411,124]]]),
+    curve('upper-arc-b', [421,124], [[[403,82],[440,53],[469,63]], [[525,67],[530,142],[455,157]]]),
+    wall('upper-cabinet', [[505,137],[505,154],[455,157]], {...display,height:.95}),
+    curve('lower-first', [116,206], [[[116,236],[112,263],[137,263]], [[173,263],[250,263],[286,263]], [[309,263],[308,240],[308,206]]]),
+    curve('lower-arc', [268,157], [[[292,170],[323,189],[377,169]]]),
+    curve('lower-return', [268,157], [[[282,164],[302,184],[308,206]]]),
+    wall('lower-brace', [[325,204],[376,169]], display),
+    wall('equipment', [[308,271],[308,204],[328,204],[328,271]], annex),
+    wall('equipment-east', [[371,271],[371,204],[388,204],[388,271]], annex),
+    wall('equipment-door', [[328,204],[371,204]], {...annex, finish:'door'}),
+    wall('lower-second', [[428,197],[428,268],[515,268],[515,196]], display),
+    wall('lower-second-end', [[515,203],[538,203],[538,271]], annex),
+    wall('third-diagonal-south', [[540,265],[584,167]], {...display, finish:'chalk'}),
+    wall('third-diagonal-north', [[607,114],[622,79]], {...display, finish:'chalk'}),
+    wall('third-south-return', [[540,267],[620,267],[620,264],[638,264],[638,235]], display),
+    wall('utility', [[679,270],[679,233],[724,233]], {...annex, finish:'door'}),
+    wall('restrooms', [[724,271],[724,202],[954,202],[954,271]], annex),
+    wall('restrooms-inner-a', [[793,202],[793,271]], annex),
+    wall('restrooms-inner-b', [[835,202],[835,271]], annex),
+    curve('east-display', [955,247], [[[963,270],[976,270],[995,270]], [[1026,270],[1040,261],[1040,237]]])
+  ],
+  columns: [
+    ...[5,213,421,631,840,1050].map((x,i) => pillar('north-' + i,[Math.min(x,1037),67],[.78,3.65,.96])),
+    ...[5,213,421,631,840,1042].map((x,i) => pillar('south-' + i,[x,271],[.78,3.65,.76])),
+    ...[5,108,213,318,421,526,631,736,840,941,1042].map((x,i) => pillar('corridor-' + i,[x,336],[.82,3.65,.76]))
+  ],
+  enclosed: [
+    [[59,239],[97,203],[97,271],[72,271],[72,251],[59,251]],
+    [[308,204],[388,204],[388,271],[308,271]],
+    [[679,233],[724,233],[724,271],[679,271]],
+    [[724,202],[954,202],[954,271],[724,271]]
+  ].map(points => points.map(point)),
+  fixtures: [
+    fixture('desk',[200,226],[1.48,1.01,.67],'reading'),
+    fixture('case',[480,239],[1.58,1.13,.68],'glass'),
+    fixture('memory-case',[310,94],[1.52,1.13,.58],'glass'),
+    fixture('portrait-bench',[350,113],[1.65,.45,.46],'bench'),
+    fixture('comparison-bench',[745,124],[1.82,.44,.51],'bench'),
+    fixture('conversation-bench',[948,161],[1.8,.44,.46],'bench',-.18),
+    fixture('east-planter',[1007,184],[.51,.53,.51],'plant'),
+    fixture('west-planter',[878,83],[.48,.53,.48],'plant')
+  ],
+  areas: [
+    area('entrance',[5,62],[160,271],[58,117]),
+    area('remembrance',[160,62],[539,271],[333,142]),
+    area('unit3',[539,62],[845,271],[718,155]),
+    area('unit4',[845,62],[1042,271],[965,145])
+  ],
+  views: [
+    view('entrance','入口与主视觉',[44,174],[79,219],.06),
+    view('shared','空梁落月共享通道',[248,146],[426,145],.035),
+    view('unit1','空梁落月的阅读台',[191,178],[205,249],-.035),
+    view('unit2','空梁落月的照片与物件',[312,132],[265,68],-.015),
+    view('curve','弧形展墙',[397,158],[472,111],.02),
+    view('third','落红如雨入口',[575,137],[709,101],.025),
+    view('wall','芳草年年留言墙',[923,145],[939,63],.035),
+    view('wall-close','留言墙近处',[931,131],[939,63],.045),
+    view('exit','原建筑过道',[619,306],[654,270]),
+    view('cover','落红如雨展品与芳草年年',[667,151],[755,91],.07),
+    view('catalogue','落红如雨对照展品',[700,117],[700,63],.01),
+    view('media','空梁落月影音候选',[469,220],[469,268],0),
+    view('audio','空梁落月声音样件',[458,106],[459,62],0),
+    view('video','落红如雨影像样件',[810,114],[810,62],0),
+    view('first-note','留言墙首张便签',[878,118],[878,62],.2)
+  ],
+  memory: { wall:'north', along:.902, y:1.81, side:1, width:6.5, height:2.44, columns:9, rows:3 },
+  poster: {wall:'intro', along:.51, y:1.65, side:-1, width:2.10, height:2.04},
+  trackRows: [103,239,319].map(z => point([5,z])[1])
+};
