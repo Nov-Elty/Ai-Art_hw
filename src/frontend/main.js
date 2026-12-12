@@ -8,6 +8,7 @@ import {createWalker} from './walker.js';
 import {makeMap} from './minimap.js';
 import {createNoteService,createMultiplayerService,createChatService} from './services.js';
 import {createNoteWall} from './note-wall.js';
+import {createUnit4Installations} from './unit4-installations.js';
 import {createVisitorLayer} from './visitors.js';
 import {createCatalogue,noteUI} from './catalogue.js';
 import {$,button,el} from './dom.js';
@@ -45,7 +46,7 @@ $('app').innerHTML=`
         <button id="settings" class="hud-button">设置</button>
       </div>
     </header>
-    <div id="reticle" aria-hidden="true"></div>
+    <div id="reticle" aria-hidden="true"><svg id="gaze-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/></svg></div>
     <button id="interaction" class="interaction" hidden></button>
     <div id="toast" class="toast" role="status" hidden></div>
     <button id="chat-toggle" class="chat-toggle hud-button">聊天室 <span>＋</span></button>
@@ -75,7 +76,7 @@ if(exhibition.cover) coverImage.src=asset(exhibition.cover);
 const canvasFallback=()=>cover.classList.add('cover-fallback');
 coverImage.onerror=canvasFallback;
 const reportProgress=(pct,label)=>{$('progress').value=pct;$('load-label').textContent=label;};
-let world,walker,notes,wall,visitorLayer,drawMap;
+let world,walker,notes,wall,unit4,visitorLayer,drawMap;
 let entered=false,top=false,hideHud=false,mapVisible=true,nickname='',action=null,zone='',toastTimer;
 let interactionMode=null;
 const debugControls=debug;
@@ -99,16 +100,28 @@ function block() {
   walker?.pause();$('interaction').hidden=true;$('resume').hidden=true;
 }
 
+function onNotePublished(note) {
+  unit4?.sproutFlower(note);
+  unit4?.igniteNextStar();
+  toast('✦ 海报已贴上记忆墙，花海为你绽放了一朵新花');
+}
+
 function activate() {
   if(!entered || top || catalogue.isOpen || !$('chat').hidden)return;
   const target=world.gaze();
   if(!target)return;
+  if(target.kind==='star') {
+    unit4?.igniteStar(target.star);
+    return;
+  }
   interactionMode=walker.dragMode?'drag':'lock';
   block();
   if(target.kind==='preface')catalogue.preface();
   if(target.kind==='exhibit')catalogue.exhibit(target.item);
-  if(target.kind==='wall')notes.wall(nickname,()=>toast('便签已贴到墙上'));
-  if(target.kind==='note')notes.read(target.note,()=>notes.wall(nickname,()=>toast('便签已贴到墙上')));
+  if(target.kind==='wall')notes.wall(nickname,onNotePublished);
+  if(target.kind==='workshop')notes.editor(nickname,onNotePublished);
+  if(target.kind==='note')notes.read(target.note,()=>notes.wall(nickname,onNotePublished));
+  if(target.kind==='flower')notes.read(target.note);
 }
 
 function closeInteraction() {
@@ -271,9 +284,11 @@ async function start() {
   await new Promise(requestAnimationFrame);
   if(!params.has('white')){
     addDisplays(world);wall=createNoteWall(world);
+    unit4=createUnit4Installations(world,{onToast:toast});
     notes=noteUI(catalogue,createNoteService(),wall.per,(all,page,id)=>wall.render(all,page,id));
     await notes.ready;
-  } else notes={wall(){},read(){}};
+    unit4.populateMeadow(notes.getNotes());
+  } else notes={wall(){},read(){},editor(){},getNotes:()=>[]};
   visitorLayer=createVisitorLayer(world.scene,multiplayer);
   multiplayer.connect();
   const requested=layout.views.find(v=>v.id===params.get('view'));
@@ -287,7 +302,15 @@ async function start() {
   function frame(now){
     const dt=Math.min(.045,(now-last)/1000);last=now;
     if(entered){
-      walker.update(dt);visitorLayer.update(dt,now);wall?.tick(now);
+      walker.update(dt);visitorLayer.update(dt,now);wall?.tick(now,dt);unit4?.tick(now,dt,world.camera.position);
+      if(wall){
+        const prog=wall.getAwakenProgress();
+        const ring=$('gaze-ring');
+        if(ring){
+          ring.classList.toggle('active',prog>0.02);
+          ring.style.setProperty('--p',String(prog));
+        }
+      }
       canvas.classList.toggle('drag-mode',walker.active && walker.dragMode);
       $('drag-hint').hidden=!(walker.active && walker.dragMode);
       if(now-lastGaze>65){
@@ -296,6 +319,7 @@ async function start() {
         const next=areaAt(world.camera.position.x,world.camera.position.z);
         if(next!==zone){zone=next;$('zone').textContent=units[zone].title;}
         action=top||catalogue.isOpen||!$('chat').hidden?null:world.gaze();
+        wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
         if(action)$('interaction').textContent='E  ·  '+action.title;
         if(mapVisible)drawMap(world.camera);

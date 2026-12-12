@@ -156,7 +156,7 @@ export function addDisplays(world) {
       const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,w,h)=>{
         ctx.fillStyle='#ede7d9';ctx.fillRect(0,0,w,h);ctx.fillStyle=ink;
         ctx.font='37px '+serif;ctx.fillText(item.title,30,66);
-        ctx.font='24px '+sans;ctx.textAlign='right';ctx.fillText(item.status==='candidate'?'候选陈列':'占位图像',714,66);
+        ctx.font='24px '+sans;ctx.textAlign='right';ctx.fillText(item.status==='confirmed'?(item.category||'典藏展陈'):item.status==='candidate'?'候选陈列':'占位图像',714,66);
       }));
       label.position.set(0,-h/2-.14,.025);group.add(label);
       world.scene.add(group);world.targets.push(group); trackSpot(world.scene,group,'#ffebd2',17,item.type==='comparison');

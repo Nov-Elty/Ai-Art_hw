@@ -585,6 +585,236 @@ textarea#input-epitaph:focus {
 .swatch-cosmos { background: linear-gradient(135deg, #1b2436, #d9a441); }
 .swatch-mountain { background: linear-gradient(135deg, #5d8a74, #274236); }
 .swatch-collage { background: linear-gradient(135deg, #e86f4c, #4f8a8b); }
+.swatch-winter { background: linear-gradient(135deg, #3c546e, #f2b451); }
+
+/* 白话转译与 Prompt 框 */
+.translation-box {
+  background: rgba(47, 82, 62, 0.045);
+  border: 1px solid rgba(47, 82, 62, 0.14);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trans-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--moss);
+  margin-bottom: 3px;
+}
+
+.trans-text {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.prompt-edit {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid rgba(47, 82, 62, 0.16);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #3a443e;
+  background: #fffdf9;
+}
+
+/* 开源字体选择网格 */
+.font-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.font-card {
+  border: 1px solid rgba(47, 82, 62, 0.18);
+  background: #fffdf9;
+  border-radius: 9px;
+  padding: 8px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink-primary);
+  transition: all 0.2s ease;
+}
+
+.font-card strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.font-card span {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.font-card:hover {
+  border-color: var(--marigold);
+}
+
+.font-card.active {
+  border-color: var(--marigold);
+  background: var(--marigold-soft);
+}
+
+.inline-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inline-slider-row .sub-label {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.inline-slider-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--marigold);
+}
+
+.slider-val {
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+  min-width: 38px;
+  text-align: right;
+}
+
+/* 舞台顶部模式切换与全功能涂鸦画板工具栏 */
+.stage-mode-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mode-tabs {
+  display: inline-flex;
+  background: rgba(47, 82, 62, 0.08);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.mode-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mode-tab.active {
+  background: var(--moss);
+  color: #fffdf8;
+  box-shadow: 0 3px 10px rgba(47, 82, 62, 0.25);
+}
+
+.doodle-toolbar {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid rgba(224, 123, 34, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-soft);
+}
+
+.doodle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brush-group,
+.doodle-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.brush-btn {
+  border: 1px solid rgba(47, 82, 62, 0.18);
+  background: #fffdf9;
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.brush-btn.active {
+  background: var(--marigold);
+  border-color: var(--marigold);
+  color: #fff;
+  font-weight: 600;
+}
+
+.color-palette {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.color-dot:hover {
+  transform: scale(1.15);
+}
+
+.color-dot.active {
+  border-color: var(--marigold);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--marigold);
+}
+
+#doodle-custom-color {
+  width: 24px;
+  height: 24px;
+  border: none;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.brush-size-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ink-secondary);
+}
+
+.brush-size-wrap input[type="range"] {
+  width: 84px;
+  accent-color: var(--marigold);
+}
 
 .gen-actions {
   display: grid;

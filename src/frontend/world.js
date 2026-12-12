@@ -39,7 +39,7 @@ export function makeWorld(canvas,white=false) {
     topCamera.up.set(0,0,-1); topCamera.position.set(x,22,z); topCamera.lookAt(x,0,z); topCamera.updateProjectionMatrix();
     return {width:w/a*100,height:d/h*100};
   }
-  function gaze(max=3.6) {
+  function gaze(max=4.8) {
     if(top) return null;
     ray.setFromCamera(center,camera); ray.far=max;
     const hits=ray.intersectObjects([architecture.arch,architecture.fittings,...targets],true);
