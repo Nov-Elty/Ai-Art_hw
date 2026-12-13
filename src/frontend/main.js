@@ -63,6 +63,7 @@ $('app').innerHTML=`
     </aside>
     <aside id="map-panel" class="map-panel" aria-label="展馆小地图"><div><span>展厅平面</span><button id="map-button" class="quiet" aria-label="查看平面图">展开</button></div><canvas id="map" role="img" aria-label="展厅结构和参观者位置"></canvas></aside>
     <div id="resume" class="resume" hidden><button id="continue" class="primary">继续漫游</button><button id="resume-settings" class="quiet">操作与设置</button></div>
+    <div id="touch-joy" class="touch-joy" aria-label="移动摇杆" hidden><div id="touch-knob" class="touch-knob"></div></div>
     <p id="drag-hint" class="drag-hint" hidden>拖动鼠标环视 · Esc 暂停</p>
   </div>
   <div id="debug" class="debug" hidden>
@@ -222,6 +223,38 @@ $('help').onclick=()=>controls('help');
 $('interaction').onclick=()=>activate();
 $('map-button').onclick=()=>setTop(true);
 
+const touchJoy=$('touch-joy'), touchKnob=$('touch-knob');
+let joyPointerId=null;
+function updateTouchJoy(e){
+  const rect=touchJoy.getBoundingClientRect();
+  const cx=rect.left+rect.width/2, cy=rect.top+rect.height/2;
+  const maxR=rect.width*0.38;
+  let dx=e.clientX-cx, dy=e.clientY-cy;
+  const dist=Math.hypot(dx,dy);
+  if(dist>maxR){dx=dx/dist*maxR; dy=dy/dist*maxR;}
+  touchKnob.style.transform=`translate(${dx}px, ${dy}px)`;
+  walker?.setJoy(-dy/maxR, dx/maxR);
+}
+function resetTouchJoy(){
+  joyPointerId=null;
+  touchKnob.style.transform='translate(0px, 0px)';
+  walker?.setJoy(0,0);
+}
+touchJoy.addEventListener('pointerdown',e=>{
+  if(joyPointerId!==null)return;
+  e.stopPropagation();
+  joyPointerId=e.pointerId;
+  touchJoy.setPointerCapture(e.pointerId);
+  updateTouchJoy(e);
+});
+touchJoy.addEventListener('pointermove',e=>{
+  if(e.pointerId!==joyPointerId)return;
+  e.stopPropagation();
+  updateTouchJoy(e);
+});
+touchJoy.addEventListener('pointerup',e=>{ if(e.pointerId===joyPointerId) resetTouchJoy(); });
+touchJoy.addEventListener('pointercancel',e=>{ if(e.pointerId===joyPointerId) resetTouchJoy(); });
+
 const overlay=referenceImage();overlay.id='plan-reference';overlay.hidden=true;overlay.className='plan-reference';
 $('app').append(overlay);
 function fitReference() {
@@ -326,7 +359,9 @@ async function start() {
         }
       }
       canvas.classList.toggle('drag-mode',walker.active && walker.dragMode);
-      $('drag-hint').hidden=!(walker.active && walker.dragMode);
+      const showTouch=walker.isTouch && walker.active && !top && !catalogue.isOpen && $('chat').hidden && !worldOnly;
+      touchJoy.hidden=!showTouch;
+      $('drag-hint').hidden=!(walker.active && walker.dragMode) || walker.isTouch;
       if(now-lastGaze>65){
         lastGaze=now;
         if(debugControls)$('pose').value=[world.camera.position.x,world.camera.position.z,world.camera.rotation.y].map(n=>n.toFixed(3)).join(', ');
@@ -335,7 +370,7 @@ async function start() {
         action=top||catalogue.isOpen||!$('chat').hidden?null:world.gaze();
         wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
-        if(action)$('interaction').textContent='E  ·  '+action.title;
+        if(action)$('interaction').textContent=(walker.isTouch?'点击  ·  ':'E  ·  ')+action.title;
         if(mapVisible)drawMap(world.camera);
       }
       if(walker.active && now-poseAt>100) {
