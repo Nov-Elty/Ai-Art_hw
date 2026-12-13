@@ -20,28 +20,32 @@ const worldOnly=params.has('capture');
 $('app').innerHTML=`
   <canvas id="world" tabindex="-1" aria-label="三维展厅"></canvas>
   <section id="landing" class="landing" aria-labelledby="exhibition-title">
-    <div class="cover" id="cover"><div class="cover-caption"><span>虚拟展厅</span><span>场景预览</span></div></div>
+    <figure class="cover" id="cover"><figcaption class="cover-caption">虚拟展厅实景</figcaption></figure>
     <div class="invitation">
-      <p class="institution">北京大学<br>视觉艺术与计算美学</p>
+      <p class="institution">北京大学<br>视觉艺术与计算美学课程展览</p>
       <div class="intro">
         <h1 id="exhibition-title">在生命<br>有限的地方</h1>
         <p class="subtitle">${exhibition.subtitle}</p>
         <p class="intro-copy">${exhibition.intro}</p>
         <form id="entrance-form">
+          <div class="entrance-actions">
+            <button id="enter" class="primary entrance-button" disabled>准备展厅 <span aria-hidden="true">↗</span></button>
+            <button id="landing-catalogue" type="button" class="quiet landing-catalogue">浏览展品图录</button>
+          </div>
           <label class="nickname" for="nickname"><span>参观昵称</span><input id="nickname" maxlength="18" placeholder="选填" autocomplete="off"></label>
-          <button id="enter" class="primary entrance-button" disabled>准备展厅 <span aria-hidden="true">↗</span></button>
         </form>
         <div class="loading" id="loading"><progress id="progress" max="100" value="0" aria-label="资源加载进度"></progress><span id="load-label" role="status">正在准备展厅</span></div>
       </div>
       <p class="keys-line"><span>W A S D</span> 移动 <i></i><span>鼠标</span> 环视 <i></i><span>E</span> 打开或关闭展品</p>
     </div>
-    <div class="landing-index" aria-label="展览单元">${Object.values(units).filter(u=>u.number).map(u=>`<div><span>${u.number}</span><strong>${u.title}</strong></div>`).join('')}</div>
+    <div class="landing-index" aria-label="展览单元">${Object.values(units).filter(u=>u.number).map(u=>`<div><strong>${u.title}</strong><span>${u.cue}</span></div>`).join('')}</div>
   </section>
   <div id="hud" hidden>
     <header class="hud-top">
       <div class="room-label"><p>${exhibition.title}</p><h2 id="zone">入口与主视觉</h2></div>
       <div class="toolbar">
         <span id="connection" class="status-pill">${demo?'本地演示':'单机参观'}</span>
+        <button id="gallery-catalogue" class="hud-button">展品图录</button>
         <button id="help" class="hud-button">帮助</button>
         <button id="settings" class="hud-button">设置</button>
       </div>
@@ -66,7 +70,7 @@ $('app').innerHTML=`
     <label><input id="underlay" type="checkbox" checked>原图叠加</label>
     <select id="views" aria-label="验收机位"><option value="">选择验收机位</option></select>
   </div>
-  <dialog id="dialog" class="catalogue"><button class="close quiet" aria-label="关闭窗口">关闭 <span aria-hidden="true">×</span></button><div class="dialog-content"></div></dialog>
+  <dialog id="dialog" class="catalogue" aria-labelledby="dialog-title"><div class="dialog-bar"><button class="close quiet" aria-label="关闭窗口">关闭 <span aria-hidden="true">×</span></button></div><div class="dialog-content"></div></dialog>
 `;
 const canvas=$('world'),hud=$('hud'), landing=$('landing');
 const cover=$('cover');
@@ -88,6 +92,14 @@ const catalogue=createCatalogue($('dialog'),()=>{
   refreshResume();
 });
 $('dialog').querySelector('.close').addEventListener('click',closeInteraction);
+$('landing-catalogue').onclick=()=>catalogue.index();
+$('gallery-catalogue').onclick=openCollection;
+function openCollection(){
+  if(!walker || top || catalogue.isOpen)return;
+  $('chat').hidden=true;$('chat-toggle').hidden=false;
+  interactionMode=walker.active ? (walker.dragMode?'drag':'lock') : null;
+  block();catalogue.index(zone==='unit3'?3:zone==='unit4'?4:1);
+}
 const chat=createChatService({demo}), multiplayer=createMultiplayerService({demo});
 if(multiplayer.onlineCount!==null)$('online').textContent='在线人数 '+multiplayer.onlineCount;
 
@@ -143,7 +155,7 @@ function controls(page='pause') {
   const panel=catalogue.open(exhibition.title,page==='help'?'参观指南':page==='settings'?'设置':'漫游已暂停');
   if(page!=='settings') {
     const keys=el('dl','controls-list');
-    for(const [key,description] of [['W A S D','沿地面移动'],['鼠标','环视展厅'],['E 或点击','打开或关闭展品图录'],['Esc','退出鼠标锁定并暂停'],['H','切换参观界面'],['C','打开聊天室'],['M','切换小地图']]){
+    for(const [key,description] of [['W A S D','沿地面移动'],['鼠标','环视展厅'],['E 或点击','打开或关闭当前展品'],['I','浏览展品图录'],['Esc','退出鼠标锁定并暂停'],['H','切换参观界面'],['C','打开聊天室'],['M','切换小地图']]){
       keys.append(el('dt','',key),el('dd','',description));
     }
     panel.append(keys);
@@ -256,6 +268,7 @@ document.addEventListener('keydown',e=>{
   }
   if(!$('chat').hidden || top)return;
   if(e.code==='KeyE')activate();
+  if(e.code==='KeyI')openCollection();
   if(e.code==='KeyH'){hideHud=!hideHud;syncHud();}
   if(e.code==='KeyM'){mapVisible=!mapVisible;syncHud();}
   if(e.code==='KeyC')openChat();
@@ -296,6 +309,7 @@ async function start() {
   if(debugControls || worldOnly){enter();setTop(params.has('plan')); if(worldOnly)$('debug').hidden=true;}
   if(params.has('bare'))overlay.hidden=true;
   reportProgress(100,'展厅已准备好');
+  $('loading').hidden=true;
   $('enter').disabled=false;$('enter').firstChild.textContent='进入展览 ';
   if(!exhibition.cover || !coverImage.complete || !coverImage.naturalWidth)canvasFallback();
   let last=performance.now(),lastGaze=0,poseAt=0;

@@ -1,13 +1,15 @@
 import * as T from 'three';
 import {layout} from './data/layout.js';
 import {exhibition,units} from './data/exhibition.js';
-import exhibits from './data/exhibits.json';
+import {displays} from './data/collection.js';
 import {asset,wallMount} from './spatial.js';
 import {box} from './architecture.js';
 
 export const serif='"Noto Serif CJK SC","Songti SC",STSong,SimSun,serif';
 export const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
-const ink='#33382f';
+const ink='#30312e';
+const sage='#526258';
+const rust='#8a493e';
 
 export function textLines(ctx, text, width) {
   const result=[];
@@ -54,16 +56,25 @@ const frame=new T.MeshStandardMaterial({color:'#706352',roughness:.72});
 const brass=new T.MeshStandardMaterial({color:'#a49b83',roughness:.58,metalness:.24});
 const paper=new T.MeshStandardMaterial({color:'#d8c6a9',roughness:1});
 
-function catalogueMap(item) {
+function catalogueMap(item,atDesk=false) {
   return canvasMap(1200,720,(ctx,w,h)=>{
-    ctx.fillStyle=item.type==='video'?'#373a33':'#ece7db';ctx.fillRect(0,0,w,h);
-    ctx.fillStyle=item.type==='video'?'#e4dac7':ink;ctx.textBaseline='top';
-    ctx.font='27px '+sans;ctx.fillText(units[item.unit].title+'    /    '+item.category,67,66);
-    ctx.globalAlpha=.35;ctx.fillRect(67,125,w-134,1);ctx.globalAlpha=1;
-    ctx.font='78px '+serif;paragraph(ctx,item.title,67,183,w-134,95,2);
-    ctx.font='32px '+sans;paragraph(ctx,item.description,68,401,w-136,54,3);
-    ctx.font='24px '+sans;
-    ctx.fillText(item.type==='audio'?'试听声音样件':item.type==='video'?'查看影音资料':'阅读展签',68,633);
+    const archive=item.unit==='remembrance';
+    ctx.fillStyle=archive?'#f4f0e5':'#ece7db';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle=item.unit==='unit3'?rust:sage;ctx.textBaseline='top';
+    ctx.font='29px '+sans;
+    ctx.fillText(atDesk?'阅读台　/　一封信的读法':[units[item.unit].title,item.part && item.id.replace('part-','')].filter(Boolean).join('　/　'),66,56);
+    ctx.fillRect(66,120,w-132,2);
+    ctx.fillStyle=ink;ctx.font=(item.title.length>22?'57':'73')+'px '+serif;
+    const title=textLines(ctx,item.title,w-132);
+    paragraph(ctx,item.title,66,161,w-132,85,3);
+    const start=179+Math.min(title.length,3)*85;
+    const body=item.archive
+      ? Object.entries(item.archive).map(([label,value])=>label+'　'+value).join('\n')
+      : atDesk ? '写信人　这封信是谁写的？\n收件人　信里怎样称呼对方？\n手　迹　留意写下和涂改的地方。' : item.description;
+    ctx.font=(item.archive || atDesk?'39':'33')+'px '+sans;
+    paragraph(ctx,body,68,start,w-136,57,item.archive || atDesk?4:5);
+    ctx.fillStyle=sage;ctx.font='25px '+sans;
+    if(item.year)ctx.fillText(item.year,68,644);
   });
 }
 
@@ -92,11 +103,61 @@ function trackSpot(scene,group,color='#ffe7c5',intensity=14,shadows=false) {
 
 export function addDisplays(world) {
   const loader=new T.TextureLoader();
-  function mapped(path,target) {
+  function mapped(path,target,fit=false) {
     loader.load(asset(path),map=>{
       map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
       target.material.map?.dispose();target.material.map=map;target.material.needsUpdate=true;
+      if(fit){
+        const ratio=map.image.width/map.image.height;
+        const {width,height}=target.geometry.parameters;
+        target.scale.set(Math.min(1,height*ratio/width),Math.min(1,width/ratio/height),1);
+      }
     },undefined,()=>{ target.userData.failedAsset=path; });
+  }
+  function addComparison(item,group,w,h) {
+    const panelWidth=(w-.38)/2;
+    item.media.forEach((image,index)=>{
+      const x=(index-.5)*(panelWidth+.38);
+      group.add(box(panelWidth,h,.035,frame,x,.13,.026));
+      const mount=printPlane(panelWidth-.08,h-.09,canvasMap(4,4,(ctx)=>{
+        ctx.fillStyle='#f0e6d2';ctx.fillRect(0,0,4,4);
+      }));
+      mount.position.set(x,.13,.047);group.add(mount);
+      const picture=printPlane(panelWidth-.22,h-.30,null,{color:'#ffffff'});
+      picture.position.set(x,.18,.05);group.add(picture);mapped(image.url,picture,true);
+      const caption=printPlane(panelWidth-.12,.17,canvasMap(900,75,(ctx)=>{
+        ctx.font='45px '+sans;ctx.fillStyle=ink;ctx.textAlign='center';
+        ctx.fillText(image.label,450,54);
+      }),{transparent:true,depthWrite:false});
+      caption.position.set(x,.13-h/2+.12,.052);group.add(caption);
+    });
+    const label=printPlane(w*.84,.49,canvasMap(1560,200,(ctx,cw,ch)=>{
+      ctx.fillStyle='#f4ede0';ctx.fillRect(0,0,cw,ch);
+      ctx.fillStyle=rust;ctx.fillRect(0,0,10,ch);
+      ctx.font='35px '+sans;ctx.fillText('《莎乐美》与观看',43,53);
+      ctx.fillStyle=ink;ctx.font='29px '+sans;
+      paragraph(ctx,'先沿《孔雀裙》的长裙轮廓向下看。羽眼纹渐渐占据画面，人物的视线仍悬在上方。\n再移向《高潮》：大片空白隔开两张脸，飘起的发丝把目光带回即将发生的接触。\n画在同一部戏剧里的两个瞬间，你在哪一幅前停得更久？',43,100,cw-86,35);
+    }));
+    label.position.set(0,-h/2-.16,.046);group.add(label);
+    world.scene.add(group);world.targets.push(group);
+    trackSpot(world.scene,group,'#ffdfbb',22);
+  }
+  function addInscription(item,group,w,h) {
+    const isKeats=item.id==='part-4-01';
+    const map=canvasMap(1320,Math.round(1320*h/w),(ctx,cw,ch)=>{
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle=sage;ctx.font='42px '+sans;
+      ctx.fillText(isKeats?'约翰·济慈　/　临终拟定的碑文':'沈从文　/　听涛山墓碑',cw/2,ch*.17);
+      ctx.fillStyle=ink;ctx.font=isKeats?'italic 112px Georgia,serif':'82px '+serif;
+      const lines=item.inscription.split('\n');
+      lines.forEach((line,index)=>ctx.fillText(line,cw/2,ch*.52+(index-(lines.length-1)/2)*122));
+      ctx.fillStyle=sage;ctx.font='38px '+sans;
+      ctx.fillText(isKeats?'此地长眠者，声名水上书':'转身到留言墙，留下一句话',cw/2,ch*.88);
+    });
+    const letters=printPlane(w,h,map,{transparent:true,depthWrite:false});
+    letters.position.z=.022;group.add(letters);
+    world.scene.add(group);world.targets.push(group);
+    trackSpot(world.scene,group,'#fff4dd',16);
   }
   const hero=mounted(layout.poster);
   hero.userData.action={kind:'preface',title:'阅读展览前言'};
@@ -116,7 +177,7 @@ export function addDisplays(world) {
   const board=attachPanel(world,hero,layout.poster.width,layout.poster.height,poster,brass);
   if(exhibition.poster) mapped(exhibition.poster,board);
   trackSpot(world.scene,hero);
-  for(const item of exhibits) {
+  for(const item of displays) {
     const data=item.display;
     const action={kind:'exhibit',item,title:item.title};
     if(data.fixture) {
@@ -124,11 +185,14 @@ export function addDisplays(world) {
       const top=fixture.dimensions[1];
       const visible=new T.Group(); visible.userData.action=action;
       if(fixture.style==='reading'){
-        const sheet=printPlane(.90,.52,catalogueMap(item));
-        sheet.rotation.x=-Math.PI/2;sheet.position.set(0,top+.015,.025);
+        const sheet=printPlane(1.22,.61,catalogueMap(item,true));
+        sheet.rotation.x=-Math.PI/2;sheet.rotateZ(Math.PI);sheet.position.set(0,top+.015,.025);
         visible.add(sheet);
         const image=(item.media ?? []).find(m=>m.kind==='image');
-        if(image && !item.warning)mapped(image.url,sheet);
+        if(image && !item.warning)mapped(image.url,sheet,true);
+        const focus=new T.Group();
+        group.getWorldPosition(focus.position);focus.position.y+=top;
+        trackSpot(world.scene,focus,'#fff4dd',11);
       } else {
         const pages=box(.42,.032,.28,paper,-.15,top-.307,0);
         pages.rotation.y=.15;visible.add(pages);
@@ -142,7 +206,9 @@ export function addDisplays(world) {
     }
     const group=mounted(data);group.userData.action=action;
     const w=data.width ?? 1.6,h=data.height ?? 1.1;
-    const images=item.warning?[]:(item.media ?? []).filter(m=>m.kind==='image').slice(0,3);
+    if(item.id==='salome'){addComparison(item,group,w,h);continue;}
+    if(item.inscription){addInscription(item,group,w,h);continue;}
+    const images=item.warning || item.part ? [] : (item.media ?? []).filter(m=>m.kind==='image').slice(0,3);
     if(images.length) {
       const gap=.065,pw=(w-gap*(images.length-1))/images.length;
       const mat=new T.MeshStandardMaterial({color:'#c3b29a',roughness:.86});
@@ -151,7 +217,7 @@ export function addDisplays(world) {
         group.add(box(pw,h,.047,frame,x,0,.026));
         group.add(box(pw-.065,h-.066,.012,mat,x,0,.052));
         const picture=printPlane(pw-.22,h-.24,canvasMap(64,64,(ctx)=>{ctx.fillStyle='#b5aa94';ctx.fillRect(0,0,64,64);}));
-        picture.position.set(x,0,.061);group.add(picture);mapped(img.url,picture);
+        picture.position.set(x,0,.061);group.add(picture);mapped(img.url,picture,true);
       });
       const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,w,h)=>{
         ctx.fillStyle='#ede7d9';ctx.fillRect(0,0,w,h);ctx.fillStyle=ink;
@@ -162,7 +228,7 @@ export function addDisplays(world) {
       world.scene.add(group);world.targets.push(group); trackSpot(world.scene,group,'#ffebd2',17,item.type==='comparison');
     } else {
       attachPanel(world,group,w,h,catalogueMap(item),item.type==='video'?frame:paper);
-      trackSpot(world.scene,group);
+      trackSpot(world.scene,group,item.unit==='unit3'?'#ffe0bd':'#fff0d7',item.unit==='remembrance'?9:15);
     }
   }
   const signs=[
@@ -176,7 +242,7 @@ export function addDisplays(world) {
   for(const [id,data] of signs) {
     const group=mounted(data);
     const map=canvasMap(860,194,(ctx)=>{
-      ctx.fillStyle='#4b5043';ctx.font='27px '+sans;ctx.fillText(units[id].number,10,55);
+      ctx.fillStyle=id==='unit3'?rust:sage;ctx.font='27px '+sans;ctx.fillText(units[id].number,10,55);
       ctx.font='82px '+serif;ctx.fillText(units[id].title,7,162);
     });
     group.add(printPlane(1.98,.44,map,{transparent:true,depthWrite:false}));

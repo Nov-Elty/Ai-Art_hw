@@ -153,7 +153,7 @@ export const CONTEMPORARY_SCANS = [
     code: 'U4-S01',
     title: '「假寐，盖以诱敌」',
     quote: '假寐，盖以诱敌。',
-    url: 'assets/unit4/scans/scan_01_jiamei.jpg',
+    url: '01_展品清单与数据台账/照片素材/便签扫描档案/scan_01_jiamei.jpg',
     desc: '以举重若轻的古文冷幽默消解死亡的沉重，是当代年轻人面对生命有限时的机智自嘲。'
   },
   {
@@ -161,7 +161,7 @@ export const CONTEMPORARY_SCANS = [
     code: 'U4-S02',
     title: '「我爱吃炒饭！I ♥ CF」',
     quote: '我爱吃炒饭！I ♥ CF',
-    url: 'assets/unit4/scans/scan_02_chaofan.jpg',
+    url: '01_展品清单与数据台账/照片素材/便签扫描档案/scan_02_chaofan.jpg',
     desc: '在空白纸上认真写下对炒饭的热爱，并手绘小花与边框——最平凡的日常烟火，往往最接近一个人的真实生命。'
   },
   {
@@ -169,7 +169,7 @@ export const CONTEMPORARY_SCANS = [
     code: 'U4-S03',
     title: '「死亡从不是终点，而是下一场新生」',
     quote: '死亡从不是终点，而是下一场新生。',
-    url: 'assets/unit4/scans/scan_03_xinsheng.jpg',
+    url: '01_展品清单与数据台账/照片素材/便签扫描档案/scan_03_xinsheng.jpg',
     desc: '温柔笃定的当代生命观，直接呼应本单元“野火烧不尽，春风吹又生”的策展主题。'
   },
   {
@@ -177,7 +177,7 @@ export const CONTEMPORARY_SCANS = [
     code: 'U4-S04',
     title: '「为这人间留白的夕霞」',
     quote: '为这人间留白的夕霞。',
-    url: 'assets/unit4/scans/scan_04_xixia.jpg',
+    url: '01_展品清单与数据台账/照片素材/便签扫描档案/scan_04_xixia.jpg',
     desc: '工整竖排手写，把离别比作傍晚天空里一片留白的晚霞，充满东方诗意。'
   },
   {
@@ -185,7 +185,7 @@ export const CONTEMPORARY_SCANS = [
     code: 'U4-S05',
     title: '「我好怕天边洪流」',
     quote: '我好怕天边洪流，却仍向远方走去。',
-    url: 'assets/unit4/scans/scan_05_hongliu.jpg',
+    url: '01_展品清单与数据台账/照片素材/便签扫描档案/scan_05_hongliu.jpg',
     desc: '坦诚写下对未知的脆弱与敬畏，展现普通人最真实细腻的内心独白。'
   },
   {
@@ -193,7 +193,7 @@ export const CONTEMPORARY_SCANS = [
     code: 'U4-S06',
     title: '「WITH LOVE · 手绘野花环」',
     quote: 'WITH LOVE',
-    url: 'assets/unit4/scans/scan_06_withlove.jpg',
+    url: '01_展品清单与数据台账/照片素材/便签扫描档案/scan_06_withlove.jpg',
     desc: '仅用几笔轻盈的野花环绕两个英文词，直接启发了本单元互动工坊的“自由涂鸦画板”功能。'
   }
 ];

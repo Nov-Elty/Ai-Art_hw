@@ -1,8 +1,10 @@
-import { asset } from './spatial.js';
-import { el, button, formField } from './dom.js';
-import { exhibition, units } from './data/exhibition.js';
-import { blankNote, colors, fonts, ornaments } from './services.js';
-import { noteFont } from './note-wall.js';
+import {asset} from './spatial.js';
+import {el,button,formField} from './dom.js';
+import {exhibition,units} from './data/exhibition.js';
+import {collection,collectionParts} from './data/collection.js';
+import {blankNote,colors,fonts,ornaments} from './services.js';
+import {noteFont} from './note-wall.js';
+
 import {
   AIGC_LIBRARY,
   INSPIRATION_PROMPTS,
@@ -12,7 +14,7 @@ import {
 } from './unit4-data.js';
 
 export function createCatalogue(dialog, onClose) {
-  const inner = dialog.querySelector('.dialog-content');
+  const inner=dialog.querySelector('.dialog-content');
 
   function pauseMedia() {
     inner.querySelectorAll('audio,video').forEach(player => player.pause());
@@ -29,47 +31,59 @@ export function createCatalogue(dialog, onClose) {
   });
   function open(kicker, title) {
     pauseMedia();
-    inner.replaceChildren(el('p', 'kicker', kicker), el('h2', 'dialog-title', title));
-    inner.scrollTop = 0;
-    if (!dialog.open) dialog.showModal();
+    dialog.classList.remove('image-view');
+    const heading=el('h2','dialog-title',title);
+    heading.id='dialog-title';
+    inner.replaceChildren(el('p','kicker',kicker),heading);inner.scrollTop=0;
+    if(!dialog.open) dialog.showModal();
     dialog.querySelector('.close').focus();
     return inner;
   }
   function text(container, value, cls = 'reading-copy') {
     if (value) container.append(el('p', cls, value));
   }
-  function zoom(media) {
-    pauseMedia();
-    const savedPage = [...inner.childNodes],
-      savedScroll = inner.scrollTop;
-    const back = button('返回图录', 'quiet', () => {
-      inner.replaceChildren(...savedPage);
-      inner.scrollTop = savedScroll;
-    });
-    const img = el('img', 'zoom-image');
-    img.src = asset(media.url);
-    img.alt = media.label || '展品图片';
-    inner.replaceChildren(back, img, el('p', 'caption', media.label || ''));
-    inner.scrollTop = 0;
-    back.focus();
+  function restorePage(trigger) {
+    const nodes=[...inner.childNodes],scroll=inner.scrollTop;
+    return ()=>{
+      pauseMedia();
+      dialog.classList.remove('image-view');
+      inner.replaceChildren(...nodes);inner.scrollTop=scroll;
+      trigger.focus({preventScroll:true});
+    };
   }
-  function mediaBlock(item) {
-    const gallery = el('div', 'media-grid');
-    for (const m of item.media ?? []) {
-      const figure = el('figure', 'media-item');
-      const cap = [m.label, m.category].filter(Boolean).join(' / ');
-      if (m.kind === 'image') {
-        const img = el('img');
-        img.src = asset(m.url);
-        img.alt = m.label || item.title;
-        img.loading = 'lazy';
-        const control = button('', 'image-button', () => zoom(m));
-        control.setAttribute('aria-label', '放大查看 ' + img.alt);
-        img.addEventListener('error', () => {
-          control.replaceWith(el('p', 'notice', '图片暂不可用'));
-        });
-        control.append(img);
-        figure.append(control);
+  function zoom(media,trigger) {
+    const restore=restorePage(trigger);
+    pauseMedia();
+    dialog.classList.add('image-view');
+    const back=button('返回图录','quiet',restore);
+    const viewport=el('div','zoom-viewport');
+    viewport.tabIndex=0;
+    viewport.setAttribute('aria-label','放大图版，可滚动查看细节');
+    const size=button('放大细节','quiet',()=>{
+      const enlarged=viewport.classList.toggle('enlarged');
+      size.textContent=enlarged?'适合窗口':'放大细节';
+      if(!enlarged){viewport.scrollLeft=0;viewport.scrollTop=0;}
+    });
+    const tools=el('div','zoom-tools');
+    tools.append(back,size);
+    const img=el('img','zoom-image');img.src=asset(media.url);img.alt=media.label || '展品图片';
+    const caption=el('p','caption',media.label||'展品图片');
+    caption.id='dialog-title';
+    viewport.append(img);
+    inner.replaceChildren(tools,viewport,caption);inner.scrollTop=0;back.focus();
+  }
+  function mediaBlock(item,media) {
+    const gallery=el('div','media-grid');
+    for(const m of media){
+      const figure=el('figure','media-item');
+      const cap=[m.label,m.category].filter(Boolean).join(' / ');
+      if(m.kind==='image'){
+        const img=el('img');img.src=asset(m.url);img.alt=m.label || item.title;
+        img.loading='lazy';
+        const control=button('','image-button',()=>zoom(m,control));
+        control.setAttribute('aria-label','放大查看 '+img.alt);
+        img.addEventListener('error',()=>{control.replaceWith(el('p','notice','图片暂不可用'));});
+        control.append(img);figure.append(control);
       }
       if (m.kind === 'audio' || m.kind === 'video') {
         const player = el(m.kind);
@@ -99,53 +113,103 @@ export function createCatalogue(dialog, onClose) {
           figure.append(details);
         }
       }
-      if (m.kind === 'link') {
-        const link = el('a', 'quiet', m.label || '查看资料来源');
-        const url = new URL(m.url, location.href);
-        if (['http:', 'https:'].includes(url.protocol)) {
-          link.href = url.href;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          figure.append(link);
-        }
-      }
-      figure.append(el('figcaption', 'caption', cap));
-      if (m.source || m.license)
-        figure.append(el('p', 'caption', [m.source, m.license].filter(Boolean).join(' / ')));
+      if(cap)figure.append(el('figcaption','caption',cap));
       gallery.append(figure);
     }
     return gallery;
   }
+  function sourceLinks(links) {
+    const list=el('ul','source-links');
+    for(const m of links) {
+      const link=el('a','',m.label || '查看资料来源');
+      const url=new URL(m.url,location.href);
+      if(!['http:','https:'].includes(url.protocol))continue;
+      link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+      const row=el('li');row.append(link);list.append(row);
+    }
+    return list;
+  }
+  function drillDown(item,trigger,label) {
+    const restore=restorePage(trigger);
+    exhibit(item);
+    const back=button(label,'quiet collection-back',restore);
+    inner.prepend(back);back.focus({preventScroll:true});
+  }
   function exhibit(item) {
-    const container = open(units[item.unit].title + ' / ' + item.category, item.title);
-    text(container, [item.author, item.year].filter(Boolean).join(' / '), 'byline');
-    text(container, item.description, 'standfirst');
-    text(container, item.text);
-    text(container, item.interpretation);
-    if (item.media?.length) {
-      if (item.warning) {
-        const notice = el('section', 'notice');
-        notice.append(el('strong', '', '内容提示'), el('p', '', item.warning));
-        notice.append(button('继续查看', 'primary', () => notice.replaceWith(mediaBlock(item))));
-        container.append(notice);
-      } else container.append(mediaBlock(item));
+    const container=open([units[item.unit].title,item.part && item.id].filter(Boolean).join(' / '),item.title);
+    text(container,[item.year,item.author].filter(Boolean).join(' / '),'byline');
+    text(container,item.description,'standfirst');
+    const media=(item.media ?? []).filter(m=>['image','audio','video'].includes(m.kind));
+    const links=(item.media ?? []).filter(m=>m.kind==='link');
+    const mediaSlot=el('div'),linkSlot=el('div');
+    function showMaterial(){
+      if(media.length)mediaSlot.replaceChildren(mediaBlock(item,media));
+      if(links.length)linkSlot.replaceChildren(sourceLinks(links));
     }
-    const meta = el('dl', 'metadata');
-    const state = {
-      candidate: '候选，待确认',
-      original: '项目原创',
-      placeholder: '占位素材',
-      confirmed: '已确认'
-    };
-    for (const [label, value] of [
-      ['展出状态', state[item.status]],
-      ['材料性质', item.category],
-      ['来源', item.source],
-      ['版权／许可', item.license]
+    if(item.warning && (media.length || links.length)){
+      const notice=el('section','notice');
+      notice.append(el('strong','','内容提示'),el('p','',item.warning),button('继续查看','primary',()=>{
+        notice.remove();showMaterial();
+        (mediaSlot.querySelector('button,audio,video') || linkSlot.querySelector('a'))?.focus();
+      }));
+      mediaSlot.append(notice);
+    } else showMaterial();
+    if(media.length || item.warning)container.append(mediaSlot);
+    if(item.inscription){
+      const inscription=el('blockquote','inscription',item.inscription);
+      if(item.id==='part-4-01')inscription.lang='en';
+      container.append(inscription);
+    }
+    for(const [label,value] of Object.entries(item.archive ?? {})){
+      text(container,label+'　'+value,'archive-field');
+    }
+    text(container,item.text);
+    text(container,item.interpretation);
+    if(item.relatedExhibits){
+      const row=el('div','dialog-actions');
+      for(const related of item.relatedExhibits){
+        const entry=button(related.title,'quiet',()=>drillDown(related,entry,'返回展签'));
+        row.append(entry);
+      }
+      container.append(row);
+    }
+    const sources=el('section','exhibit-sources');
+    sources.append(el('h3','','来源与许可'));
+    const meta=el('dl','metadata');
+    const state={candidate:'候选',original:'项目原创',placeholder:'展陈样件',confirmed:'已确认',listed:'原表未标注'};
+    for(const [label,value] of [
+      ['展出状态',item.statusLabel || state[item.status]],['材料性质',item.category],
+      ['形式与尺寸',item.format],['数量',item.quantity],['来源',item.source],
+      ['图像资料',item.photoNote],['关联资料',item.related],['关联展览',item.reference],
+      ['版权／许可',item.license || (item.part ? '展出许可待核对' : '')],
     ]) {
-      if (value) meta.append(el('dt', '', label), el('dd', '', value));
+      if(value)meta.append(el('dt','',label),el('dd','',value));
     }
-    container.append(meta);
+    sources.append(meta,linkSlot);
+    for(const m of media){
+      if(m.source || m.credit || m.license){
+        text(sources,[m.label,m.source,m.credit,m.license].filter(Boolean).join(' / '),'caption');
+      }
+    }
+    container.append(sources);
+  }
+  function index(initialPart) {
+    const container=open(exhibition.title,'展品图录');
+    for (const part of collectionParts) {
+      const items=collection.filter(item=>item.part===part.id);
+      const section=el('details','collection-part');
+      section.open=initialPart ? part.id===initialPart : part.id===collectionParts[0].id;
+      const summary=el('summary','',part.title);
+      summary.append(el('span','caption',[part.room,`${items.length} 件`].filter(Boolean).join(' · ')));
+      const list=el('ul','collection-list');
+      for (const item of items) {
+        const row=el('li');
+        const entry=button(item.title,'collection-entry',()=>drillDown(item,entry,'返回展品图录'));
+        entry.prepend(el('span','collection-number',item.id.replace('part-','')));
+        row.append(entry,el('span','caption',item.year));list.append(row);
+      }
+      section.append(summary,list);container.append(section);
+    }
   }
   function preface() {
     const content = open('展览前言', exhibition.title);
@@ -156,15 +220,7 @@ export function createCatalogue(dialog, onClose) {
       '从入口向右进入「空梁落月」。沿通道两侧阅读逝者的自述与生者的追忆，穿过斜墙间的开口进入「落红如雨」，在最右侧的「芳草年年」穿梭花海、点亮星穹、凝视唤醒记忆，并亲手生成一张属于自己的墓志铭海报。'
     );
   }
-  return {
-    open,
-    exhibit,
-    preface,
-    close,
-    get isOpen() {
-      return dialog.open;
-    }
-  };
+  return {open,exhibit,index,preface,close,get isOpen(){return dialog.open;}};
 }
 
 function noteThumbCard(note) {
