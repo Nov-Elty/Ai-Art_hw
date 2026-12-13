@@ -52,6 +52,31 @@ try {
   console.log('PASS entrance, pointer lock, release, drag fallback and Escape');
 
   await go('?debug&view=entrance');
+  await page.locator('#continue').click();
+  await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
+  await page.evaluate(()=>{
+    const canvas=document.getElementById('world');
+    const request=canvas.requestPointerLock.bind(canvas);
+    canvas.requestPointerLock=()=>{
+      canvas.requestPointerLock=request;
+      return Promise.reject(new DOMException('Native Escape requires new activation','NotAllowedError'));
+    };
+    document.exitPointerLock();
+  });
+  await heading('漫游已暂停');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>document.activeElement?.id==='world' &&
+    getComputedStyle(document.activeElement).cursor==='none' && !document.pointerLockElement);
+  assert(!await page.locator('#resume').isVisible());
+  await page.mouse.move(870,520);
+  const freeLook=await page.locator('#pose').textContent();
+  await page.mouse.move(955,520,{steps:5});
+  await page.waitForFunction(before=>document.getElementById('pose').value!==before,freeLook);
+  await page.keyboard.press('w');
+  await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
+  console.log('PASS Escape resumes hidden-cursor mouse look after lock denial; WASD reacquires native lock');
+
+  await go('?debug&view=entrance');
   await e();await heading('在生命有限的地方');
   await close();
   await page.waitForFunction(()=>document.pointerLockElement?.id==='world');

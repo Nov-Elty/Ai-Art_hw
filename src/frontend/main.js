@@ -288,7 +288,7 @@ document.addEventListener('keydown',e=>{
   if(e.code==='Escape' && !$('chat').hidden){e.preventDefault();$('chat-close').click();return;}
   if(e.code==='Escape' && top){e.preventDefault();setTop(false);return;}
   if(e.code==='Escape' && catalogue.isOpen){e.preventDefault();catalogue.close();return;}
-  if(e.code==='Escape' && !catalogue.isOpen && walker.active && walker.dragMode){e.preventDefault();controls();return;}
+  if(e.code==='Escape' && walker.active && !walker.locked){e.preventDefault();controls();return;}
   if(typing)return;
   if(catalogue.isOpen) {
     if(e.code==='KeyE' && interactionMode) {
@@ -357,6 +357,7 @@ async function start() {
         }
       }
       canvas.classList.toggle('drag-mode',walker.active && walker.dragMode);
+      canvas.classList.toggle('mouse-look',walker.active && !walker.dragMode);
       const showTouch=walker.isTouch && walker.active && !top && !catalogue.isOpen && $('chat').hidden && !worldOnly;
       touchJoy.hidden=!showTouch;
       $('drag-hint').hidden=!(walker.active && walker.dragMode) || walker.isTouch;

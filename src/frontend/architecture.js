@@ -9,6 +9,22 @@ export function box(w, h, d, material, x = 0, y = 0, z = 0) {
   return mesh;
 }
 
+const plasterTile=2.2;
+const wallUV={
+  generateTopUV(_geometry,vertices,...corners){
+    return corners.map(i=>new T.Vector2(vertices[3*i]/plasterTile,-vertices[3*i+1]/plasterTile));
+  },
+  generateSideWallUV(_geometry,vertices,a,b,c,d){
+    const dx=vertices[3*b]-vertices[3*a],dz=vertices[3*b+1]-vertices[3*a+1];
+    const orientation=dx<0 || (dx===0 && dz<0) ? -1 : 1;
+    const length=Math.hypot(dx,dz)*plasterTile;
+    return [a,b,c,d].map(i=>new T.Vector2(
+      orientation*(vertices[3*i]*dx+vertices[3*i+1]*dz)/length,
+      vertices[3*i+2]/plasterTile
+    ));
+  }
+};
+
 /**
  * Builds an architectural wall ribbon with smooth continuous normals on curved walls
  * and undistorted world-scale UVs so Venetian plaster grain wraps seamlessly without faceting.
@@ -34,7 +50,7 @@ function ribbon(wall, faceMat, capMat) {
     const outline = [...edges.map(p => p[0]), ...edges.map(p => p[1]).reverse()];
     const geo = new T.ExtrudeGeometry(
       new T.Shape(outline.map(p => new T.Vector2(p.x, -p.y))),
-      { depth: wall.height, bevelEnabled: false, curveSegments: 1 }
+      { depth: wall.height, bevelEnabled: false, curveSegments: 1, UVGenerator:wallUV }
     );
     const mesh = new T.Mesh(geo, [capMat, faceMat]);
     mesh.rotation.x = -Math.PI / 2;
@@ -63,7 +79,7 @@ function ribbon(wall, faceMat, capMat) {
       // Bottom vertex & Top vertex
       positions.push(p.x, 0, p.y, p.x, h, p.y);
       normArr.push(n.x * s, 0, n.y * s, n.x * s, 0, n.y * s);
-      uvArr.push(dist / 2.2, 0, dist / 2.2, h / 2.2);
+      uvArr.push(dist / plasterTile, 0, dist / plasterTile, h / plasterTile);
     }
     for (let i = 0; i < nPts - 1; i++) {
       const a = baseV + i * 2;
@@ -84,7 +100,7 @@ function ribbon(wall, faceMat, capMat) {
     const len = p0.distanceTo(p1);
     positions.push(p0.x, 0, p0.y, p1.x, 0, p1.y, p0.x, h, p0.y, p1.x, h, p1.y);
     for (let k = 0; k < 4; k++) normArr.push(nx, 0, nz);
-    uvArr.push(0, 0, len / 2.2, 0, 0, h / 2.2, len / 2.2, h / 2.2);
+    uvArr.push(0, 0, len / plasterTile, 0, 0, h / plasterTile, len / plasterTile, h / plasterTile);
     indices.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
   };
   const d0 = pts[0].clone().sub(pts[1]).normalize();
@@ -107,7 +123,7 @@ function ribbon(wall, faceMat, capMat) {
     const e0 = edges[i][0], e1 = edges[i][1];
     capPositions.push(e0.x, h, e0.y, e1.x, h, e1.y);
     capNormals.push(0, 1, 0, 0, 1, 0);
-    capUvs.push(e0.x / 2, e0.y / 2, e1.x / 2, e1.y / 2);
+    capUvs.push(e0.x / plasterTile, e0.y / plasterTile, e1.x / plasterTile, e1.y / plasterTile);
   }
   for (let i = 0; i < nPts - 1; i++) {
     const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
@@ -197,7 +213,6 @@ export function makeArchitecture(scene, white = false) {
     edge: make('#5b5448', { roughness: 0.52, metalness: 0.32, envMapIntensity: 0.8 }),
     brass: make('#bba272', { roughness: 0.34, metalness: 0.72, envMapIntensity: 1.25 }),
     bronze: make('#36322b', { roughness: 0.42, metalness: 0.58, envMapIntensity: 0.95 }),
-    door: make('#a39780', { roughness: 0.82 }),
     wood: make('#ffffff', {
       map: woodPbr?.map,
       bumpMap: woodPbr?.bumpMap,
@@ -267,7 +282,7 @@ export function makeArchitecture(scene, white = false) {
     mesh.receiveShadow = true;
     arch.add(mesh);
 
-    if (!white && wall.finish !== 'door') {
+    if (!white) {
       // Crisp recessed dark-bronze museum baseboard
       arch.add(ribbon({ ...wall, height: 0.048, thickness: wall.thickness + 0.014 }, materials.edge, materials.edge));
       // Warm walnut-bronze cap trim along top of freestanding exhibition partition walls

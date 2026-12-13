@@ -11,6 +11,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #718266}
 a{color:var(--olive)}
 p,h1,h2,figure{margin:0}
 #world{display:block;width:100vw;height:100dvh;position:fixed;inset:0;touch-action:none;background:#d9d5ca}
+#world.mouse-look{cursor:none}
 .drag-mode{cursor:grab}
 .drag-mode:active{cursor:grabbing}
 .landing{min-height:100dvh;display:grid;grid-template-columns:minmax(350px,.79fr) 1.22fr;grid-template-rows:minmax(min-content,1fr) auto;gap:0 clamp(28px,4vw,68px);position:fixed;inset:0;z-index:5;overflow:auto;padding:clamp(26px,5.4vh,74px) clamp(30px,5.3vw,96px) 0;background:var(--paper)}

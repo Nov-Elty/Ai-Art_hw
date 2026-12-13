@@ -5,7 +5,8 @@ export function createWalker(canvas, camera, onPause) {
   const keys=new Set(), velocity={x:0,z:0}, joy={f:0,r:0};
   const coarseTouch=matchMedia('(pointer: coarse) and (hover: none)').matches;
   let touchUsed=coarseTouch;
-  let active=false, dragMode=false, dragging=null, dragPointerId=null, sensitivity=1, bobPhase=0;
+  let active=false, dragMode=false, requestingLock=false, releasingLock=false;
+  let dragging=null, dragPointerId=null, sensitivity=1, bobPhase=0;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const codes=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   const reset=()=>{keys.clear();velocity.x=0;velocity.z=0;joy.f=0;joy.r=0;dragging=null;dragPointerId=null;};
@@ -14,16 +15,36 @@ export function createWalker(canvas, camera, onPause) {
     camera.rotation.y-=dx*.0023*sensitivity;
     camera.rotation.x=Math.max(-1.22,Math.min(1.22,camera.rotation.x-dy*.0023*sensitivity));
   }
+  const lockFailed=()=>{requestingLock=false;};
+  const hasLock=()=>document.pointerLockElement===canvas;
+  function releaseLock(){
+    if(!hasLock())return;
+    releasingLock=true;
+    document.exitPointerLock();
+  }
+  function requestLock(){
+    if(!active || dragMode || hasLock() || requestingLock || !canvas.requestPointerLock)return;
+    requestingLock=true;
+    try { canvas.requestPointerLock()?.catch(lockFailed); }
+    catch { lockFailed(); }
+  }
   document.addEventListener('pointerlockchange',()=>{
-    if(active && !dragMode && document.pointerLockElement!==canvas) {
-      active=false; reset(); onPause();
+    requestingLock=false;
+    if(hasLock()){
+      if(active && !dragMode)releasingLock=false;
+      else releaseLock();
+      return;
     }
+    if(releasingLock){releasingLock=false;return;}
+    if(active && !dragMode){active=false;reset();onPause();}
   });
-  document.addEventListener('pointerlockerror',()=>{ if(active) dragMode=true; });
+  document.addEventListener('pointerlockerror',lockFailed);
   document.addEventListener('mousemove',e=>{
-    if(active && document.pointerLockElement===canvas) turn(e.movementX,e.movementY);
+    // After native Escape, the browser needs another activation before it will lock again.
+    if(active && !dragMode && (hasLock() || e.target===canvas))turn(e.movementX,e.movementY);
   });
   canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse' && e.button===0)requestLock();
     if(active && dragMode && dragPointerId===null && (e.pointerType==='touch' || e.button===0)) {
       dragPointerId=e.pointerId;
       dragging=[e.clientX,e.clientY]; canvas.setPointerCapture(e.pointerId);
@@ -39,27 +60,26 @@ export function createWalker(canvas, camera, onPause) {
   canvas.addEventListener('pointercancel',endDrag);
   document.addEventListener('keydown',e=>{
     if(!active || e.target.closest?.('input, textarea, select, [contenteditable]') || e.isComposing) return;
-    if(codes.includes(e.code)){ e.preventDefault(); keys.add(e.code); }
+    if(codes.includes(e.code)){
+      if(!e.repeat && e.isTrusted)requestLock();
+      e.preventDefault();keys.add(e.code);
+    }
   });
   document.addEventListener('keyup',e=>keys.delete(e.code));
   window.addEventListener('blur',reset);
   function pause() {
-    active=false; dragMode=false; reset();
-    if(document.pointerLockElement===canvas) document.exitPointerLock();
+    active=false;dragMode=false;reset();releaseLock();
   }
   return {
     pause,
     get active(){return active;},
     get dragMode(){return dragMode;},
+    get locked(){return hasLock();},
     get isTouch(){return touchUsed;},
     get moving(){return Math.hypot(velocity.x,velocity.z)>.2;},
     setJoy(f,r){joy.f=Math.max(-1,Math.min(1,f));joy.r=Math.max(-1,Math.min(1,r));},
     start(drag=false){
-      reset(); active=true; dragMode=drag || touchUsed || !canvas.requestPointerLock;
-      if(!dragMode){
-        try { canvas.requestPointerLock()?.catch(()=>{ if(active) dragMode=true; }); }
-        catch { dragMode=true; }
-      }
+      reset();active=true;dragMode=drag || touchUsed;requestLock();
     },
     set sensitivity(value){sensitivity=value;},
     update(dt){
