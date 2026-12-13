@@ -8,11 +8,23 @@ export const collectionParts = [
   { id: 4, title: '芳草年年' },
 ];
 
+const scanMediaById = {
+  'part-4-08': { kind: 'image', url: 'assets/unit4/scans/scan_01_jiamei.jpg', label: 'U4-S01 · 假寐，盖以诱敌', category: '手写便签高清扫描件' },
+  'part-4-09': { kind: 'image', url: 'assets/unit4/scans/scan_02_chaofan.jpg', label: 'U4-S02 · 我爱吃炒饭！I ♥ CF', category: '手写便签高清扫描件' },
+  'part-4-10': { kind: 'image', url: 'assets/unit4/scans/scan_03_xinsheng.jpg', label: 'U4-S03 · 死亡从不是终点，而是下一场新生', category: '手写便签高清扫描件' },
+  'part-4-11': { kind: 'image', url: 'assets/unit4/scans/scan_04_xixia.jpg', label: 'U4-S04 · 为这人间留白的夕霞', category: '手写便签高清扫描件' },
+  'part-4-12': { kind: 'image', url: 'assets/unit4/scans/scan_05_hongliu.jpg', label: 'U4-S05 · 我好怕天边洪流', category: '手写便签高清扫描件' },
+  'part-4-13': { kind: 'image', url: 'assets/unit4/scans/scan_06_withlove.jpg', label: 'U4-S06 · WITH LOVE 手绘野花环', category: '手写便签高清扫描件' },
+};
+
 const review = import.meta.env.DEV && new URLSearchParams(location.search).has('review');
-export const collection = records.map(({ reviewMedia, ...record }) => ({
-  ...record,
-  media: review && reviewMedia ? [...record.media, reviewMedia] : record.media,
-}));
+export const collection = records.map(({ reviewMedia, ...record }) => {
+  const scanMedia = scanMediaById[record.id];
+  const media = [...record.media];
+  if (scanMedia && !media.some(m => m.url === scanMedia.url)) media.push(scanMedia);
+  else if (review && reviewMedia) media.push(reviewMedia);
+  return { ...record, media };
+});
 
 const byId = new Map(collection.map(item => [item.id, item]));
 const replacements = new Map([
@@ -46,11 +58,10 @@ export const displays = originalDisplays.map(original => {
   }
   if(original.id==='wall-guide'){
     const shen=byId.get('part-4-07');
-    return {...original, relatedExhibits:[shen]};
+    return {...original, inscription:shen.inscription, relatedExhibits:[shen]};
   }
   if(Object.hasOwn(noteArchives,original.id)){
-    return {...original, statusLabel:'图版许可待核对', media:[],
-      license:'具体图版的公开展出许可待核对',
+    return {...original, statusLabel:'高清扫描件',
       relatedExhibits:noteArchives[original.id].map(key=>byId.get(key))};
   }
   return original;
