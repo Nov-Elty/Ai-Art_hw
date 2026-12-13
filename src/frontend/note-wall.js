@@ -32,9 +32,10 @@ export function createNoteWall(world) {
   group.rotation.y = yaw;
   group.userData.action = { kind: 'wall', title: '芳草年年 · 留下一句话' };
 
-  const oak = new T.MeshStandardMaterial({ color: '#b59367', roughness: 0.86 });
+  const walnut = new T.MeshStandardMaterial({ color: '#6b533b', roughness: 0.56, metalness: 0.08, envMapIntensity: 0.65 });
+  const brass = new T.MeshStandardMaterial({ color: '#bba272', roughness: 0.34, metalness: 0.72, envMapIntensity: 1.25 });
   const linen = canvasMap(1340, 510, (ctx, cw, ch) => {
-    ctx.fillStyle = '#cec5ad';
+    ctx.fillStyle = '#d3cab3';
     ctx.fillRect(0, 0, cw, ch);
     for(const y of [92,221,350]){
       ctx.fillStyle='#66553a4a';
@@ -47,10 +48,22 @@ export function createNoteWall(world) {
       ctx.fillRect((i * 1621) % cw, (i * 4729) % ch, 3, 1);
     }
   });
-  group.add(box(w + 0.10, h + 0.10, 0.085, oak, 0, 0, 0.059));
+  // Profiled walnut gallery surround + recessed brushed-brass inner fillet
+  group.add(box(w + 0.14, h + 0.14, 0.075, walnut, 0, 0, 0.048));
+  group.add(box(w + 0.024, 0.012, 0.036, brass, 0, h / 2 + 0.006, 0.095));
+  group.add(box(w + 0.024, 0.012, 0.036, brass, 0, -h / 2 - 0.006, 0.095));
+  group.add(box(0.012, h + 0.024, 0.036, brass, -w / 2 - 0.006, 0, 0.095));
+  group.add(box(0.012, h + 0.024, 0.036, brass, w / 2 + 0.006, 0, 0.095));
   const backing = printPlane(w, h, linen);
   backing.position.z = 0.107;
   group.add(backing);
+  // 2 warm grazing museum wall-washer spotlights illuminating the 6.5m memory wall
+  for (const offset of [-1.85, 1.85]) {
+    const wash = new T.SpotLight('#ffebd0', 11, 6.2, 0.72, 0.75, 1.55);
+    wash.position.set(position[0] + offset, layout.ceiling - 0.19, position[2] + 1.45);
+    wash.target.position.set(position[0] + offset, position[1] - 0.1, position[2] + 0.1);
+    world.scene.add(wash, wash.target);
+  }
 
   const header = printPlane(
     w - 0.48,

@@ -3,10 +3,13 @@ import {step} from './spatial.js';
 
 export function createWalker(canvas, camera, onPause) {
   const keys=new Set(), velocity={x:0,z:0}, joy={f:0,r:0};
-  const isTouch=matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints>0;
-  let active=false, dragMode=false, dragging=null, dragPointerId=null, sensitivity=1;
+  const coarseTouch=matchMedia('(pointer: coarse) and (hover: none)').matches;
+  let touchUsed=coarseTouch;
+  let active=false, dragMode=false, dragging=null, dragPointerId=null, sensitivity=1, bobPhase=0;
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const codes=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
   const reset=()=>{keys.clear();velocity.x=0;velocity.z=0;joy.f=0;joy.r=0;dragging=null;dragPointerId=null;};
+  window.addEventListener('pointerdown',e=>{ if(e.pointerType==='touch') touchUsed=true; },{passive:true});
   function turn(dx,dy) {
     camera.rotation.y-=dx*.0023*sensitivity;
     camera.rotation.x=Math.max(-1.22,Math.min(1.22,camera.rotation.x-dy*.0023*sensitivity));
@@ -48,11 +51,11 @@ export function createWalker(canvas, camera, onPause) {
     pause,
     get active(){return active;},
     get dragMode(){return dragMode;},
-    get isTouch(){return isTouch;},
+    get isTouch(){return touchUsed;},
     get moving(){return Math.hypot(velocity.x,velocity.z)>.2;},
     setJoy(f,r){joy.f=Math.max(-1,Math.min(1,f));joy.r=Math.max(-1,Math.min(1,r));},
     start(drag=false){
-      reset(); active=true; dragMode=drag || isTouch || !canvas.requestPointerLock;
+      reset(); active=true; dragMode=drag || touchUsed || !canvas.requestPointerLock;
       if(!dragMode){
         try { canvas.requestPointerLock()?.catch(()=>{ if(active) dragMode=true; }); }
         catch { dragMode=true; }
@@ -70,6 +73,16 @@ export function createWalker(canvas, camera, onPause) {
       const blend=1-Math.exp(-dt*13);
       velocity.x+=(targetX-velocity.x)*blend; velocity.z+=(targetZ-velocity.z)*blend;
       step(camera.position,velocity.x*dt,velocity.z*dt);
+      if(!reducedMotion){
+        const spd=Math.hypot(velocity.x,velocity.z);
+        if(spd>0.18){
+          bobPhase+=dt*Math.min(1.15,spd/layout.speed)*8.2;
+          const targetY=layout.eye+Math.sin(bobPhase)*0.015;
+          camera.position.y+=(targetY-camera.position.y)*Math.min(1,dt*12);
+        } else {
+          camera.position.y+=(layout.eye-camera.position.y)*Math.min(1,dt*8);
+        }
+      }
     }
   };
 }

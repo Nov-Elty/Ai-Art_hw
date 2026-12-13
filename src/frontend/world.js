@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {layout,calibration,point} from './data/layout.js';
 import {makeArchitecture} from './architecture.js';
+import {createMuseumEnvironment} from './gallery-pbr.js';
 import {asset,canStand} from './spatial.js';
 
 export function setView(camera,view) {
@@ -19,9 +20,13 @@ export function makeWorld(canvas,white=false) {
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.needsUpdate=true;
   renderer.outputColorSpace=T.SRGBColorSpace;
-  renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.14;
+  renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=0.94;
   const scene=new T.Scene();
-  scene.background=new T.Color(white?'#cfcfc9':'#ddd8cb');
+  scene.background=new T.Color(white?'#cfcfc9':'#d2cbbd');
+  if(!white) {
+    scene.environment=createMuseumEnvironment(renderer);
+    scene.fog=new T.FogExp2('#d4cebf',0.0105);
+  }
   const camera=new T.PerspectiveCamera(64,1,.055,76);
   const architecture=makeArchitecture(scene,white);
   const topCamera=new T.OrthographicCamera(-1,1,1,-1,.1,50);
