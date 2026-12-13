@@ -223,27 +223,24 @@ export function translateToPrompt(text = '') {
   }
   const rules = [
     { re: /水|雨|海|江|河|泪|浪|滴/, id: 'celeb-keats' },
-    { re: /窗|信|召回|白花|午后|房间|光/, id: 'celeb-dickinson' },
+    { re: /灯|窗|信|召回|白花|午后|房间|光/, id: 'celeb-dickinson' },
     { re: /星|宇宙|公式|物理|熵|微尘|逻辑|数字|科学/, id: 'celeb-boltzmann' },
     { re: /夜|巴黎|泪|放逐|玫瑰|康乃馨|破碎|孤独/, id: 'celeb-wilde' },
     { re: /秋|枫|路|世界|争吵|林|山谷|黄昏|晚霞/, id: 'celeb-frost' },
     { re: /书|图书馆|船|远航|迷宫|畏惧|梦|月/, id: 'celeb-borges' },
     { re: /故乡|石头|思索|湘西|青草|雾|晨|认识/, id: 'celeb-shen' },
     { re: /树|墙|岁月|时间|地坛|红墙|安静|老/, id: 'aigc-ditan' },
-    { re: /花|草|春|夏|阳光|太阳|炒饭|吃|笑|新生|暖/, id: 'aigc-marigold' }
+    { re: /花|草|春|夏|阳光|太阳|饭|菜|吃|笑|新生|暖/, id: 'aigc-marigold' }
   ];
-  let matched = null;
-  for (const r of rules) {
-    if (r.re.test(t)) { matched = AIGC_LIBRARY.find(a => a.id === r.id); break; }
-  }
-  if (!matched) {
-    // deterministic poetic selection based on char sum
-    let sum = 0;
-    for (let i = 0; i < t.length; i++) sum += t.charCodeAt(i);
-    matched = AIGC_LIBRARY[sum % AIGC_LIBRARY.length];
-  }
-  const imagery = `由「${t.slice(0, 22)}${t.length > 22 ? '…' : ''}」转译：${matched.imagery}`;
-  const prompt = `${matched.prompt}, inspired by poetic epitaph mood, warm museum fine-art poster`;
+  // Prefer a specific phrase (e.g. 故乡) over a single incidental character.
+  const hits = rules.flatMap(({re,id}) => {
+    const words = t.match(new RegExp(re.source,'g')) || [];
+    return words.map(word => ({word,id}));
+  }).sort((a,b)=>b.word.length-a.word.length || t.indexOf(a.word)-t.indexOf(b.word));
+  const hit = hits[0];
+  const matched = AIGC_LIBRARY.find(a=>a.id===(hit?.id || 'aigc-marigold'));
+  const imagery = hit ? `从「${hit.word}」想到 · ${matched.imagery}` : `为这句话留一片春天 · ${matched.imagery}`;
+  const prompt = `${matched.prompt}, evoke this memory visually without lettering: 「${t}」, no typography`;
   return { art: matched, imagery, prompt, font: recommendFont(t) };
 }
 
@@ -299,43 +296,27 @@ export async function renderPosterCanvas(canvas, note) {
     ctx.fillRect((i * 29771) % w, (i * 9967) % h, 1 + (i % 3), 1);
   }
 
-  // 2. Refined double editorial border
-  const pad = Math.round(w * 0.055);
-  ctx.strokeStyle = theme.frame;
-  ctx.lineWidth = Math.max(1.5, w * 0.0025);
-  ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
-  ctx.strokeStyle = 'rgba(70,66,54,0.16)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(pad + 8, pad + 8, w - (pad + 8) * 2, h - (pad + 8) * 2);
-
-  // 3. Top editorial header
-  const innerX = pad + Math.round(w * 0.045);
+  // Keep the painting's portrait format. The outer margin holds the running title.
+  const pad = Math.round(w * .068);
+  const innerX = Math.round(w * .09);
   const innerW = w - innerX * 2;
-  ctx.fillStyle = theme.accent;
-  ctx.textBaseline = 'top';
-  ctx.textAlign = 'left';
-  ctx.font = `${Math.round(w * 0.022)}px "Microsoft YaHei", sans-serif`;
-  ctx.fillText('WHERE LIFE IS FINITE  /  芳草年年', innerX, pad + Math.round(h * 0.026));
-  ctx.textAlign = 'right';
-  const mark = { plain: '◦', sprig: '❧', star: '✦', circle: '◌' }[note.ornament] || '❧';
-  ctx.font = `${Math.round(w * 0.036)}px Georgia, serif`;
-  ctx.fillText(mark, w - innerX, pad + Math.round(h * 0.02));
-  ctx.textAlign = 'left';
-
-  // 4. Framed AIGC Artwork / Doodle area
-  const artY = pad + Math.round(h * 0.072);
-  const artH = Math.round(h * 0.51);
+  const artY = Math.round(h * .065);
+  const artH = Math.round(h * .565);
   const hasArt = Boolean(note.image?.url || note.doodle);
-
+  const marginX = w * .878;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = theme.ink;
+  ctx.font = `${Math.round(w*.034)}px "Noto Serif SC", SimSun, serif`;
+  [...'芳草年年'].forEach((ch,i)=>ctx.fillText(ch,marginX,artY+i*w*.052));
+  ctx.fillStyle = theme.accent;
+  ctx.fillRect(marginX,artY+w*.24,1,w*.085);
+  const mark = { plain:'', sprig:'❧', star:'✦', circle:'◌' }[note.ornament];
+  ctx.font = `${Math.round(w*.041)}px Georgia,serif`;
+  ctx.fillText(mark || '',marginX,artY+artH-w*.042);
+  ctx.textAlign = 'left';
   if (hasArt) {
-    // Subtle mat shadow
-    ctx.fillStyle = 'rgba(42,38,30,0.12)';
-    ctx.fillRect(innerX + 5, artY + 6, innerW, artH);
-    ctx.fillStyle = '#faf7f0';
-    ctx.fillRect(innerX, artY, innerW, artH);
-
-    const mat = Math.round(w * 0.018);
-    const ix = innerX + mat, iy = artY + mat, iw = innerW - mat * 2, ih = artH - mat * 2;
+    const ix = innerX, iy = artY, iw = Math.round(w*.65), ih = artH;
 
     if (note.image?.url) {
       const img = await loadImage(note.image.url);
@@ -366,21 +347,24 @@ export async function renderPosterCanvas(canvas, note) {
       }
     }
 
-    ctx.strokeStyle = 'rgba(65,58,48,0.22)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(ix, iy, iw, ih);
+
   }
 
   // 5. Epitaph Typography
   const textStartY = hasArt ? artY + artH + Math.round(h * 0.042) : pad + Math.round(h * 0.22);
-  const quoteText = note.text || '把你想被记住的一件小事写在这里。';
-  const baseSize = quoteText.length <= 16 ? Math.round(w * 0.062) : quoteText.length <= 42 ? Math.round(w * 0.046) : Math.round(w * 0.036);
+  const quoteText = note.text || '';
+  let baseSize = quoteText.length <= 16 ? Math.round(w * 0.054) : quoteText.length <= 42 ? Math.round(w * 0.044) : Math.round(w * 0.036);
   ctx.fillStyle = theme.ink;
   ctx.font = `${baseSize}px ${fontObj.family}`;
   ctx.textAlign = 'left';
-  const lineH = Math.round(baseSize * 1.52);
-  const lines = wrapLines(ctx, quoteText, innerW);
-  const maxLines = hasArt ? 4 : 8;
+  const available = h - pad - h * (note.original ? .165 : .107) - textStartY;
+  let lines = wrapLines(ctx, quoteText, innerW);
+  while (lines.length * baseSize * 1.45 > available && baseSize > w * .019) {
+    ctx.font = `${--baseSize}px ${fontObj.family}`;
+    lines = wrapLines(ctx, quoteText, innerW);
+  }
+  const lineH = Math.round(baseSize * 1.45);
+  const maxLines = Math.max(1, Math.floor((available + 1) / lineH));
   lines.slice(0, maxLines).forEach((ln, idx) => {
     const out = idx === maxLines - 1 && lines.length > maxLines ? ln.slice(0, -1) + '…' : ln;
     ctx.fillText(out, innerX, textStartY + idx * lineH);
@@ -397,38 +381,12 @@ export async function renderPosterCanvas(canvas, note) {
     });
   }
 
-  // 6. Footer rule, signature & gallery seal
-  const footY = h - pad - Math.round(h * 0.075);
-  ctx.strokeStyle = theme.frame;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(innerX, footY - 12);
-  ctx.lineTo(w - innerX, footY - 12);
-  ctx.stroke();
-
-  const sig = note.author || (note.demo ? '芳草年年 · 展厅典藏' : (!note.anonymous && note.name) || '匿名访客');
-  ctx.fillStyle = theme.ink;
-  ctx.font = `${Math.round(w * 0.026)}px "Noto Serif SC", serif`;
-  ctx.fillText('— ' + sig, innerX, footY);
-
+  const sig = note.author || (!note.anonymous && note.name);
+  const footY = h * .907;
   ctx.fillStyle = theme.accent;
-  ctx.font = `${Math.round(w * 0.019)}px "Microsoft YaHei", sans-serif`;
-  const subMeta = note.year || (note.image?.label ? `意象配图 · ${note.image.label}` : '在生命有限的地方 · 纪念海报');
-  ctx.fillText(subMeta, innerX, footY + Math.round(h * 0.032));
-
-  // Minimalist olive-vermilion seal on bottom right
-  const sealSize = Math.round(w * 0.056);
-  const sx = w - innerX - sealSize;
-  const sy = footY - 2;
-  ctx.strokeStyle = '#8b4a3a';
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(sx, sy, sealSize, sealSize);
-  ctx.fillStyle = '#8b4a3a';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `${Math.round(sealSize * 0.38)}px "Noto Serif SC", serif`;
-  ctx.fillText('芳草', sx + sealSize / 2, sy + sealSize * 0.34);
-  ctx.fillText('年年', sx + sealSize / 2, sy + sealSize * 0.70);
+  ctx.font = `${Math.round(w*.025)}px "Noto Serif SC", SimSun, serif`;
+  if (sig) ctx.fillText(sig, innerX, footY, innerW*.72);
+  ctx.textAlign = 'right';
+  ctx.fillText(note.year || '在生命有限的地方',w-innerX,footY,innerW*.26);
   ctx.textAlign = 'left';
-  ctx.textBaseline = 'top';
 }

@@ -1,7 +1,8 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as T from 'three';
-import { box } from './architecture.js';
 import { canvasMap, printPlane, sans, serif } from './displays.js';
-import { CELEBRITY_EPITAPHS } from './unit4-data.js';
+import { canStand } from './spatial.js';
 
 // Subtle Web Audio pentatonic chime for star ignition & flower bloom
 let audioCtx = null;
@@ -30,7 +31,7 @@ const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
  * Builds a high-craft sculpted botanical petal geometry with subtle cup curvature and tapered tip.
  */
 function createPetalGeometry(length = 0.095, width = 0.042, curl = 0.022) {
-  const geo = new T.PlaneGeometry(width, length, 4, 6);
+  const geo = new T.PlaneGeometry(width, length, 8, 10);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -38,9 +39,9 @@ function createPetalGeometry(length = 0.095, width = 0.042, curl = 0.022) {
     const t = Math.max(0, Math.min(1, (y + length / 2) / length)); // 0 at base, 1 at tip
     // Taper base & softly round the tip
     const profile = Math.sin(Math.pow(t, 0.72) * Math.PI);
-    const nx = x * (0.28 + 0.85 * profile);
+    const nx = x * (0.09 + 1.14 * profile);
     // Natural botanical arch & gentle cup
-    const nz = Math.sin(t * Math.PI) * curl - (nx * nx) * 4.5 - t * t * curl * 0.45;
+    const nz = Math.sin(t * Math.PI) * curl * .48 - (nx * nx) * 7 + t * t * curl * .46;
     pos.setXYZ(i, nx, y + length / 2, nz);
   }
   geo.computeVertexNormals();
@@ -56,7 +57,7 @@ function createLeafGeometry(length = 0.16, width = 0.036) {
     const t = (y + length / 2) / length;
     const profile = Math.sin(t * Math.PI);
     const nx = x * profile;
-    const nz = Math.sin(t * Math.PI * 0.85) * 0.035 - t * t * 0.04;
+    const nz = t * t * length * .42;
     pos.setXYZ(i, nx, y + length / 2, nz);
   }
   geo.computeVertexNormals();
@@ -108,100 +109,147 @@ export function createUnit4Installations(world, { onToast }) {
   const brassMat = new T.MeshStandardMaterial({ color: '#b59d6f', roughness: 0.42, metalness: 0.48 });
   const stoneMat = new T.MeshStandardMaterial({ color: '#d8d2c3', roughness: 0.88 });
 
-  // Architectural stone plinth + walnut console desk
-  kiosk.add(box(1.52, 0.08, 0.72, stoneMat, 0, 0.04, 0));
-  kiosk.add(box(1.06, 0.86, 0.44, walnutMat, 0, 0.51, 0.06));
-  // Brass trim frame around console
-  kiosk.add(box(1.12, 0.025, 0.50, brassMat, 0, 0.95, 0.06));
+  // A fluted writing desk with a recessed foot and a thin brass lip.
+  function slab(w, h, d, radius, mat, y, z) {
+    const part = new T.Mesh(new RoundedBoxGeometry(w, h, d, 3, radius), mat);
+    part.position.set(0, y, z);
+    kiosk.add(part);
+  }
+  slab(1.42, .08, .88, .035, stoneMat, .04, .09);
+  slab(.94, .82, .39, .065, walnutMat, .49, .14);
+  const flutes = new T.InstancedMesh(new T.CylinderGeometry(.016,.016,.79,10), walnutMat, 25);
+  for (let i=0; i<25; i++) flutes.setMatrixAt(i,new T.Matrix4().makeTranslation((i-12)*.034,.49,.331));
+  kiosk.add(flutes);
+  slab(1.25,.016,.69,.008,brassMat,.89,.15);
+  slab(1.28,.057,.71,.026,stoneMat,.926,.15);
 
-  // Slanted interactive glass console tablet
-  const tabletCanvas = canvasMap(900, 520, (ctx, w, h) => {
-    ctx.fillStyle = '#f3efe4';
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#b9ad95';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(20, 20, w - 40, h - 40);
-    ctx.fillStyle = '#424d3c';
-    ctx.font = '26px ' + sans;
-    ctx.fillText('UNIT 4  ·  INTERACTIVE WORKSHOP', 52, 68);
-    ctx.font = '56px ' + serif;
-    ctx.fillStyle = '#272d25';
-    ctx.fillText('文字 → Prompt → 意象海报', 52, 146);
-
-    // 3 visual workflow cards
-    const steps = [
-      ['01 写下文字', '一句墓志铭或日常小事\n匹配 6 款开源中文字体'],
-      ['02 意象 Prompt', 'AI 自动转译为视觉意象\n可编辑 Prompt 生成插画'],
-      ['03 海报与花海', '叠加自由涂鸦生成海报\n贴上记忆墙并绽放花朵']
-    ];
-    steps.forEach(([t, d], i) => {
-      const sx = 52 + i * 272;
-      ctx.fillStyle = '#e7e2d3';
-      ctx.fillRect(sx, 205, 250, 195);
-      ctx.strokeStyle = '#c4beab';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(sx, 205, 250, 195);
-      ctx.fillStyle = '#424d3c';
-      ctx.font = '27px ' + serif;
-      ctx.fillText(t, sx + 20, 248);
-      ctx.fillStyle = '#535a4d';
-      ctx.font = '20px ' + sans;
-      d.split('\n').forEach((ln, li) => ctx.fillText(ln, sx + 20, 298 + li * 34));
+  // Sloped reading stand with a linen-bound guestbook, curved leaves and a ribbon.
+  const linen = new T.MeshStandardMaterial({color:'#485441',roughness:.93});
+  const paper = new T.MeshStandardMaterial({color:'#e3d6ba',roughness:1});
+  const stand = new T.Group();
+  stand.position.set(-.035,1.091,.155);
+  stand.rotation.x = .42;
+  kiosk.add(stand);
+  function block(parent,mat,x,y,z,w,h,d,r=.004) {
+    const mesh = new T.Mesh(new RoundedBoxGeometry(w,h,d,3,r),mat);
+    mesh.position.set(x,y,z);
+    parent.add(mesh);
+    return mesh;
+  }
+  block(kiosk,walnutMat,-.035,1.005,.115,.71,.103,.16);
+  block(stand,walnutMat,0,-.02,0,.97,.034,.546,.013);
+  block(stand,linen,0,.004,0,.914,.017,.516);
+  for(const side of [-1,1]) {
+    block(stand,paper,.22*side,.03,0,.438,.038,.49);
+    const map = canvasMap(880,980,(ctx,w,h)=>{
+      const wash = ctx.createLinearGradient(side<0?w:0,0,side<0?0:w,0);
+      wash.addColorStop(0,'#afa48c');
+      wash.addColorStop(.06,'#e1d8c4');
+      wash.addColorStop(.23,'#faf6eb');
+      wash.addColorStop(1,'#eee8d8');
+      ctx.fillStyle=wash;
+      ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#645f4b';
+      if(side<0) {
+        ctx.font='34px '+serif;
+        ctx.fillText('芳 草 年 年',95,112);
+        // A pressed wildflower, with a branching stem and fine veins.
+        ctx.strokeStyle='#73744d';
+        ctx.lineWidth=4;
+        ctx.beginPath();
+        ctx.moveTo(307,845);
+        ctx.bezierCurveTo(529,610,309,482,516,260);
+        ctx.moveTo(391,696);
+        ctx.quadraticCurveTo(432,553,619,419);
+        ctx.moveTo(410,537);
+        ctx.quadraticCurveTo(391,436,269,357);
+        ctx.stroke();
+        for (const [x,y,a,l] of [[390,694,-1,235],[400,644,1.18,210],[411,526,-.69,154],[505,509,1.23,119],[438,398,.55,106]]) {
+          ctx.save();ctx.translate(x,y);ctx.rotate(a);
+          ctx.fillStyle='#848459';
+          ctx.beginPath();ctx.moveTo(0,0);
+          ctx.bezierCurveTo(-35,-l*.45,-15,-l*.7,0,-l);
+          ctx.bezierCurveTo(12,-l*.65,41,-l*.34,0,0);ctx.fill();
+          ctx.fillStyle='#b9ae81';ctx.fillRect(-1,-l*.9,2,l*.9);
+          ctx.restore();
+        }
+        for (const [x,y,r] of [[516,260,1],[619,419,.67],[269,357,.78]]) {
+          ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+          for(let j=0;j<13;j++){
+            ctx.rotate(.483);
+            ctx.fillStyle=j%2?'#c89946':'#d9af61';
+            ctx.beginPath();ctx.ellipse(0,42,12,29+6*Math.sin(j*3),.09,0,Math.PI*2);ctx.fill();
+          }
+          ctx.fillStyle='#80572c';ctx.beginPath();ctx.arc(0,0,22,0,Math.PI*2);ctx.fill();ctx.restore();
+        }
+      } else {
+        ctx.font='36px '+serif;
+        ctx.fillText('写给自己的墓志铭',110,149);
+        ctx.fillStyle='#333a2f';
+        ctx.font='74px '+serif;
+        ctx.fillText('你希望别人',110,342);
+        ctx.fillText('记得什么？',110,451);
+        ctx.fillStyle='#b7ae96';
+        for(let i=0;i<3;i++)ctx.fillRect(110,566+i*84,660,2);
+        ctx.fillStyle='#625c46';ctx.font='36px '+sans;
+        ctx.fillText('按 E 或点击书页落笔',110,874);
+      }
     });
+    const page = printPlane(.44,.49,map);
+    page.geometry.dispose();
+    page.geometry = new T.PlaneGeometry(.44,.49,36,1);
+    const pos = page.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++) {
+      const t = .5+side*pos.getX(i)/.44;
+      pos.setZ(i,.024*Math.sin(Math.PI*Math.pow(t,.58)));
+    }
+    page.rotation.x=-Math.PI/2;
+    page.position.set(side*.22,.05,0);
+    stand.add(page);
+  }
+  const ribbon = new T.MeshStandardMaterial({color:'#934731',side:T.DoubleSide});
+  block(stand,ribbon,-.009,.055,.195,.014,.002,.179).rotation.y=-.09;
+  block(stand,ribbon,-.016,.012,.285,.014,.093,.002).rotation.x=-.1;
+  // A slim brass library lamp with a rolled enamel shade.
+  function rod(parent,mat,a,b,r,top=r) {
+    const start = new T.Vector3(...a), end = new T.Vector3(...b);
+    const mesh = new T.Mesh(new T.CylinderGeometry(top,r,start.distanceTo(end),24),mat);
+    mesh.position.lerpVectors(start,end,.5);
+    mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),end.sub(start).normalize());
+    parent.add(mesh);
+  }
+  rod(kiosk,brassMat,[.524,.955,-.038],[.524,.979,-.038],.083,.071);
+  rod(kiosk,brassMat,[.524,.979,-.038],[.524,1.66,-.038],.012);
+  rod(kiosk,brassMat,[.524,1.64,-.038],[.524,1.64,.104],.012);
+  rod(kiosk,brassMat,[.524,1.64,.104],[-.047,1.64,.104],.011);
+  rod(kiosk,brassMat,[-.047,1.64,.104],[-.047,1.57,.104],.014);
+  const enamel = new T.MeshStandardMaterial({color:'#354638',roughness:.32,side:T.DoubleSide});
+  const shadeShell = new T.Mesh(new T.CylinderGeometry(.066,.066,.66,36,1,true,-Math.PI/2,Math.PI),enamel);
 
-    ctx.fillStyle = '#424d3c';
-    ctx.fillRect(52, 424, 340, 52);
-    ctx.fillStyle = '#faf8ee';
-    ctx.font = '24px ' + sans;
-    ctx.fillText('按 E 或点击 · 开启创作工坊 ↗', 76, 458);
-  });
-  const tabletGroup = new T.Group();
-  tabletGroup.position.set(0, 1.02, 0.08);
-  tabletGroup.rotation.x = 0.46;
-  tabletGroup.add(box(0.86, 0.035, 0.50, brassMat, 0, -0.018, 0));
-  const tabletFace = printPlane(0.82, 0.47, tabletCanvas);
-  tabletFace.rotation.x = -Math.PI / 2;
-  tabletFace.position.y = 0.002;
-  tabletGroup.add(tabletFace);
-  kiosk.add(tabletGroup);
+  shadeShell.rotation.set(0,Math.PI/2,Math.PI/2,'ZYX');
+  shadeShell.position.set(-.047,1.539,.104);
+  kiosk.add(shadeShell);
+  for (const x of [-.377,.283]) {
+    const cap = new T.Mesh(new T.CircleGeometry(.066,36,0,Math.PI),brassMat);
+    cap.rotation.y = x<0 ? -Math.PI/2 : Math.PI/2;
+    cap.position.set(x,1.539,.104);
+    kiosk.add(cap);
+  }
+  rod(kiosk,new T.MeshBasicMaterial({color:'#fff2cc'}),[-.37,1.528,.104],[.28,1.528,.104],.018);
+  const lamp = new T.SpotLight('#ffe7bc',.64,1.5,1.01,.88);
+  lamp.position.set(0,1.515,.104);
+  lamp.target.position.set(0,1,.145);
+  kiosk.add(lamp,lamp.target);
+  // A transparent interaction surface spans the book and the space under the lamp.
+  block(kiosk,new T.MeshBasicMaterial({visible:false}),0,1.25,.14,1.16,.86,.54);
+  const contact = new T.Mesh(new T.PlaneGeometry(2.26,1.65),new T.MeshBasicMaterial({
+    map:createRadialGlowTexture('rgba(42,32,18,.6)','rgba(57,46,33,.33)'),transparent:true,depthWrite:false
+  }));
+  contact.rotation.x=-Math.PI/2;
+  contact.position.set(0,.001,.12);
+  kiosk.add(contact);
 
-  // Tall museum lightbox backdrop behind the console
-  const backdropBoard = canvasMap(720, 1080, (ctx, w, h) => {
-    ctx.fillStyle = '#384135';
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#c8b48955';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(32, 32, w - 64, h - 64);
-    ctx.fillStyle = '#dfd3b5';
-    ctx.font = '24px ' + sans;
-    ctx.fillText('芳草年年 · 核心互动装置', 64, 96);
-    ctx.fillStyle = '#f6f2e7';
-    ctx.font = '74px ' + serif;
-    ctx.fillText('以字生象', 64, 210);
-    ctx.fillText('以象留痕', 64, 304);
-    ctx.strokeStyle = '#c8b489';
-    ctx.beginPath();
-    ctx.moveTo(64, 360);
-    ctx.lineTo(240, 360);
-    ctx.stroke();
-    ctx.fillStyle = '#dcd6c4';
-    ctx.font = '27px ' + sans;
-    ['① 写下一句想被记住的话', '② 转译为视觉 Prompt 与 AIGC 插画', '③ 挑选开源字体或自由手绘涂鸦', '④ 生成专属海报，在花海绽放新花'].forEach((ln, i) => {
-      ctx.fillText(ln, 64, 430 + i * 62);
-    });
-  });
-  kiosk.add(box(1.36, 2.28, 0.07, brassMat, 0, 1.22, -0.24));
-  const backdropPlane = printPlane(1.28, 2.20, backdropBoard);
-  backdropPlane.position.set(0, 1.22, -0.203);
-  kiosk.add(backdropPlane);
-
-  // Warm overhead accent spotlight for the creation station
-  const kioskLight = new T.SpotLight('#ffe8c4', 15, 6.5, 0.58, 0.65, 1.5);
-  kioskLight.position.set(37.95, 3.45, 4.15);
-  kioskLight.target.position.set(37.55, 1.0, 4.92);
-  root.add(kioskLight, kioskLight.target);
-
-  kiosk.userData.action = { kind: 'workshop', title: '开启「文字 → Prompt → 意象海报」创作台' };
+  kiosk.userData.action = { kind: 'workshop', title: '留下一句话' };
   root.add(kiosk);
   world.targets.push(kiosk);
 
@@ -215,7 +263,14 @@ export function createUnit4Installations(world, { onToast }) {
   const midPetalGeo = createPetalGeometry(0.074, 0.036, 0.020);
   const innerPetalGeo = createPetalGeometry(0.052, 0.028, 0.015);
   const leafGeo = createLeafGeometry(0.16, 0.036);
-  const stamenGeo = new T.SphereGeometry(0.026, 12, 10);
+  const stamenGeo = new T.SphereGeometry(0.019, 16, 12);
+  const anther = new T.SphereGeometry(.0024,5,4).scale(1,2.6,1);
+  const stamens = mergeGeometries(Array.from({length:28},(_,i)=>{
+    const a = i * 2.39996, r = .008 + .014*Math.sqrt(i/28);
+    return anther.clone().rotateX(.4).rotateY(a).translate(Math.sin(a)*r,.027+.002*Math.sin(i),Math.cos(a)*r);
+  }));
+  anther.dispose();
+  const ochre = new T.MeshStandardMaterial({color:'#aa6a20',roughness:.76});
   const calyxGeo = new T.ConeGeometry(0.034, 0.05, 8);
   const stemMat = new T.MeshStandardMaterial({ color: '#556e4d', roughness: 0.78 });
   const leafMat = new T.MeshStandardMaterial({ color: '#617a56', roughness: 0.74, side: T.DoubleSide });
@@ -227,19 +282,6 @@ export function createUnit4Installations(world, { onToast }) {
     inner: new T.MeshStandardMaterial({ color: p.inner, emissive: p.emissive, emissiveIntensity: 0.18, roughness: 0.56, side: T.DoubleSide })
   }));
 
-  // Soft mossy organic floor patches beneath flower clusters (no collision—walk right through!)
-  const mossTex = createRadialGlowTexture('rgba(116,134,98,0.34)', 'rgba(138,150,114,0.14)');
-  const mossMat = new T.MeshBasicMaterial({ map: mossTex, transparent: true, depthWrite: false, toneMapped: false });
-  [
-    [39.3, 2.25, 2.5], [41.7, 2.35, 2.6], [42.2, 4.15, 2.4],
-    [39.6, 5.15, 2.3], [41.5, 5.85, 2.5]
-  ].forEach(([mx, mz, mr]) => {
-    const patch = new T.Mesh(new T.PlaneGeometry(mr, mr), mossMat);
-    patch.rotation.x = -Math.PI / 2;
-    patch.position.set(mx, 0.004, mz);
-    meadowGroup.add(patch);
-  });
-
   // Curated open-floor coordinates for walk-through meadow (avoiding bench [40.41, 3.87] & planters)
   const FLOWER_SLOTS = [
     [38.85, 2.10], [39.65, 2.45], [40.45, 2.05], [41.35, 2.20], [42.25, 2.15], [42.85, 2.75],
@@ -249,7 +291,102 @@ export function createUnit4Installations(world, { onToast }) {
     [41.95, 4.25], [40.15, 5.40], [42.50, 2.95]
   ];
 
-  const heroFlowers = []; // { group, head, glow, phase, baseY, spawnStart, note }
+  // Flush wool inlay. Overlapping fields make one continuous bed with a narrow brass edge.
+  const bedMap = canvasMap(1024,1024,(ctx,w,h)=>{
+    const mask = new Float32Array(w*h);
+    const unit = w/6;
+    for (const [x,z] of FLOWER_SLOTS) {
+      const cx = (x-37.8)*unit, cy = (z-1.2)*unit;
+      const r = Math.round(.78*unit);
+      for(let j=Math.max(0,Math.floor(cy-r));j<Math.min(h,cy+r);j++){
+        for(let i=Math.max(0,Math.floor(cx-r));i<Math.min(w,cx+r);i++){
+          const d = Math.max(0,1-((i-cx)**2+(j-cy)**2)/(r*r));
+          mask[j*w+i] += d*d;
+        }
+      }
+    }
+    const img=ctx.createImageData(w,h);
+    for(let i=0;i<mask.length;i++){
+      const v=mask[i];
+      if(v<.23)continue;
+      const grain = ((i*16807)%113)/7 + ((i*1217)%59)/6;
+      const light = 30*(1-Math.min(1,v))+grain;
+      const edge = v<.255;
+      img.data.set(edge?[177,147,95,255]:[111+light,110+light,77+light,255],i*4);
+    }
+    ctx.putImageData(img,0,0);
+  });
+  const bed = printPlane(6,6,bedMap,{transparent:true,depthWrite:false});
+  bed.rotation.x=-Math.PI/2;
+  bed.position.set(40.8,-.004,4.2);
+  bed.renderOrder=-1;
+  meadowGroup.add(bed);
+
+  // Tapered blades with a shaded root and a sunlit tip, one draw call for the meadow.
+  const blade = createLeafGeometry(.24,.018);
+  const shades = [];
+  for (let i=0;i<blade.attributes.position.count;i++) {
+    const t = blade.attributes.position.getY(i)/.24;
+    shades.push(.29+.71*t,.34+.66*t,.24+.7*t);
+  }
+  blade.setAttribute('color',new T.Float32BufferAttribute(shades,3));
+  const grasses = new T.InstancedMesh(blade,new T.MeshStandardMaterial({
+    vertexColors:true,side:T.DoubleSide,roughness:.93
+  }),FLOWER_SLOTS.length*72);
+  const sprig = new T.Object3D();
+  let state = 412;
+  const random = () => (state = state * 16807 % 2147483647) / 2147483647;
+  const shade = new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({
+    map:createRadialGlowTexture('rgba(55,59,30,.39)','rgba(74,79,46,.16)'),
+    transparent:true,depthWrite:false,toneMapped:false
+  }),FLOWER_SLOTS.length);
+  meadowGroup.add(shade);
+  FLOWER_SLOTS.forEach(([x,z],i)=>{
+    sprig.position.set(x,.002,z);
+    sprig.rotation.set(-Math.PI/2,0,i*2.4);
+    sprig.scale.set(1.28,.93,1);
+    sprig.updateMatrix();
+    shade.setMatrixAt(i,sprig.matrix);
+    for(let j=0;j<72;j++){
+      const angle=j*2.4, r=.53*random();
+      sprig.position.set(x+r*Math.sin(angle),.005,z+r*Math.cos(angle));
+      sprig.rotation.set(.14+random()*.58,angle+random()*5,0,'YXZ');
+      sprig.scale.set(.6+random(),(.64+random()*1.1)*(1-r*1.16),1);
+      sprig.updateMatrix();
+      grasses.setMatrixAt(i*72+j,sprig.matrix);
+      grasses.setColorAt(i*72+j,new T.Color('#687752').lerp(new T.Color('#c4b978'),random()*.76));
+    }
+  });
+  meadowGroup.add(grasses);
+  // Fine, nodding seed heads break up the gaps between broad leaves.
+  const stalk = new T.CatmullRomCurve3([
+    new T.Vector3(), new T.Vector3(.018,.24,0), new T.Vector3(.115,.42,0)
+  ]);
+  const pieces = [new T.TubeGeometry(stalk,8,.0018,4,false)];
+  const husk = new T.SphereGeometry(1,5,4).scale(.004,.018,.004);
+  for (let j=0;j<16;j++) {
+    const p = stalk.getPoint(.76+j*.016);
+    const side = j%2 ? 1 : -1;
+    pieces.push(husk.clone().rotateZ(-.61+side*.37).translate(p.x+.007,p.y+.011,side*.003));
+  }
+  const ears = new T.InstancedMesh(mergeGeometries(pieces), new T.MeshStandardMaterial({roughness:1}), FLOWER_SLOTS.length*9);
+  pieces.forEach(part=>part.dispose());
+  husk.dispose();
+  const straw = new T.Color('#bf9b59'), sage = new T.Color('#82905e');
+  FLOWER_SLOTS.forEach(([x,z],i)=>{
+    for(let j=0;j<9;j++){
+      const a = i*2.4 + j*.21;
+      sprig.position.set(x+Math.sin(a)*(.08+random()*.22),0,z+Math.cos(a)*(.08+random()*.22));
+      sprig.rotation.set(.22*random(),a,.4*random()-.17,'YXZ');
+      sprig.scale.setScalar(.56+random()*.84);
+      sprig.updateMatrix();
+      ears.setMatrixAt(i*9+j,sprig.matrix);
+      ears.setColorAt(i*9+j,straw.clone().lerp(sage,random()));
+    }
+  });
+  meadowGroup.add(ears);
+  const heroFlowers = [];
+  const whorls = new Map();
 
   function buildBotanicalFlower(x, z, note, paletteIdx, scale = 1, animateBloom = false) {
     const fg = new T.Group();
@@ -262,10 +399,10 @@ export function createUnit4Installations(world, { onToast }) {
     // Curved organic stem
     const curve = new T.CatmullRomCurve3([
       new T.Vector3(0, 0, 0),
-      new T.Vector3(leanX * 0.45, h * 0.45, leanZ * 0.45),
+      new T.Vector3(-leanX * 0.34, h * 0.5, leanZ * 0.23),
       new T.Vector3(leanX, h, leanZ)
     ]);
-    const stem = new T.Mesh(new T.TubeGeometry(curve, 10, 0.009 * scale, 6, false), stemMat);
+    const stem = new T.Mesh(new T.TubeGeometry(curve, 10, 0.006 * scale, 6, false), stemMat);
     fg.add(stem);
 
     // 3 slender arched leaves along stem
@@ -274,8 +411,9 @@ export function createUnit4Installations(world, { onToast }) {
       const pt = curve.getPoint(t);
       const leaf = new T.Mesh(leafGeo, leafMat);
       leaf.position.copy(pt);
+      leaf.rotation.order = 'YXZ';
       leaf.rotation.y = li * 2.15 + x;
-      leaf.rotation.x = 0.72 + (li % 2) * 0.25;
+      leaf.rotation.x = 0.48 + (li % 2) * 0.25;
       leaf.scale.setScalar(scale * (1.05 - li * 0.14));
       fg.add(leaf);
     }
@@ -283,33 +421,36 @@ export function createUnit4Installations(world, { onToast }) {
     // Multi-layered botanical flower head (3 phyllotaxis whorls = 23 sculpted petals)
     const head = new T.Group();
     head.position.set(leanX, h, leanZ);
-    head.rotation.set(leanZ * 1.4, x * 2.3, -leanX * 1.4);
+    head.rotation.set(leanZ * 4, x * 2.3, -leanX * 4);
 
     const calyx = new T.Mesh(calyxGeo, stemMat);
     calyx.position.y = -0.022;
     calyx.rotation.x = Math.PI;
     head.add(calyx);
 
-    const pal = paletteMats[paletteIdx % paletteMats.length];
-    const addWhorl = (count, geo, mat, tilt, yOff, angleOff) => {
-      for (let i = 0; i < count; i++) {
-        const a = (i / count) * Math.PI * 2 + angleOff;
-        const p = new T.Mesh(geo, mat);
-        p.position.y = yOff;
-        p.rotation.order = 'YXZ';
-        p.rotation.y = a;
-        p.rotation.x = tilt;
-        head.add(p);
+    const seed = Array.from(note?.text || '').reduce((n,c)=>(31*n+c.codePointAt(0))>>>0,0);
+    const variety = note ? seed % 3 : 1;
+    const pal = paletteMats[(note ? seed : paletteIdx) % paletteMats.length];
+    head.scale.setScalar(note ? scale * 1.35 : scale * .76);
+    const addWhorl = (count, geo, mat, tilt, yOff, angleOff, width) => {
+      const key = [variety,geo.id].join('/');
+      if (!whorls.has(key)) {
+        const parts = Array.from({length:count},(_,i)=>geo.clone()
+          .scale(width,1+.06*Math.sin(i*4),1)
+          .rotateX(tilt+.08*Math.cos(i*3)).rotateY(i*2*Math.PI/count+angleOff).translate(0,yOff,0));
+        whorls.set(key,mergeGeometries(parts));
+        parts.forEach(part=>part.dispose());
       }
+      head.add(new T.Mesh(whorls.get(key),mat));
     };
-    addWhorl(9, outerPetalGeo, pal.outer, 1.24, 0.0, 0);
-    addWhorl(8, midPetalGeo, pal.outer, 0.86, 0.008, 0.39);
-    addWhorl(6, innerPetalGeo, pal.inner, 0.48, 0.015, 0.78);
-
+    addWhorl([9,13,6][variety],outerPetalGeo,pal.outer,[1.28,1.54,.96][variety],0,0,[1.23,.74,1.65][variety]);
+    if (variety!==1) addWhorl(8,midPetalGeo,pal.outer,.86,.008,.39,1.1);
+    if (!variety) addWhorl(6,innerPetalGeo,pal.inner,.55,.015,.78,1);
     const stamen = new T.Mesh(stamenGeo, stamenMat);
     stamen.scale.set(1.15, 0.65, 1.15);
     stamen.position.y = 0.016;
     head.add(stamen);
+    if(note) head.add(new T.Mesh(stamens,ochre));
 
     // Subtle soft warm halo sprite on the blossom
     const glowMat = new T.SpriteMaterial({
@@ -338,7 +479,7 @@ export function createUnit4Installations(world, { onToast }) {
       fg.userData.action = {
         kind: 'flower',
         note,
-        title: `采撷花语 · 「${snippet}${snippet.length >= 14 ? '…' : ''}」`
+        title: `读一读  「${snippet}${snippet.length >= 14 ? '…' : ''}」`
       };
       world.targets.push(fg);
     }
@@ -366,12 +507,12 @@ export function createUnit4Installations(world, { onToast }) {
   for (let i = 0; i < 26; i++) {
     const base = FLOWER_SLOTS[i % FLOWER_SLOTS.length];
     const ang = i * 2.399;
-    const dist = 0.24 + (i % 4) * 0.11;
+    const dist = 0.10 + (i % 4) * 0.06;
     buildBotanicalFlower(base[0] + Math.cos(ang) * dist, base[1] + Math.sin(ang) * dist, null, i + 1, 0.56 + (i % 3) * 0.1, false);
   }
 
   // Soft rising golden pollen motes over the meadow
-  const pollenCount = 56;
+  const pollenCount = 18;
   const pollenPos = new Float32Array(pollenCount * 3);
   for (let i = 0; i < pollenCount; i++) {
     pollenPos[i * 3] = 38.2 + ((i * 73) % 100) / 100 * 5.0;
@@ -381,7 +522,7 @@ export function createUnit4Installations(world, { onToast }) {
   const pollenGeo = new T.BufferGeometry();
   pollenGeo.setAttribute('position', new T.BufferAttribute(pollenPos, 3));
   const pollenMat = new T.PointsMaterial({
-    size: 0.055,
+    size: 0.018,
     map: petalGlowTex,
     transparent: true,
     opacity: 0.72,
@@ -393,39 +534,39 @@ export function createUnit4Installations(world, { onToast }) {
 
   let usedSlots = 0;
   function populateMeadow(notes = []) {
-    // Combine all 7 celebrity epitaph posters + contemporary/user notes
-    const celebNotes = CELEBRITY_EPITAPHS.map(c => ({
-      id: c.id,
-      text: c.quote,
-      original: c.original,
-      author: c.author,
-      year: c.year,
-      story: c.story,
-      imagery: c.imagery,
-      prompt: c.prompt,
-      color: c.color,
-      font: c.font,
-      ornament: c.ornament,
-      image: { url: c.image, label: c.author.split('（')[0] + ' · AIGC 意象' },
-      demo: true
-    }));
-    const combined = [...celebNotes, ...notes.filter(n => !n.demo), ...notes.filter(n => n.demo)];
-    const count = Math.min(FLOWER_SLOTS.length, combined.length);
-    for (let i = 0; i < count; i++) {
-      const [fx, fz] = FLOWER_SLOTS[i];
-      buildBotanicalFlower(fx, fz, combined[i], i, 1.0 + (i % 3) * 0.08, false);
+    // The service already includes the seven historical works.
+    for (const note of notes.slice(0,FLOWER_SLOTS.length)) {
+      const [x,z] = FLOWER_SLOTS[usedSlots++];
+      buildBotanicalFlower(x,z,note,usedSlots,1+(usedSlots%3)*.08);
     }
-    usedSlots = count;
   }
 
   function sproutFlower(note) {
-    const slot = FLOWER_SLOTS[usedSlots % FLOWER_SLOTS.length];
-    const jitter = usedSlots >= FLOWER_SLOTS.length ? 0.36 : 0;
-    const ang = usedSlots * 1.7;
-    const fx = slot[0] + Math.cos(ang) * jitter;
-    const fz = slot[1] + Math.sin(ang) * jitter;
-    usedSlots++;
-    buildBotanicalFlower(fx, fz, note, usedSlots, 1.15, true);
+    const [x,z] = FLOWER_SLOTS[usedSlots++ % FLOWER_SLOTS.length];
+    const old = heroFlowers.find(f=>f.note && f.x===x && f.z===z);
+    if (old) {
+      old.group.removeFromParent();
+      world.targets.splice(world.targets.indexOf(old.group),1);
+      heroFlowers.splice(heroFlowers.indexOf(old),1);
+      old.glow.dispose();
+      old.group.children.filter(m=>m.isMesh && m.geometry!==leafGeo).forEach(m=>{
+        m.geometry.dispose();
+        if (!m.material.visible) m.material.dispose();
+      });
+    }
+    const flower = buildBotanicalFlower(x,z,note,usedSlots,1.24,true);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const camera = world.camera;
+      const angle = Math.atan2(camera.position.x-x,camera.position.z-z);
+      for (let i=0;i<12;i++) {
+        const a = angle+i*Math.PI/6;
+        const cx=x+Math.sin(a)*1.12, cz=z+Math.cos(a)*1.12;
+        if (!canStand(cx,cz) || (Math.abs(cx-37.55)<.85 && Math.abs(cz-4.92)<.78)) continue;
+        camera.position.set(cx,camera.position.y,cz);
+        camera.lookAt(x,flower.head.position.y,z);
+        break;
+      }
+    }
     playChime(PENTATONIC[usedSlots % PENTATONIC.length], 0.055);
   }
 
@@ -435,7 +576,7 @@ export function createUnit4Installations(world, { onToast }) {
   const starGroup = new T.Group();
   root.add(starGroup);
 
-  const starGeo = new T.OctahedronGeometry(0.052, 0);
+  const starGeo = new T.OctahedronGeometry(0.032, 1);
   const starGlowTex = createRadialGlowTexture('rgba(255,248,214,0.95)', 'rgba(244,205,124,0.35)');
   const stars = [];
   let litCount = 0;
@@ -549,8 +690,10 @@ export function createUnit4Installations(world, { onToast }) {
       // Animate flowers: gentle breeze sway, proximity brightness, and spring-bloom for newly sprouted flowers
       for (const f of heroFlowers) {
         if (f.spawnStart) {
-          const u = Math.min(1, (now - f.spawnStart) / 950);
-          const s = 1 - Math.pow(1 - u, 3);
+          const u = Math.min(1, (now - f.spawnStart) / 1950);
+          const s = 1 - (1-u)**3;
+          const unfold = Math.max(0,(u-.34)/.66);
+          f.head.scale.x = f.head.scale.z = f.head.scale.y*(.18+.82*unfold*unfold*(3-2*unfold));
           f.group.scale.setScalar(Math.max(0.01, s));
           if (u === 1) f.spawnStart = null;
         }
@@ -561,7 +704,7 @@ export function createUnit4Installations(world, { onToast }) {
         if (cameraPos) {
           const dist = Math.hypot(cameraPos.x - f.x, cameraPos.z - f.z);
           const near = Math.max(0, 1 - dist / 2.2);
-          f.glow.opacity = 0.34 + near * 0.45 + Math.sin(t * 2 + f.phase) * 0.06;
+          f.glow.opacity = near * .095 + (f.spawnStart ? .14 : 0);
         }
       }
 
@@ -581,9 +724,9 @@ export function createUnit4Installations(world, { onToast }) {
         if (s.lit) {
           const pulse = 0.78 + Math.sin(t * 2.4 + s.id) * 0.16;
           s.haloMat.opacity = pulse;
-          s.halo.scale.setScalar(0.48 + Math.sin(t * 2.4 + s.id) * 0.06);
+          s.halo.scale.setScalar(0.25 + Math.sin(t * 2.4 + s.id) * 0.02);
           const age = (now - s.litAt) / 1000;
-          s.beamMat.opacity = age < 3.5 ? Math.max(0.06, 0.34 * (1 - age / 3.5)) : 0.05;
+          s.beamMat.opacity = age < 3.2 ? 0.30 * Math.pow(1 - age / 3.2, 2) : 0;
         } else {
           s.haloMat.opacity = 0.18 + Math.sin(t * 1.4 + s.id) * 0.08;
         }

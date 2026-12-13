@@ -153,10 +153,15 @@ export function addDisplays(world) {
         const picture=printPlane(pw-.22,h-.24,canvasMap(64,64,(ctx)=>{ctx.fillStyle='#b5aa94';ctx.fillRect(0,0,64,64);}));
         picture.position.set(x,0,.061);group.add(picture);mapped(img.url,picture);
       });
-      const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,w,h)=>{
-        ctx.fillStyle='#ede7d9';ctx.fillRect(0,0,w,h);ctx.fillStyle=ink;
-        ctx.font='37px '+serif;ctx.fillText(item.title,30,66);
-        ctx.font='24px '+sans;ctx.textAlign='right';ctx.fillText(item.status==='confirmed'?(item.category||'典藏展陈'):item.status==='candidate'?'候选陈列':'占位图像',714,66);
+      const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,cw,ch)=>{
+        ctx.fillStyle='#ede7d9';ctx.fillRect(0,0,cw,ch);ctx.fillStyle=ink;
+        const tag=item.status==='confirmed'?(item.category||'典藏展陈'):item.status==='candidate'?'候选陈列':'占位图像';
+        ctx.font='22px '+sans;ctx.textAlign='right';ctx.fillStyle='#5c6255';ctx.fillText(tag,cw-26,64);
+        const tagW=ctx.measureText(tag).width;
+        const maxTitleW=cw-26-tagW-28-28;
+        ctx.textAlign='left';ctx.fillStyle=ink;
+        ctx.font=(item.title.length>14?'30px ':'35px ')+serif;
+        ctx.fillText(item.title,28,65,maxTitleW);
       }));
       label.position.set(0,-h/2-.14,.025);group.add(label);
       world.scene.add(group);world.targets.push(group); trackSpot(world.scene,group,'#ffebd2',17,item.type==='comparison');

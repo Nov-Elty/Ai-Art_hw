@@ -151,7 +151,7 @@ export function createNoteService() {
         image: draft.image ?? null,
         doodle: draft.doodle ?? null,
         imagery: String(draft.imagery ?? '').slice(0, 260),
-        prompt: String(draft.prompt ?? '').slice(0, 420),
+        prompt: String(draft.prompt ?? '').slice(0, 1200),
         createdAt: new Date().toISOString()
       };
       const save = () => localStorage.setItem(key, JSON.stringify([...load(), note]));

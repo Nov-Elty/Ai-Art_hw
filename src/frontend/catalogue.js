@@ -5,7 +5,6 @@ import { blankNote, colors, fonts, ornaments } from './services.js';
 import { noteFont } from './note-wall.js';
 import {
   AIGC_LIBRARY,
-  INSPIRATION_PROMPTS,
   recommendFont,
   translateToPrompt,
   renderPosterCanvas
@@ -213,23 +212,28 @@ export function noteUI(catalogue, service, per, onPage) {
       prompt: AIGC_LIBRARY[7].prompt
     };
 
-    const content = catalogue.open('芳草年年 / 文字 → Prompt → 意象海报工坊', '生成你的墓志铭海报');
+    const content = catalogue.open('芳草年年　　留言簿', '留下一句话');
     const form = el('form', 'note-editor workshop-grid');
     const controls = el('div', 'editor-form');
     const previewAside = el('aside', 'editor-preview');
 
     // Live vertical museum poster preview canvas
     const posterCanvas = el('canvas', 'poster-preview-canvas');
-    posterCanvas.width = 600;
-    posterCanvas.height = 800;
-    const previewMeta = el('p', 'caption', '贴上墙后，将在 3D 记忆墙呈现，并在花海绽放一朵对应新花。');
-    previewAside.append(el('p', 'field-label', '实时海报预览'), posterCanvas, previewMeta);
+    posterCanvas.width = 1200;
+    posterCanvas.height = 1600;
+    const previewMeta = el('p', 'caption', '留言只保存在这台设备的当前浏览器里。');
+    previewAside.append(posterCanvas, previewMeta);
 
     let renderSeq = 0;
+    let rendered;
     function refreshPreview() {
       const seq = ++renderSeq;
-      renderPosterCanvas(posterCanvas, draft).then(() => {
+      const frame = el('canvas');
+      frame.width = posterCanvas.width;
+      frame.height = posterCanvas.height;
+      rendered = renderPosterCanvas(frame, { ...draft }).then(() => {
         if (seq !== renderSeq) return;
+        posterCanvas.getContext('2d').drawImage(frame, 0, 0);
       });
     }
 
@@ -238,18 +242,26 @@ export function noteUI(catalogue, service, per, onPage) {
     input.rows = 3;
     input.maxLength = 220;
     input.required = true;
-    input.placeholder = '写下一句你想被记住的话（例如：我曾认真爱过人间的一草一木、一蔬一饭）…';
+    input.setAttribute('aria-label', '留言');
+    input.placeholder = '我走以后，请记得我总在窗边留一盏灯。';
+    const echo = el('small', 'memory-echo');
     const counter = el('small', 'caption', '0 / 220');
-
     const chips = el('div', 'inspiration-row');
-    INSPIRATION_PROMPTS.forEach(line => {
-      const chip = button(line.slice(0, 12) + '…', 'chip-btn', () => {
-        input.value = line;
-        applyAutoTranslate();
+    const question = el('p', 'memory-question', '你希望别人记得你生活里的哪件小事？');
+    for (const [label, hint] of [
+      ['一顿饭', '谁会记得你做的那道菜？是什么味道？'],
+      ['一段路', '哪一段路，你愿意陪谁再走一次？'],
+      ['一个习惯', '你不在时，谁会接着做那件小事？']
+    ]) {
+      const chip = button(label, 'chip-btn', () => {
+        question.textContent = hint;
+        for (const item of chips.children) item.setAttribute('aria-pressed', String(item === chip));
+        input.focus();
       });
-      chip.type = 'button';
       chips.append(chip);
-    });
+    }
+    let manualArt = false;
+    let manualFont = false;
 
     // 2. Three clean Tabs: [纸张与字体] [文字→Prompt→AIGC] [自由手绘涂鸦]
     const tabBar = el('div', 'workshop-tabs');
@@ -260,9 +272,9 @@ export function noteUI(catalogue, service, per, onPage) {
     panelDoodle.hidden = true;
 
     const tabs = [
-      { label: '① 纸张与开源字体', panel: panelStyle },
-      { label: '② 文字 → Prompt → 配图', panel: panelAigc },
-      { label: '③ 自由手绘涂鸦', panel: panelDoodle }
+      { label: '纸张与字体', panel: panelStyle },
+      { label: '意象与 Prompt', panel: panelAigc },
+      { label: '手绘', panel: panelDoodle }
     ];
     tabs.forEach((t, idx) => {
       const btn = button(t.label, idx === 0 ? 'tab-btn active' : 'tab-btn', () => {
@@ -278,7 +290,7 @@ export function noteUI(catalogue, service, per, onPage) {
     const row = el('div', 'swatches');
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', '纸张颜色');
-    const colorNames = ['米白', '暖黄', '芳草绿', '水墨蓝', '晚霞粉'];
+    const colorNames = ['米白', '暖黄', '浅绿', '水墨蓝', '晚霞粉'];
     Object.keys(colors).forEach((color, i) => {
       const control = button('', 'swatch', () => {
         draft.color = color;
@@ -316,13 +328,13 @@ export function noteUI(catalogue, service, per, onPage) {
     ornament.value = draft.ornament;
 
     const settings = el('div', 'editor-options');
-    settings.append(formField('开源中文字体', fontSelect), formField('角标装饰', ornament));
+    settings.append(formField('字体', fontSelect), formField('装饰', ornament));
 
     const anon = el('input');
     anon.type = 'checkbox';
     anon.checked = true;
     const anonLabel = el('label', 'check');
-    anonLabel.append(anon, el('span', '', '匿名展示'));
+    anonLabel.append(anon, el('span', '', '匿名'));
     const nameInput = el('input');
     nameInput.maxLength = 18;
     nameInput.value = nickname;
@@ -330,12 +342,12 @@ export function noteUI(catalogue, service, per, onPage) {
     nameInput.autocomplete = 'off';
 
     panelStyle.append(
-      el('p', 'field-label', '海报纸基色'),
+      el('p', 'field-label', '纸色'),
       row,
       settings,
       autoFontBtn,
       anonLabel,
-      formField('署名（取消匿名后可填）', nameInput)
+      formField('昵称', nameInput)
     );
 
     // --- TAB 2: Text -> Vernacular Imagery -> Editable Prompt -> Bespoke AIGC Library (+ API hook) ---
@@ -344,7 +356,7 @@ export function noteUI(catalogue, service, per, onPage) {
     promptInput.rows = 2;
     promptInput.value = draft.prompt;
 
-    const genBtn = button('✦ 从文字转译意象与匹配插画', 'quiet', () => applyAutoTranslate());
+    const genBtn = button('按留言重新匹配本地画作', 'quiet', () => applyAutoTranslate());
     genBtn.type = 'button';
 
     const aigcGrid = el('div', 'aigc-grid');
@@ -356,6 +368,7 @@ export function noteUI(catalogue, service, per, onPage) {
 
     // Pure-text option
     const noneBtn = button('纯文字版', 'aigc-thumb text-only', () => {
+      manualArt = true; echo.textContent = '';
       draft.image = null;
       rebuildAigcSelection();
       refreshPreview();
@@ -374,6 +387,7 @@ export function noteUI(catalogue, service, per, onPage) {
       img.alt = art.title;
       btn.append(img, el('span', '', art.title.split(' · ')[0]));
       btn.addEventListener('click', () => {
+        manualArt = true; echo.textContent = '';
         draft.image = { url: art.url, label: art.title };
         draft.imagery = art.imagery;
         draft.prompt = art.prompt;
@@ -390,6 +404,8 @@ export function noteUI(catalogue, service, per, onPage) {
     const apiDetails = el('details', 'api-hook');
     const apiUrl = el('input');
     apiUrl.placeholder = 'https://api.openai.com/v1/images/generations';
+    const model = el('input');
+    model.value = 'gpt-image-1';
     const apiKey = el('input');
     apiKey.type = 'password';
     apiKey.placeholder = 'sk-...（留空则免费使用展厅本地 AIGC 画库）';
@@ -399,36 +415,53 @@ export function noteUI(catalogue, service, per, onPage) {
         apiStatus.textContent = '未填写 API 地址或 Key，当前继续使用免费的本地精选 AIGC 插画库。';
         return;
       }
+      apiCallBtn.disabled = true;
+      const requestedPrompt = promptInput.value;
+      const previousImage = draft.image;
       apiStatus.textContent = '正在请求外部生图接口…';
       try {
         const res = await fetch(apiUrl.value.trim(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey.value.trim() },
-          body: JSON.stringify({ model: 'dall-e-3', prompt: promptInput.value.trim(), size: '1024x1024', response_format: 'b64_json' })
+          body: JSON.stringify({ model: model.value.trim(), prompt: promptInput.value.trim(), size: '1024x1024' })
         });
         const data = await res.json();
         const b64 = data?.data?.[0]?.b64_json;
         const url = b64 ? 'data:image/png;base64,' + b64 : data?.data?.[0]?.url;
         if (!url) throw new Error(data?.error?.message || '未返回图像');
-        draft.image = { url, label: '外部 API 实时生成' };
+        const result = new Image();
+        result.crossOrigin = 'anonymous';
+        result.src = url;
+        await result.decode();
+        const local = el('canvas');
+        const scale = Math.min(1, 1200 / Math.max(result.width, result.height));
+        local.width = result.width * scale;
+        local.height = result.height * scale;
+        local.getContext('2d').drawImage(result, 0, 0, local.width, local.height);
+        if (requestedPrompt !== promptInput.value || previousImage !== draft.image) throw new Error('内容已修改，保留当前画面');
+        manualArt = true; echo.textContent = '';
+        draft.image = { url: local.toDataURL('image/jpeg', 0.9), label: '外部 API 实时生成' };
+        rebuildAigcSelection();
         apiStatus.textContent = '生成成功，已应用到海报！';
         refreshPreview();
       } catch (err) {
         apiStatus.textContent = '接口调用失败：' + err.message;
-      }
+      } finally { apiCallBtn.disabled = false; }
     });
     apiCallBtn.type = 'button';
     apiDetails.append(
       el('summary', '', '高级：接入外部文生图 API（可选，默认零费用本地画库）'),
       formField('API Endpoint', apiUrl),
+      formField('模型名称', model),
       formField('API Key', apiKey),
+      el('small', 'caption', '仅点击调用时向指定接口发送 Prompt 与密钥，可能计费。请勿填入私人信息。'),
       apiCallBtn,
       apiStatus
     );
 
     panelAigc.append(
       genBtn,
-      el('p', 'field-label', '视觉意象转译'),
+      el('p', 'field-label', '画中'),
       imageryBox,
       formField('可编辑生图 Prompt', promptInput),
       el('p', 'field-label', '展厅精选无字 AIGC 插画库（点击切换）'),
@@ -572,13 +605,14 @@ export function noteUI(catalogue, service, per, onPage) {
     );
 
     function applyAutoTranslate() {
+      manualArt = false;
       const res = translateToPrompt(input.value);
       draft.text = input.value;
       draft.image = { url: res.art.url, label: res.art.title };
       draft.imagery = res.imagery;
       draft.prompt = res.prompt;
-      draft.font = res.font;
-      fontSelect.value = res.font;
+      if (!manualFont) draft.font = fontSelect.value = res.font;
+      echo.textContent = input.value.trim() ? res.imagery.split(' · ')[0] + '　/　' + res.art.title.split(' · ')[0] : '';
       imageryBox.textContent = res.imagery;
       promptInput.value = res.prompt;
       counter.textContent = input.value.length + ' / 220';
@@ -589,9 +623,10 @@ export function noteUI(catalogue, service, per, onPage) {
     const status = el('p', 'caption');
     status.setAttribute('role', 'status');
     const submitRow = el('div', 'dialog-actions');
-    const submit = el('button', 'primary', '生成海报 · 贴上记忆墙并绽放花朵');
+    const submit = el('button', 'primary', '贴到墙上');
     submit.type = 'submit';
-    const dlPreview = button('下载海报 PNG', 'quiet', () => {
+    const dlPreview = button('只保存图片', 'quiet', async () => {
+      await rendered;
       const a = document.createElement('a');
       a.download = '芳草年年-墓志铭海报.png';
       a.href = posterCanvas.toDataURL('image/png');
@@ -600,17 +635,19 @@ export function noteUI(catalogue, service, per, onPage) {
     dlPreview.type = 'button';
     submitRow.append(submit, dlPreview);
 
+    const elCounter = el('div', 'memory-count');
+    elCounter.append(echo, counter);
     controls.append(
-      formField('写下一句墓志铭或想被记住的瞬间', input),
-      counter,
-      chips,
+      question, chips,
+      formField('给自己写一句墓志铭', input),
+      elCounter,
       tabBar,
       panelStyle,
       panelAigc,
       panelDoodle,
-      status,
-      submitRow
+      status
     );
+    previewAside.insertBefore(submitRow, previewMeta);
     form.append(controls, previewAside);
     content.append(form);
 
@@ -629,13 +666,14 @@ export function noteUI(catalogue, service, per, onPage) {
     }
 
     input.addEventListener('input', () => {
-      syncForm();
+      if (manualArt) syncForm();
+      else applyAutoTranslate();
     });
-    fontSelect.addEventListener('change', syncForm);
+    fontSelect.addEventListener('change', () => { manualFont = true; syncForm(); });
     ornament.addEventListener('change', syncForm);
     anon.addEventListener('change', syncForm);
     nameInput.addEventListener('input', syncForm);
-    promptInput.addEventListener('input', syncForm);
+    promptInput.addEventListener('input', () => { manualArt = true; echo.textContent = ''; syncForm(); });
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -658,14 +696,14 @@ export function noteUI(catalogue, service, per, onPage) {
   }
 
   function wall(nickname, onSubmit) {
-    const content = catalogue.open('芳草年年 / 凝视即留存记忆墙', exhibition.question);
+    const content = catalogue.open('芳草年年　　留言簿', exhibition.question);
     content.append(
-      el('p', 'standfirst', '无人注视的便签会在时间里缓缓褪色；当你凝视或点开它，记忆便重新清晰。'),
-      el('p', 'caption', '点击任意卡片可欣赏高清艺术海报；或点击下方按钮开启「文字 → Prompt → 海报」创作工坊。')
+      el('p', 'standfirst', '在一张纸前多停一会儿，褪去的颜色就会慢慢回来。'),
+      el('p', 'caption', '点开一张读，或写下自己的那一句。')
     );
     const controls = el('div', 'wall-controls');
     const grid = el('div', 'note-index');
-    const write = button('✦ 创作我的墓志铭海报', 'primary', () => editor(nickname, onSubmit));
+    const write = button('留下一句话', 'primary', () => editor(nickname, onSubmit));
     const back = button('上一页', 'quiet', () => turn(-1));
     const next = button('下一页', 'quiet', () => turn(1));
     const count = el('span', 'caption');
@@ -698,22 +736,34 @@ export function noteUI(catalogue, service, per, onPage) {
    */
   function read(note, back) {
     const kicker = note.author
-      ? `芳草年年 · 典藏海报 / ${note.year || '跨时空铭文'}`
-      : '芳草年年 · ' + (note.demo ? '展厅典藏海报' : '观众共创海报');
-    const content = catalogue.open(kicker, note.author ? note.author : '一张被记住的海报');
+      ? `芳草年年　　${note.year || '跨时空铭文'}`
+      : '芳草年年 · ' + (note.demo ? '展厅典藏海报' : '留言簿');
+    const content = catalogue.open(kicker, note.author ? note.author : '墙上的一句话');
 
     const wrap = el('div', 'poster-modal-layout');
     const posterCanvas = el('canvas', 'poster-full-canvas');
-    posterCanvas.width = 780;
-    posterCanvas.height = 1040;
-    renderPosterCanvas(posterCanvas, note);
+    posterCanvas.width = 1200;
+    posterCanvas.height = 1600;
+    const rendered = renderPosterCanvas(posterCanvas, note);
 
     const side = el('div', 'poster-modal-info');
+    if (!note.demo) {
+      const invitation = el('details', 'tomorrow');
+      const prompt = /饭|菜|吃|茶/.test(note.text) ? '下一顿饭，你想和谁一起吃？'
+        : /路|走|山|海/.test(note.text) ? '趁天还亮，想约谁再走一段路？'
+        : /灯|家|窗/.test(note.text) ? '今晚，你想为谁留一盏灯？'
+        : '这句话里，有哪件小事，明天还想再做一次？';
+      invitation.append(el('summary', '', '把这句话翻到明天'), el('p', 'memory-question', prompt));
+      side.append(invitation);
+    }
+    if (!note.author) side.append(el('p', 'reading-copy', note.text), el('p', 'caption', note.anonymous ? '匿名访客' : note.name));
     if (note.story) {
-      side.append(el('p', 'field-label', '背后的生命故事'), el('p', 'reading-copy', note.story));
+      side.append(el('p', 'field-label', '关于这句话'), el('p', 'reading-copy', note.story));
     }
     if (note.imagery) {
-      side.append(el('p', 'field-label', '文字 → 意象转译'), el('p', 'reading-copy', note.imagery));
+      const caption = el('details','api-hook');
+      caption.append(el('summary','','画中'), el('p','caption',note.imagery));
+      side.append(caption);
     }
     if (note.prompt) {
       const det = el('details', 'api-hook');
@@ -722,7 +772,8 @@ export function noteUI(catalogue, service, per, onPage) {
     }
 
     const actions = el('div', 'dialog-actions');
-    const dl = button('保存高清海报 PNG', 'primary', () => {
+    const dl = button('保存图片', 'primary', async () => {
+      await rendered;
       const a = document.createElement('a');
       a.download = `芳草年年海报-${(note.author || note.name || '记忆').slice(0, 10)}.png`;
       a.href = posterCanvas.toDataURL('image/png');

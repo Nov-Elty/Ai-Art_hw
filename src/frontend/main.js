@@ -103,7 +103,7 @@ function block() {
 function onNotePublished(note) {
   unit4?.sproutFlower(note);
   unit4?.igniteNextStar();
-  toast('✦ 海报已贴上记忆墙，花海为你绽放了一朵新花');
+  toast('便签已贴到墙上');
 }
 
 function activate() {
@@ -327,7 +327,7 @@ async function start() {
       if(walker.active && now-poseAt>100) {
         poseAt=now;multiplayer.publishPose({x:world.camera.position.x,z:world.camera.position.z,yaw:world.camera.rotation.y,walking:walker.moving});
       }
-      world.render();
+      if (!catalogue.isOpen || zone!=='unit4') world.render();
     }
     requestAnimationFrame(frame);
   }

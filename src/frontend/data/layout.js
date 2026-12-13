@@ -125,6 +125,8 @@ export const layout = {
     view('media','空梁落月影音候选',[469,220],[469,268],0),
     view('audio','空梁落月声音样件',[458,106],[459,62],0),
     view('video','落红如雨影像样件',[810,114],[810,62],0),
+    view('workshop','芳草年年 · 写作台',[898,152],[881,183],-.29),
+    view('meadow','芳草年年 · 花径',[890,151],[980,167],-.29),
     view('first-note','留言墙首张便签',[878,118],[878,62],.2)
   ],
   memory: { wall:'north', along:.902, y:1.81, side:1, width:6.5, height:2.44, columns:9, rows:3 },

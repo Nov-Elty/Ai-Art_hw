@@ -170,3 +170,58 @@ input[type=checkbox],input[type=range]{accent-color:var(--olive)}
 .poster-full-canvas{width:100%;height:auto;display:block;border:1px solid #c6c0ad;box-shadow:0 12px 38px #2c281e30}
 .poster-modal-info{display:grid;gap:10px}
 @media(max-width:740px){.workshop-grid,.poster-modal-layout{grid-template-columns:1fr}.aigc-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* 芳草年年 · 工作台 */
+.catalogue:has(.workshop-grid){width:min(990px,96vw);max-height:94dvh}
+.dialog-content:has(.workshop-grid){padding:32px clamp(18px,4vw,54px);max-height:94dvh}
+.dialog-content:has(.workshop-grid) .dialog-title{font-size:clamp(28px,4vw,40px);margin-bottom:0}
+.workshop-grid{gap:clamp(16px,3vw,40px);margin-top:14px}
+.workshop-grid :is(.editor-form,.tab-panel,.field,.editor-options>*,.aigc-thumb,.editor-preview,.api-hook),.poster-modal-layout>*{min-width:0;overflow-wrap:anywhere}
+.workshop-grid .editor-preview{position:sticky;top:0}
+.workshop-grid .editor-preview .field-label{margin:0 0 12px}
+.workshop-grid .editor-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.workshop-grid :is(select,textarea,input:not([type=checkbox])){width:100%;min-width:0}
+.memory-count{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--olive)}
+.memory-count small{margin:0}
+.memory-count .caption{white-space:nowrap}
+.tomorrow{padding:14px 18px;background:#e1e4d6;color:var(--olive)}
+.tomorrow summary{font:16px var(--serif);cursor:pointer}
+.tomorrow .memory-question{margin-top:14px}
+.memory-question{font:400 18px/1.65 var(--serif);margin:0;color:var(--olive)}
+.workshop-grid .chip-btn{border-radius:24px;padding:6px 15px;background:transparent}
+.workshop-grid .chip-btn:is(:hover,[aria-pressed=true]){background:#dfe3d4;border-color:#8a9679}
+.workshop-tabs{display:grid;grid-template-columns:1fr 1.6fr .8fr;gap:0}
+.workshop-tabs .tab-btn{padding:10px 2px;font-size:13px}
+.workshop-tabs .tab-btn.active{background:transparent;border-color:transparent;border-bottom:2px solid var(--olive)}
+.workshop-grid .dialog-actions{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.workshop-grid .dialog-actions button{padding:10px 6px}
+.workshop-grid .editor-preview{padding:2px 0}
+.workshop-grid .poster-preview-canvas{max-height:clamp(270px,calc(94dvh - 257px),586px);width:auto;max-width:100%;margin:0 auto;border:0;box-shadow:0 1px 2px #32231228,0 9px 24px #4e3a2119}
+.workshop-grid .editor-preview .caption{font-size:12px;text-align:center}
+.workshop-grid .editor-form>.field textarea{background:repeating-linear-gradient(transparent 0 31px,#938c733d 31px 32px);padding:0 4px;line-height:32px;font-family:var(--serif);font-size:18px;border:0;resize:vertical}
+.workshop-grid .editor-form>.field textarea:focus{outline:none;box-shadow:inset 0 -1px var(--olive)}
+.workshop-grid .swatch{border-radius:50%;width:29px;height:29px}
+.workshop-grid .chip-btn{border-radius:0;border:0;border-bottom:1px solid #aaa58e;padding:4px 2px}
+.workshop-grid .inspiration-row{gap:22px}
+.workshop-grid .editor-form:has(.check input:checked) .tab-panel>.field:has(input:disabled){display:none}
+.poster-modal-layout .tomorrow{background:transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0}
+.poster-modal-layout .tomorrow[open] .memory-question{font-size:21px}
+.poster-modal-info .reading-copy{margin:8px 0}
+.poster-modal-info .api-hook{border:0;margin:0;padding:0}
+.poster-full-canvas{border:0;box-shadow:0 4px 18px #332e2221}
+@media(min-width:741px){
+  .catalogue:has(.poster-modal-layout),.dialog-content:has(.poster-modal-layout){max-height:94dvh}
+  .dialog-content:has(.poster-modal-layout){padding-block:28px}
+  .dialog-content:has(.poster-modal-layout) .dialog-title{font-size:clamp(28px,3.7vw,40px)}
+  .poster-modal-layout{grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(22px,4vw,50px)}
+  .poster-modal-layout .poster-full-canvas{width:clamp(250px,calc(70.5dvh - 130px),388px);max-width:37vw}
+}
+.workshop-grid .aigc-thumb img{min-width:0}
+@media(max-width:740px){
+  .workshop-grid .editor-preview{grid-row:auto;position:static}
+  .workshop-grid .poster-preview-canvas{width:100%;max-width:360px;max-height:none;margin:auto}
+  .workshop-grid .dialog-actions button{flex:1 1 auto}
+  .workshop-grid .chip-btn{padding:7px 10px}
+  .workshop-grid .field textarea{font-size:16px}
+  .workshop-grid .aigc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
