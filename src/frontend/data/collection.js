@@ -46,8 +46,7 @@ export const displays = originalDisplays.map(original => {
   }
   if(original.id==='wall-guide'){
     const shen=byId.get('part-4-07');
-    return {...original, inscription:shen.inscription, relatedExhibits:[shen],
-      description:'从沈从文留在听涛山的短句，走向观众的便签。转身到对面的留言墙，你可以写下希望别人记得的一件小事。'};
+    return {...original, relatedExhibits:[shen]};
   }
   if(Object.hasOwn(noteArchives,original.id)){
     return {...original, statusLabel:'图版许可待核对', media:[],
