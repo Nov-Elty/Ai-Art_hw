@@ -17,12 +17,24 @@ const scanMediaById = {
   'part-4-13': { kind: 'image', url: 'assets/unit4/scans/scan_06_withlove.jpg', label: 'U4-S06 · WITH LOVE 手绘野花环', category: '手写便签高清扫描件' },
 };
 
+const interpretations = {
+  'part-1-01': ['farewell-dawn','破晓前的信','通过白帕、封缄与晨光，想象写信人与收信人之间的距离。'],
+  'part-2-24': ['remembered-chair','空椅和杯子','用空椅、茶杯与窗光呈现悼文反复拾起的日常细节。'],
+  'part-3-10': ['language-shadow','字句的阴影','用叠覆的纸与阴影，引出医学描述和比喻之间的差异。'],
+};
+
 const review = import.meta.env.DEV && new URLSearchParams(location.search).has('review');
 export const collection = records.map(({ reviewMedia, ...record }) => {
   const scanMedia = scanMediaById[record.id];
   const media = [...record.media];
   if (scanMedia && !media.some(m => m.url === scanMedia.url)) media.push(scanMedia);
   else if (review && reviewMedia) media.push(reviewMedia);
+  if(Object.hasOwn(interpretations,record.id)){
+    const [file,label,description]=interpretations[record.id];
+    const art={kind:'image',url:`assets/collection/${file}.webp`,label,category:'AIGC 策展意象',
+      source:'课程项目使用 GPT Image 生成',credit:'策展团队',license:'项目生成图像'};
+    return {...record,media:[art,...media],wallMedia:[art],interpretation:description};
+  }
   return { ...record, media };
 });
 
@@ -39,7 +51,7 @@ const noteArchives = {
 
 export const displays = originalDisplays.map(original => {
   const id = replacements.get(original.id);
-  if(id)return {...byId.get(id), display: original.display};
+  if(id)return {...byId.get(id),display:original.display};
   if(original.id==='farewell-reading'){
     return {...original, relatedExhibits:['part-1-01','part-1-02','part-2-01'].map(key=>byId.get(key))};
   }
@@ -65,6 +77,13 @@ export const displays = originalDisplays.map(original => {
       relatedExhibits:noteArchives[original.id].map(key=>byId.get(key))};
   }
   return original;
+});
+
+const scroll=byId.get('part-2-01');
+displays.push({
+  ...scroll,
+  wallMedia:scroll.media.filter(media=>media.kind==='image'),
+  display:{wall:'north',along:.326,y:1.68,width:2.14,height:.54},
 });
 
 displays.push({

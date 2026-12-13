@@ -88,11 +88,13 @@ const debugControls=debug;
 function refreshResume() {
   $('resume').hidden=!(entered && !top && !catalogue.isOpen && $('chat').hidden && !walker?.active && !worldOnly);
 }
-const catalogue=createCatalogue($('dialog'),()=>{
+const catalogue=createCatalogue($('dialog'),resumeWalk=>{
+  const mode=interactionMode;
   interactionMode=null;
-  refreshResume();
+  if(resumeWalk && mode)resume(mode==='drag');
+  else refreshResume();
 });
-$('dialog').querySelector('.close').addEventListener('click',closeInteraction);
+$('dialog').querySelector('.close').addEventListener('click',()=>catalogue.close());
 $('landing-catalogue').onclick=()=>catalogue.index();
 $('gallery-catalogue').onclick=openCollection;
 function openCollection(){
@@ -137,21 +139,16 @@ function activate() {
   if(target.kind==='flower')notes.read(target.note);
 }
 
-function closeInteraction() {
-  const mode=interactionMode;
-  catalogue.close();
-  if(mode)resume(mode==='drag');
-}
-
 function resume(drag=false) {
   if(top)setTop(false);
-  if(catalogue.isOpen)catalogue.close();
+  if(catalogue.isOpen)catalogue.close(false);
   $('chat').hidden=true;$('chat-toggle').hidden=false;
   canvas.focus({preventScroll:true});walker.start(drag);refreshResume();
 }
 
-function controls(page='pause') {
+function controls(page='pause',returnMode=walker?.active ? (walker.dragMode?'drag':'lock') : null) {
   if(!world) return;
+  interactionMode=returnMode;
   block();
   const panel=catalogue.open(exhibition.title,page==='help'?'参观指南':page==='settings'?'设置':'漫游已暂停');
   if(page!=='settings') {
@@ -176,7 +173,7 @@ function controls(page='pause') {
   }
   const actions=el('div','dialog-actions');
   actions.append(button('继续漫游','primary',()=>resume()),button('使用拖动环视','quiet',()=>resume(true)),button('回到入口','quiet',()=>{
-    setView(world.camera,layout.views[0]);catalogue.close();refreshResume();
+    setView(world.camera,layout.views[0]);catalogue.close();
   }));
   panel.append(actions);
 }
@@ -290,12 +287,13 @@ document.addEventListener('keydown',e=>{
   if(!entered || e.isComposing || e.repeat)return;
   if(e.code==='Escape' && !$('chat').hidden){e.preventDefault();$('chat-close').click();return;}
   if(e.code==='Escape' && top){e.preventDefault();setTop(false);return;}
+  if(e.code==='Escape' && catalogue.isOpen){e.preventDefault();catalogue.close();return;}
   if(e.code==='Escape' && !catalogue.isOpen && walker.active && walker.dragMode){e.preventDefault();controls();return;}
   if(typing)return;
   if(catalogue.isOpen) {
     if(e.code==='KeyE' && interactionMode) {
       e.preventDefault();
-      closeInteraction();
+      catalogue.close();
     }
     return;
   }
@@ -324,7 +322,7 @@ async function start() {
   reportProgress(24,'正在建立展厅');
   await new Promise(requestAnimationFrame);
   world=makeWorld(canvas,params.has('white'));
-  walker=createWalker(canvas,world.camera,()=>controls());
+  walker=createWalker(canvas,world.camera,()=>controls('pause','lock'));
   drawMap=makeMap($('map'));
   reportProgress(61,'正在布置展品');
   await new Promise(requestAnimationFrame);

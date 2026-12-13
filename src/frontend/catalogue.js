@@ -18,11 +18,11 @@ export function createCatalogue(dialog, onClose) {
   function pauseMedia() {
     inner.querySelectorAll('audio,video').forEach(player => player.pause());
   }
-  function close() {
+  function close(resumeWalk=true) {
     if (!dialog.open) return;
     pauseMedia();
     dialog.close();
-    onClose();
+    onClose(resumeWalk);
   }
   dialog.addEventListener('cancel', e => {
     e.preventDefault();

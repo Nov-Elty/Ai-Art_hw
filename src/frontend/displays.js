@@ -70,16 +70,6 @@ const frameShadowMap=(()=>{
   ctx.fillRect(14,14,100,100);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
 })();
-const coneWashMap=(()=>{
-  const c=document.createElement('canvas');c.width=64;c.height=256;
-  const ctx=c.getContext('2d');
-  const g=ctx.createLinearGradient(0,0,0,256);
-  g.addColorStop(0,'rgba(255,244,218,0.75)');
-  g.addColorStop(0.45,'rgba(255,240,210,0.22)');
-  g.addColorStop(1,'rgba(255,240,210,0)');
-  ctx.fillStyle=g;ctx.fillRect(0,0,64,256);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;
-})();
 
 function addProfiledFrame(group,pw,h,x,y=0,molding=frame) {
   // Soft drop shadow on gallery wall
@@ -216,17 +206,6 @@ function trackSpot(scene,group,color='#ffe7c5',intensity=14,shadows=false) {
     lamp.shadow.camera.near=.2;
   }
   scene.add(lamp,lamp.target);
-  // Subtle atmospheric spotlight wash cone grazing from ceiling toward artwork
-  const dist=lamp.position.distanceTo(lamp.target.position);
-  const cone=new T.Mesh(
-    new T.ConeGeometry(.78,dist,18,1,true),
-    new T.MeshBasicMaterial({map:coneWashMap,color,transparent:true,opacity:.042,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false})
-  );
-  const mid=lamp.position.clone().lerp(lamp.target.position,.5);
-  cone.position.copy(mid);
-  const dir=lamp.target.position.clone().sub(lamp.position).normalize();
-  cone.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),dir);
-  scene.add(cone);
 }
 
 export function addDisplays(world) {
@@ -288,6 +267,7 @@ export function addDisplays(world) {
     trackSpot(world.scene,group,'#fff4dd',16);
   }
   const hero=mounted(layout.poster);
+  hero.name='entrance-poster';
   hero.userData.action={kind:'preface',title:'阅读展览前言'};
   const poster=canvasMap(1140,1080,(ctx,w,h)=>{
     ctx.fillStyle='#434d40';ctx.fillRect(0,0,w,h);
@@ -335,11 +315,16 @@ export function addDisplays(world) {
       group.userData.action=action;group.add(visible);
       continue;
     }
-    const group=mounted(data);group.userData.action=action;
+    const group=mounted(data);group.name=item.id;group.userData.action=action;
     const w=data.width ?? 1.6,h=data.height ?? 1.1;
     if(item.id==='salome'){addComparison(item,group,w,h);continue;}
     if(item.inscription){addInscription(item,group,w,h);continue;}
-    const images=item.warning || item.part ? [] : (item.media ?? []).filter(m=>m.kind==='image').slice(0,3);
+    const preview=item.warning ? [] : item.wallMedia ?? (item.media ?? []).flatMap(media=>{
+      if(media.kind==='image')return [media];
+      if(media.kind==='video' && media.poster)return [{url:media.poster,category:'影像样件'}];
+      return [];
+    });
+    const images=preview.slice(0,3);
     if(images.length) {
       const gap=.075,pw=(w-gap*(images.length-1))/images.length;
       images.forEach((img,i)=>{
@@ -350,13 +335,15 @@ export function addDisplays(world) {
       });
       const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,cw,ch)=>{
         ctx.fillStyle='#ede7d9';ctx.fillRect(0,0,cw,ch);ctx.fillStyle=ink;
-        const tag=item.statusLabel ?? (item.status==='confirmed'?(item.year||item.category||'典藏展陈'):item.status==='candidate'?'候选陈列':'占位图像');
+        const tag=item.wallMedia || item.type==='video' ? images[0].category :
+          item.statusLabel ?? (item.status==='confirmed'?(item.year||item.category||'典藏展陈'):item.status==='candidate'?'候选陈列':'展陈样件');
         ctx.font='22px '+sans;ctx.textAlign='right';ctx.fillStyle='#5c6255';ctx.fillText(tag,cw-26,64);
         const tagW=ctx.measureText(tag).width;
         const maxTitleW=cw-26-tagW-28-28;
         ctx.textAlign='left';ctx.fillStyle=ink;
-        ctx.font=(item.title.length>14?'30px ':'35px ')+serif;
-        ctx.fillText(item.title,28,65,maxTitleW);
+        const title=images[0].category==='AIGC 策展意象' ? images[0].label : item.title;
+        ctx.font=(title.length>14?'30px ':'35px ')+serif;
+        ctx.fillText(title,28,65,maxTitleW);
       }));
       label.position.set(0,-h/2-.14,.025);group.add(label);
       world.scene.add(group);world.targets.push(group); trackSpot(world.scene,group,'#ffebd2',17,item.type==='comparison');
@@ -366,20 +353,22 @@ export function addDisplays(world) {
     }
   }
   const signs=[
-    ['remembrance',{wall:'lower-first',along:.48,side:-1,y:2.51}],
-    ['remembrance',{wall:'lower-second',along:.5,side:-1,y:2.50}],
-    ['remembrance',{wall:'north',along:.259,y:2.6}],
-    ['remembrance',{wall:'north',along:.481,y:2.6}],
-    ['unit3',{wall:'north',along:.618,y:2.4}],
+    ['remembrance',{wall:'lower-first',along:.53,side:-1,y:2.64},'逝者的自述'],
+    ['remembrance',{wall:'lower-second',along:.51,side:-1,y:2.64},'逝者的自述'],
+    ['remembrance',{wall:'north',along:.258,y:2.69},'生者的追忆'],
+    ['remembrance',{wall:'north',along:.533,y:2.69},'生者的追忆'],
+    ['unit3',{wall:'north',along:.638,y:2.96}],
     ['unit4',{wall:'restrooms',along:.47,side:-1,y:2.57}]
   ];
-  for(const [id,data] of signs) {
+  for(const [id,data,section=units[id].number] of signs) {
     const group=mounted(data);
+    group.name=`room-sign-${id}-${data.wall}-${data.along}`;
     const map=canvasMap(860,194,(ctx)=>{
-      ctx.fillStyle=id==='unit3'?rust:sage;ctx.font='27px '+sans;ctx.fillText(units[id].number,10,55);
-      ctx.font='82px '+serif;ctx.fillText(units[id].title,7,162);
+      ctx.textAlign='center';
+      ctx.fillStyle=id==='unit3'?rust:sage;ctx.font='35px '+sans;ctx.fillText(section,430,48);
+      ctx.font='88px '+serif;ctx.fillText(units[id].title,430,160);
     });
-    group.add(printPlane(1.98,.44,map,{transparent:true,depthWrite:false}));
+    group.add(printPlane(1.60,.32,map,{transparent:true,depthWrite:false}));
     world.scene.add(group);
   }
 }

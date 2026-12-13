@@ -271,7 +271,7 @@ export function makeArchitecture(scene, white = false) {
       // Crisp recessed dark-bronze museum baseboard
       arch.add(ribbon({ ...wall, height: 0.048, thickness: wall.thickness + 0.014 }, materials.edge, materials.edge));
       // Warm walnut-bronze cap trim along top of freestanding exhibition partition walls
-      if (wall.height < 3.4) {
+      if (wall.height < 3.4 && wall.coping !== false) {
         const capTrim = ribbon({ ...wall, height: 0.026, thickness: wall.thickness + 0.016 }, materials.walnut, materials.walnut);
         capTrim.position.y = wall.height - 0.004;
         arch.add(capTrim);
