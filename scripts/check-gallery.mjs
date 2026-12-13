@@ -152,7 +152,7 @@ try {
   await go('?debug&view=wall-close');
   await e();
   if(await dialog.getByRole('button',{name:'返回留言墙'}).count())await dialog.getByRole('button',{name:'返回留言墙'}).click();
-  await dialog.getByRole('button',{name:/查看海报 我希望你记得/}).click();
+  await dialog.getByRole('button',{name:'查看海报 我希望你记得，窗边总有一盏灯。',exact:true}).click();
   await heading('一张被记住的海报');
   assert(await dialog.locator('.poster-full-canvas').isVisible());
   await page.screenshot({path:path('11-saved-note')});
@@ -223,10 +223,12 @@ try {
   assert.equal(await scroller.evaluate(node=>node.scrollTop),scroll);
   assert(await second.evaluate(node=>node.open));
   await close();
-  await go('?review');
+  const hasReviewImage=await access('exhibit-review/part-4-13.jpg').then(()=>true,()=>false);
+  const imagePart=hasReviewImage?3:2;
+  await go(hasReviewImage?'?review':'');
   await page.getByRole('button',{name:'浏览展品图录'}).click();
-  await dialog.locator('.collection-part').nth(3).locator('summary').click();
-  await dialog.getByRole('button',{name:/当代观众手绘花环英文墓志铭/}).click();
+  await dialog.locator('.collection-part').nth(imagePart).locator('summary').click();
+  await dialog.getByRole('button',{name:hasReviewImage?/当代观众手绘花环英文墓志铭/:/The Peacock Skirt/}).click();
   const plate=dialog.locator('.media-item img');
   assert(await plate.evaluate(async img=>{
     await img.decode();
@@ -237,7 +239,7 @@ try {
   assert(await dialog.locator('.zoom-viewport').evaluate(node=>node.scrollWidth>node.clientWidth));
   await dialog.getByRole('button',{name:'返回图录'}).click();
   await dialog.getByRole('button',{name:'返回展品图录'}).click();
-  assert(await dialog.locator('.collection-part').nth(3).evaluate(node=>node.open));
+  assert(await dialog.locator('.collection-part').nth(imagePart).evaluate(node=>node.open));
   assert.deepEqual(errors,[]);
   console.log('PASS plan and region screenshots, 375 px catalogue, counts, natural proportions, zoom and scroll restoration, no page or HTTP errors');
 } finally {
