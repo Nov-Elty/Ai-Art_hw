@@ -144,15 +144,19 @@ export function addDisplays(world) {
   }
   function addInscription(item,group,w,h) {
     const isKeats=item.id==='part-4-01';
+    const isOverview=item.id==='east-epitaphs-overview';
     const map=canvasMap(1320,Math.round(1320*h/w),(ctx,cw,ch)=>{
       ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillStyle=sage;ctx.font='42px '+sans;
-      ctx.fillText(isKeats?'约翰·济慈　/　临终拟定的碑文':'沈从文　/　听涛山墓碑',cw/2,ch*.17);
-      ctx.fillStyle=ink;ctx.font=isKeats?'italic 112px Georgia,serif':'82px '+serif;
+      ctx.fillStyle=sage;ctx.font='40px '+sans;
+      const topLine=item.inscriptionHeader || (isKeats?'约翰·济慈　/　临终拟定的碑文':'沈从文　/　听涛山墓碑');
+      ctx.fillText(topLine,cw/2,ch*.17);
+      ctx.fillStyle=ink;
+      ctx.font=isKeats?'italic 112px Georgia,serif':isOverview?'72px '+serif:'82px '+serif;
       const lines=item.inscription.split('\n');
-      lines.forEach((line,index)=>ctx.fillText(line,cw/2,ch*.52+(index-(lines.length-1)/2)*122));
-      ctx.fillStyle=sage;ctx.font='38px '+sans;
-      ctx.fillText(isKeats?'此地长眠者，声名水上书':'转身到留言墙，留下一句话',cw/2,ch*.88);
+      lines.forEach((line,index)=>ctx.fillText(line,cw/2,ch*.52+(index-(lines.length-1)/2)*112));
+      ctx.fillStyle=sage;ctx.font='36px '+sans;
+      const footLine=item.inscriptionFooter || (isKeats?'此地长眠者，声名水上书':'转身到留言墙，留下一句话');
+      ctx.fillText(footLine,cw/2,ch*.88);
     });
     const letters=printPlane(w,h,map,{transparent:true,depthWrite:false});
     letters.position.z=.022;group.add(letters);
@@ -221,7 +225,7 @@ export function addDisplays(world) {
       });
       const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,cw,ch)=>{
         ctx.fillStyle='#ede7d9';ctx.fillRect(0,0,cw,ch);ctx.fillStyle=ink;
-        const tag=item.status==='confirmed'?(item.category||'典藏展陈'):item.status==='candidate'?'候选陈列':'占位图像';
+        const tag=item.statusLabel ?? (item.status==='confirmed'?(item.year||item.category||'典藏展陈'):item.status==='candidate'?'候选陈列':'占位图像');
         ctx.font='22px '+sans;ctx.textAlign='right';ctx.fillStyle='#5c6255';ctx.fillText(tag,cw-26,64);
         const tagW=ctx.measureText(tag).width;
         const maxTitleW=cw-26-tagW-28-28;

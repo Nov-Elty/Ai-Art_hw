@@ -68,6 +68,20 @@ export const displays = originalDisplays.map(original => {
 });
 
 displays.push({
-  ...byId.get('part-4-01'),
-  display: {wall: 'east', along: .38, y: 2.87, width: 2.2, height: .92},
+  id: 'east-epitaphs-overview',
+  unit: 'unit4',
+  title: '跨越时空的告别 · 七则名人墓志铭',
+  type: 'text',
+  author: '单元四策展 · 牛奕为',
+  status: 'original',
+  category: '东墙导览',
+  description: '七位跨越不同时代与地域的写作者与科学家，在生命终点前留下的只言片语。',
+  text: '从济慈的水上之名、狄金森的“被召回”、玻尔兹曼的熵公式，到王尔德的破碎之瓮、弗罗斯特与世界的争吵、博尔赫斯的“切莫畏惧”与沈从文的故乡思索——东墙的七幅画面，将他们留给世间的告别文字转译为可以凝视的风景。',
+  inscriptionHeader: '芳草年年　/　跨越时空的告别',
+  inscription: '七则墓志铭，七种回望世界的方式',
+  inscriptionFooter: '当告别化作文字与意象',
+  source: '《在生命有限的地方》单元四策展撰文',
+  license: '项目原创文字',
+  relatedExhibits: ['part-4-01','part-4-02','part-4-03','part-4-04','part-4-05','part-4-06','part-4-07'].map(key=>byId.get(key)),
+  display: {wall: 'east', along: .45, y: 2.86, width: 2.9, height: .88},
 });
