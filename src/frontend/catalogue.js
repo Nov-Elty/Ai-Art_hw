@@ -75,7 +75,7 @@ export function createCatalogue(dialog, onClose) {
     const gallery=el('div','media-grid');
     for(const m of media){
       const figure=el('figure','media-item');
-      const cap=[m.label,m.category].filter(Boolean).join(' / ');
+      const cap=[m.label,m.credit || m.category].filter(Boolean).join('　·　');
       if(m.kind==='image'){
         const img=el('img');img.src=asset(m.url);img.alt=m.label || item.title;
         img.loading='lazy';
@@ -112,7 +112,15 @@ export function createCatalogue(dialog, onClose) {
           figure.append(details);
         }
       }
-      if(cap)figure.append(el('figcaption','caption',cap));
+      if(cap){
+        const caption=el('figcaption','caption',cap);
+        if(m.attribution){
+          const credit=el('a','','图源');
+          credit.href=m.attribution;credit.target='_blank';credit.rel='noopener noreferrer';
+          caption.append('　',credit);
+        }
+        figure.append(caption);
+      }
       gallery.append(figure);
     }
     return gallery;
@@ -143,7 +151,7 @@ export function createCatalogue(dialog, onClose) {
     const mediaSlot=el('div'),linkSlot=el('div');
     function showMaterial(){
       if(media.length)mediaSlot.replaceChildren(mediaBlock(item,media));
-      if(links.length)linkSlot.replaceChildren(sourceLinks(links));
+      if(links.length)linkSlot.replaceChildren(el('h3','','延伸阅读'),sourceLinks(links));
     }
     if(item.warning && (media.length || links.length)){
       const notice=el('section','notice');
@@ -156,7 +164,7 @@ export function createCatalogue(dialog, onClose) {
     if(media.length || item.warning)container.append(mediaSlot);
     if(item.inscription){
       const inscription=el('blockquote','inscription',item.inscription);
-      if(item.id==='part-4-01')inscription.lang='en';
+      if(/^part-4-0[1-6]$/.test(item.id))inscription.lang='en';
       container.append(inscription);
     }
     for(const [label,value] of Object.entries(item.archive ?? {})){
@@ -172,25 +180,11 @@ export function createCatalogue(dialog, onClose) {
       }
       container.append(row);
     }
-    const sources=el('section','exhibit-sources');
-    sources.append(el('h3','','来源与许可'));
-    const meta=el('dl','metadata');
-    const state={candidate:'候选',original:'项目原创',placeholder:'展陈样件',confirmed:'已确认',listed:'原表未标注'};
-    for(const [label,value] of [
-      ['展出状态',item.statusLabel || state[item.status]],['材料性质',item.category],
-      ['形式与尺寸',item.format],['数量',item.quantity],['来源',item.source],
-      ['图像资料',item.photoNote],['关联资料',item.related],['关联展览',item.reference],
-      ['版权／许可',item.license || (item.part ? '展出许可待核对' : '')],
-    ]) {
-      if(value)meta.append(el('dt','',label),el('dd','',value));
+    if(links.length){
+      const sources=el('section','exhibit-sources');
+      sources.append(linkSlot);
+      container.append(sources);
     }
-    sources.append(meta,linkSlot);
-    for(const m of media){
-      if(m.source || m.credit || m.license){
-        text(sources,[m.label,m.source,m.credit,m.license].filter(Boolean).join(' / '),'caption');
-      }
-    }
-    container.append(sources);
   }
   function index(initialPart) {
     const container=open(exhibition.title,'展品图录');

@@ -3,6 +3,7 @@ import {layout} from './data/layout.js';
 import {exhibition,units} from './data/exhibition.js';
 import {displays} from './data/collection.js';
 import {asset,wallMount} from './spatial.js';
+import {addWallPrint} from './wall-prints.js';
 import {box} from './architecture.js';
 
 export const serif='"Noto Serif CJK SC","Songti SC",STSong,SimSun,serif';
@@ -96,29 +97,24 @@ function addProfiledFrame(group,pw,h,x,y=0,molding=frame) {
   gl.position.set(x,y,.048);group.add(gl);
 }
 
-function addVitrineArtifacts(visible,top,isMemory) {
+function addVitrineArtifacts(visible,top,isMemory,pages) {
   const deckY=top-.318;
   // Open hand-calligraphed archival manuscript book
   const book=new T.Group();
   book.position.set(-.26,deckY,.03);
   book.rotation.y=.16;
   book.add(box(.38,.012,.27,leather,0,.006,0));
-  const scriptPage=canvasMap(360,480,(ctx,w,h)=>{
+  const scriptPage=line=>canvasMap(360,480,(ctx,w,h)=>{
     ctx.fillStyle='#f3ecdc';ctx.fillRect(0,0,w,h);
     ctx.strokeStyle='#b9ae95';ctx.lineWidth=1;ctx.strokeRect(18,18,w-36,h-36);
     ctx.fillStyle='#4a4338';
-    for(let col=0;col<7;col++){
-      const x=w-48-col*42;
-      for(let row=0;row<14;row++){
-        if((col*13+row*7)%11===0)continue;
-        ctx.fillRect(x+(row%3)-1,42+row*26,11+(col+row)%6,12+(row%5));
-      }
-    }
+    ctx.textAlign='center';ctx.font='36px '+serif;
+    Array.from(line).forEach((char,i)=>ctx.fillText(char,w/2,68+i*35));
   });
   const leftP=box(.17,.018,.24,paper,-.088,.02,0);leftP.rotation.z=.09;book.add(leftP);
-  const leftFace=printPlane(.16,.23,scriptPage);leftFace.rotation.x=-Math.PI/2;leftFace.rotation.y=.09;leftFace.position.set(-.088,.031,0);book.add(leftFace);
+  const leftFace=printPlane(.16,.23,scriptPage(pages[0]));leftFace.rotation.x=-Math.PI/2;leftFace.rotation.y=.09;leftFace.position.set(-.088,.031,0);book.add(leftFace);
   const rightP=box(.17,.018,.24,paper,.088,.02,0);rightP.rotation.z=-.09;book.add(rightP);
-  const rightFace=printPlane(.16,.23,scriptPage);rightFace.rotation.x=-Math.PI/2;rightFace.rotation.y=-.09;rightFace.position.set(.088,.031,0);book.add(rightFace);
+  const rightFace=printPlane(.16,.23,scriptPage(pages[1]));rightFace.rotation.x=-Math.PI/2;rightFace.rotation.y=-.09;rightFace.position.set(.088,.031,0);book.add(rightFace);
   // Crimson ribbon bookmark draping across right page
   const ribbon=box(.012,.004,.27,waxSeal,.04,.032,.02);ribbon.rotation.y=-.14;book.add(ribbon);
   visible.add(book);
@@ -130,7 +126,22 @@ function addVitrineArtifacts(visible,top,isMemory) {
   env.add(box(.25,.014,.17,matBoard,0,.007,0));
   const seal=new T.Mesh(new T.CylinderGeometry(.018,.02,.007,16),waxSeal);
   seal.position.set(0,.017,.01);env.add(seal);
-  visible.add(env);
+  if(isMemory){
+    // Thread and a loose end beside the two lines from Yuan Zhen.
+    const thread=new T.MeshStandardMaterial({color:'#546f6a',roughness:.95});
+    const spool=new T.Group();
+    spool.position.set(.2,deckY,-.05);
+    for(const y of [.005,.105]){
+      const end=new T.Mesh(new T.CylinderGeometry(.054,.054,.01,32),frame);
+      end.position.y=y;spool.add(end);
+    }
+    const winding=new T.Mesh(new T.CylinderGeometry(.043,.043,.09,32),thread);
+    winding.position.y=.055;spool.add(winding);
+    const curve=new T.CatmullRomCurve3([[.04,.04,0],[.08,.003,.04],[.15,.003,.02],
+      [.17,.003,-.05],[.1,.003,-.06],[.07,.003,-.025],[-.1,.003,.025]].map(p=>new T.Vector3(...p)));
+    spool.add(new T.Mesh(new T.TubeGeometry(curve,48,.0018,6,false),thread));
+    visible.add(spool);
+  }else visible.add(env);
 
   // Tilted miniature brass-framed archival keepsake / memory card on acrylic easel
   const easel=new T.Group();
@@ -140,10 +151,10 @@ function addVitrineArtifacts(visible,top,isMemory) {
   const card=new T.Group();card.position.set(0,.065,0);card.rotation.x=-.32;
   card.add(box(.14,.11,.01,brass,0,0,0));
   const photo=printPlane(.12,.09,canvasMap(160,120,(ctx,w,h)=>{
-    const g=ctx.createLinearGradient(0,0,w,h);
-    g.addColorStop(0,'#d7cbb4');g.addColorStop(1,'#8c7f6b');
-    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='rgba(255,248,232,0.45)';ctx.fillRect(16,14,w-32,h-28);
+    ctx.fillStyle='#ede6d4';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle=sage;ctx.textAlign='center';ctx.font='24px '+serif;
+    ctx.fillText(isMemory?'遣悲怀':'致启明',w/2,58);
+    ctx.font='15px '+sans;ctx.fillText(isMemory?'元稹':'赵云霄',w/2,90);
   }));
   photo.position.z=.006;card.add(photo);
   easel.add(card);
@@ -160,7 +171,7 @@ function catalogueMap(item,atDesk=false) {
     ctx.fillStyle=archive?'#f4f0e5':'#ece7db';ctx.fillRect(0,0,w,h);
     ctx.fillStyle=item.unit==='unit3'?rust:sage;ctx.textBaseline='top';
     ctx.font='29px '+sans;
-    ctx.fillText(atDesk?'阅读台　/　一封信的读法':[units[item.unit].title,item.part && item.id.replace('part-','')].filter(Boolean).join('　/　'),66,56);
+    ctx.fillText(atDesk?'空梁落月　/　阅读台':[units[item.unit].title,item.part && item.id.replace('part-','')].filter(Boolean).join('　/　'),66,56);
     ctx.fillRect(66,120,w-132,2);
     ctx.fillStyle=ink;ctx.font=(item.title.length>22?'57':'73')+'px '+serif;
     const title=textLines(ctx,item.title,w-132);
@@ -168,7 +179,7 @@ function catalogueMap(item,atDesk=false) {
     const start=179+Math.min(title.length,3)*85;
     const body=item.archive
       ? Object.entries(item.archive).map(([label,value])=>label+'　'+value).join('\n')
-      : atDesk ? '写信人　这封信是谁写的？\n收件人　信里怎样称呼对方？\n手　迹　留意写下和涂改的地方。' : item.description;
+      : atDesk ? '意映卿卿如晤　　　林觉民致陈意映\n启明我的小宝贝　　赵云霄致女儿启明' : item.description;
     ctx.font=(item.archive || atDesk?'39':'33')+'px '+sans;
     paragraph(ctx,body,68,start,w-136,57,item.archive || atDesk?4:5);
     ctx.fillStyle=sage;ctx.font='25px '+sans;
@@ -288,6 +299,11 @@ export function addDisplays(world) {
   for(const item of displays) {
     const data=item.display;
     const action={kind:'exhibit',item,title:item.title};
+    if(item.printTitle){
+      const image=item.media.filter(m=>m.kind==='image')[item.plate??0];
+      addWallPrint(world,item,image,action,{canvasMap,serif,sans});
+      continue;
+    }
     if(data.fixture) {
       const {item:fixture,group}=world.architecture.fixtures.get(data.fixture);
       const top=fixture.dimensions[1];
@@ -308,7 +324,7 @@ export function addDisplays(world) {
         group.getWorldPosition(focus.position);focus.position.y+=top;
         trackSpot(world.scene,focus,'#fff4dd',12);
       } else {
-        addVitrineArtifacts(visible,top,data.fixture==='memory-case');
+        addVitrineArtifacts(visible,top,data.fixture==='memory-case',item.pages);
         const target=new T.Mesh(new T.BoxGeometry(...fixture.dimensions),new T.MeshBasicMaterial({visible:false}));
         target.position.y=top/2;visible.add(target);
       }
@@ -321,10 +337,10 @@ export function addDisplays(world) {
     if(item.inscription){addInscription(item,group,w,h);continue;}
     const preview=item.warning ? [] : item.wallMedia ?? (item.media ?? []).flatMap(media=>{
       if(media.kind==='image')return [media];
-      if(media.kind==='video' && media.poster)return [{url:media.poster,category:'影像样件'}];
+      if(media.kind==='video' && media.poster)return [{url:media.poster,category:'无声影像'}];
       return [];
     });
-    const images=preview.slice(0,3);
+    const images=preview.slice(0,item.part?1:3);
     if(images.length) {
       const gap=.075,pw=(w-gap*(images.length-1))/images.length;
       images.forEach((img,i)=>{
@@ -335,13 +351,12 @@ export function addDisplays(world) {
       });
       const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,cw,ch)=>{
         ctx.fillStyle='#ede7d9';ctx.fillRect(0,0,cw,ch);ctx.fillStyle=ink;
-        const tag=item.wallMedia || item.type==='video' ? images[0].category :
-          item.statusLabel ?? (item.status==='confirmed'?(item.year||item.category||'典藏展陈'):item.status==='candidate'?'候选陈列':'展陈样件');
+        const tag=images[0].category==='AI 意象画'?'AI 意象画':item.part?item.id.slice(5):item.type==='video'?'无声影像':item.year || '';
         ctx.font='22px '+sans;ctx.textAlign='right';ctx.fillStyle='#5c6255';ctx.fillText(tag,cw-26,64);
         const tagW=ctx.measureText(tag).width;
         const maxTitleW=cw-26-tagW-28-28;
         ctx.textAlign='left';ctx.fillStyle=ink;
-        const title=images[0].category==='AIGC 策展意象' ? images[0].label : item.title;
+        const title=item.title.split('（')[0];
         ctx.font=(title.length>14?'30px ':'35px ')+serif;
         ctx.fillText(title,28,65,maxTitleW);
       }));
@@ -358,7 +373,7 @@ export function addDisplays(world) {
     ['remembrance',{wall:'north',along:.258,y:2.69},'生者的追忆'],
     ['remembrance',{wall:'north',along:.533,y:2.69},'生者的追忆'],
     ['unit3',{wall:'north',along:.638,y:2.96}],
-    ['unit4',{wall:'restrooms',along:.47,side:-1,y:2.57}]
+    ['unit4',{wall:'restrooms',along:.566,side:-1,y:2.57}]
   ];
   for(const [id,data,section=units[id].number] of signs) {
     const group=mounted(data);

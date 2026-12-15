@@ -8,15 +8,31 @@
     "quantity": "1",
     "format": "白手帕手书，42×42.5厘米／数字图版",
     "source": "福建日报｜《百年遗墨 光彩照人》（福建博物院馆员林丹撰）",
-    "description": "林觉民在广州起义前写信与妻子陈意映诀别。他回忆夫妻相处的往事，解释赴死的选择，也写下对妻儿的不舍。从这封信进入单元，看到一个人如何同时面对理想与牵挂。",
+    "description": "林觉民在广州起义前给妻子陈意映写下这封信。说到生死，他却先想起家里那扇窗。月光穿过疏梅，两个人并肩坐着，低声说话。此刻他还能写下那一夜，却再也不能同她坐到天明。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/lin.jpg",
+        "label": "《与妻书》手迹",
+        "credit": "林觉民，1911年",
+        "source": "https://commons.wikimedia.org/wiki/File:%E6%9E%97%E8%A6%BA%E6%B0%91%E8%88%87%E5%A6%BB%E6%9B%B8.pdf",
+        "license": "Public Domain"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/lin-portrait.jpg",
+        "label": "林觉民像",
+        "credit": "约1907—1911年",
+        "source": "https://commons.wikimedia.org/wiki/File:Ling_Gauk-ming.jpg",
+        "license": "Public Domain"
+      },
+      {
         "kind": "link",
         "url": "https://zh.wikisource.org/wiki/%E8%88%87%E5%A6%BB%E6%9B%B8",
-        "label": "有｜全文释读"
+        "label": "全文释读"
       },
       {
         "kind": "link",
@@ -46,7 +62,7 @@
     "quantity": "1",
     "format": "纸本手书／数字图版与释文",
     "source": "新华社｜赵云霄家属采访；原件藏中国人民革命军事博物馆",
-    "description": "赵云霄在狱中写信给刚出生不久的女儿，遗憾自己无法陪伴她长大。与《与妻书》并置，告别从夫妻之间延伸到母女之间，呈现临死者放不下的具体关系。",
+    "description": "赵云霄在狱中给刚出生不久的女儿启明写信。孩子还不识字，等她能读懂这封信，母亲已经不在了。信里写下女儿出生的日子，也写下母亲多想亲眼看着她长大。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
@@ -59,12 +75,12 @@
       {
         "kind": "link",
         "url": "https://p1.img.cctvpic.com/photoworkspace/contentimg/2019/08/22/2019082217084327982.jpg",
-        "label": "有｜遗书合图中的下排"
+        "label": "陈觉与赵云霄的遗书"
       },
       {
         "kind": "link",
         "url": "https://www.12371.cn/2019/08/22/ARTI1566464574356450.shtml",
-        "label": "有｜共产党员网全文及图版"
+        "label": "共产党员网全文及图版"
       }
     ],
     "photoNote": "有｜遗书合图中的下排",
@@ -84,15 +100,23 @@
     "quantity": "1",
     "format": "手写书信／英文排印本与中文译文",
     "source": "剑桥大学｜Last letter of Captain Scott（2013）",
-    "description": "斯科特在南极最后的营地写信给旧日长官，解释探险经历，托付妻儿。信末提到严寒给书写带来的困难，字句中也留下身体逐渐衰弱的痕迹。",
+    "description": "在南极最后的营地，斯科特写信给旧日长官布里奇曼。他讲探险队的遭遇，也托付自己的妻儿。信写到末尾，寒冷已使握笔变得艰难。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/scott.jpg",
+        "label": "斯科特在埃文斯角小屋写日记，1911年10月7日",
+        "credit": "赫伯特·庞廷 摄",
+        "source": "https://commons.wikimedia.org/wiki/File:Robert_Falcon_Scott_in_the_Cape_Evans_hut,_October_1911.jpg",
+        "license": "Public Domain"
+      },
+      {
         "kind": "link",
         "url": "https://www.cam.ac.uk/research/news/last-letter-of-captain-scott-finally-revealed-in-full-101-years-on",
-        "label": "有｜斯科特写作的历史照片"
+        "label": "斯科特写作的历史照片"
       }
     ],
     "photoNote": "有｜斯科特写作的历史照片",
@@ -107,7 +131,7 @@
     "quantity": "1",
     "format": "手帐手书／照片与释文",
     "source": "商船三井｜《安全・环境・社会报告书2015》，印刷第10页",
-    "description": "日航123号航班发生事故后，河口博次在手帐上向家人告别。他一边记下飞机的状况，一边表达求生愿望与对家人的牵挂。书写与危险同时发生，死亡成为正在逼近的现实。",
+    "description": "日航123号航班遇险时，河口博次翻开随身手帐。机舱里发生的事和写给家人的话挤在同一页上。他想交代身后事，也一再写下想活着回去的愿望。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
@@ -115,12 +139,12 @@
       {
         "kind": "link",
         "url": "https://pds.exblog.jp/pds/1/201908/16/25/e0158925_224289.jpg",
-        "label": "有｜遗书手帐照片（转载图）"
+        "label": "遗书手帐照片（转载图）"
       },
       {
         "kind": "link",
         "url": "https://www.nikkei.com/article/DGXNASDG1000E_Q0A810C1CR0000/",
-        "label": "有｜日本经济新闻家属采访"
+        "label": "日本经济新闻家属采访"
       }
     ],
     "photoNote": "有｜遗书手帐照片（转载图）",
@@ -136,7 +160,7 @@
     "quantity": "1",
     "format": "电话留言录音／文字转录；通话接通56秒",
     "source": "美国国家公园管理局｜Phone Calls from Flight 93",
-    "description": "93号航班被劫持后，空乘CeeCee Lyles给丈夫留下语音，报告机上的情况，也请他转告孩子自己的爱。声音中的停顿和反复，让观众听见她努力镇定、组织最后话语的过程。",
+    "description": "93号航班被劫持后，空乘人员 CeeCee Lyles 给丈夫留下语音。她说起机上的情况，几次把话转回家里，嘱咐丈夫把她的爱带给孩子们。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
@@ -144,7 +168,7 @@
       {
         "kind": "link",
         "url": "https://www.nps.gov/people/ceeceerosslyles.htm",
-        "label": "有｜本人档案照片"
+        "label": "本人档案照片"
       },
       {
         "kind": "link",
@@ -165,7 +189,7 @@
     "quantity": "1",
     "format": "电话录音（MP3）／法院公开节选4分02秒",
     "source": "石溪大学图书馆｜Melissa Doi’s 911 Call，馆藏号11401/7819",
-    "description": "Melissa Doi被困世贸中心南塔时拨打求救电话，向接线员描述自己的处境，等待救援。与告别留言并置，这段通话呈现死亡临近时仍然强烈的求生愿望。",
+    "description": "被困在世贸中心南塔的 Melissa Doi 拨通了求救电话。她向接线员描述周围的情形，等待有人找到她。电话的另一端，始终有一个人听着。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
@@ -173,12 +197,12 @@
       {
         "kind": "link",
         "url": "https://coop.vaed.uscourts.gov/moussaoui/exhibits/prosecution.html",
-        "label": "待补｜法院证据目录列有本人照片"
+        "label": "美国联邦法院｜档案目录"
       },
       {
         "kind": "link",
         "url": "https://repo.library.stonybrook.edu/xmlui/handle/11401/7819",
-        "label": "有｜馆藏音频入口"
+        "label": "馆藏音频入口"
       }
     ],
     "photoNote": "待补｜法院证据目录列有本人照片",
@@ -190,11 +214,11 @@
     "unit": "remembrance",
     "part": 1,
     "title": "汉娜·威尔克《Intra-Venus》",
-    "year": "系列1991—1993年；拟选图拍于1992年",
+    "year": "1991—1993年",
     "quantity": "1",
     "format": "摄影系列，拟选第4号／数字图版；单幅约182.9×121.9厘米",
     "source": "Ronald Feldman画廊｜1993年原始新闻稿",
-    "description": "威尔克在淋巴瘤患病期间，与丈夫Donald Goddard合作拍摄自己的身体。疾病与治疗带来的变化成为作品的内容，也让观众看见她如何面对并呈现正在变化的自己。",
+    "description": "接受淋巴瘤治疗期间，汉娜·威尔克与丈夫唐纳德·戈达德共同拍下这一组照片。头发、皮肤和姿势都在变化。面对镜头，她仍在决定怎样让人看见自己。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
@@ -202,7 +226,7 @@
       {
         "kind": "link",
         "url": "https://feldmangallery.com/exhibition/164-intra-venus-wilke-1-8-2-19-1994",
-        "label": "有｜画廊发布的作品局部图"
+        "label": "画廊发布的作品局部图"
       }
     ],
     "photoNote": "有｜画廊发布的作品局部图",
@@ -217,7 +241,7 @@
     "quantity": "1",
     "format": "有声录像，英语，约7分钟",
     "source": "Canadian Partnership Against Cancer｜The Truth of It系列（2013）",
-    "description": "Low在去世前八天接受访谈，谈及患病后的身体变化、对死亡的担忧和自己的愿望。影像保留他的语气与停顿，使生命末期的感受通过本人声音进入展览。",
+    "description": "去世前八天，唐纳德·洛在镜头前谈起患病后的生活。他仔细说出身体发生的变化、自己害怕的事，以及到了生命最后一段路，他希望还能作出哪些选择。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
@@ -225,7 +249,7 @@
       {
         "kind": "link",
         "url": "https://www.youtube.com/watch?v=q3jgSkxV1rw",
-        "label": "有｜原视频中的本人画面"
+        "label": "唐纳德·洛访谈原片"
       }
     ],
     "photoNote": "有｜原视频中的本人画面",
@@ -236,12 +260,12 @@
     "id": "part-1-09",
     "unit": "remembrance",
     "part": 1,
-    "title": "广志爷爷的临终遗笔〔候选〕",
+    "title": "广志爷爷的临终遗笔",
     "year": "约2023年12月",
     "quantity": "1",
     "format": "信封、老黄历上的手书／数字图版",
     "source": "后浪研究所｜《十几万陌生网友，帮忙破解亲人临终时留下的“天书”》",
-    "description": "据家属讲述，老人临终时已难以发声，便在手边的信封和老黄历上写字。歪斜、难辨的笔画留下了他努力表达的痕迹，也把“想说的话如何被听见”带入单元。",
+    "description": "据家人回忆，爷爷已经很难发声。他拿起手边的信封和老黄历，在上面留下几行歪斜的字。往日用来寄信、看日子的纸，成了一家人反复辨读的遗笔。",
     "category": "展品资料",
     "status": "candidate",
     "statusLabel": "候选",
@@ -259,12 +283,12 @@
     "id": "part-1-10",
     "unit": "remembrance",
     "part": 1,
-    "title": "momo爷爷留下的两字纸条〔候选〕",
+    "title": "momo爷爷留下的两字纸条",
     "year": "2024年中秋前后",
     "quantity": "1",
     "format": "纸本手书／数字图版",
     "source": "后浪研究所｜《十几万陌生网友，帮忙破解亲人临终时留下的“天书”》",
-    "description": "据家属讲述，老人离世前两小时写下两个字，家人随后在网上求助辨认。短短的字迹把最后的表达压缩在一张纸上，与前一件遗笔共同呈现身体衰弱时仍在继续的诉说。",
+    "description": "家人说，爷爷在离世前两小时写下了两个字。为了弄懂这张纸条，他们把它发到网上。许多素未谋面的人顺着笔画，一起猜他最后想说什么。",
     "category": "展品资料",
     "status": "candidate",
     "statusLabel": "候选",
@@ -287,7 +311,7 @@
     "quantity": "1",
     "format": "互动装置／数字图版；2013版160×160×40厘米",
     "source": "艺术档案｜“自动寓言”张沐辰人机关系艺术项目（2016）",
-    "description": "装置以机械运动模拟呼吸，观众靠近时，相应部件的呼吸频率随距离改变。它把身体的节律与外部环境联系起来，引出生命依赖技术时，个人如何感受和理解自身的问题。",
+    "description": "装置的部件一起一伏，像一排正在呼吸的胸腔。有人走近，起伏的速度随之改变。站在它面前，很容易开始留意自己的下一次呼吸。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
@@ -295,12 +319,12 @@
       {
         "kind": "link",
         "url": "https://www.artda.cn/attachment/160907/9bd5035044.jpg",
-        "label": "有｜早期版本整体图与局部图"
+        "label": "早期版本整体图与局部图"
       },
       {
         "kind": "link",
         "url": "https://art.ruc.edu.cn/info/1019/1886.htm",
-        "label": "有｜中国人民大学艺术学院个展报道"
+        "label": "中国人民大学艺术学院个展报道"
       }
     ],
     "photoNote": "有｜早期版本整体图与局部图",
@@ -316,20 +340,28 @@
     "quantity": "1",
     "format": "瑞典文手书4页／数字图版与译文",
     "source": "诺贝尔和平奖官网｜Alfred Nobel’s Will",
-    "description": "诺贝尔在遗嘱中安排遗产用途及身后事务，把个人愿望写成具体决定。单元由身体的感受转向意愿的表达：一个人如何在生前安排自己的终结。",
+    "description": "诺贝尔在遗嘱中写下财产的去向。他希望遗产产生的收益能年年奖励那些造福人类的人。一份个人签署的文书，由此把他同一代代陌生人联系起来。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/nobel.jpg",
+        "label": "阿尔弗雷德·诺贝尔像",
+        "credit": "瑞典国家档案馆",
+        "source": "https://commons.wikimedia.org/wiki/File:Alfred_Nobel3.jpg",
+        "license": "Public Domain"
+      },
+      {
         "kind": "link",
         "url": "https://www.nobelpeaceprize.org/getfile.php/133216-1631004385/_Nobel Peace Prize/History/forste_avsn.jpg (custom_size).jpg",
-        "label": "有｜遗嘱首段手稿照片"
+        "label": "遗嘱首段手稿照片"
       },
       {
         "kind": "link",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6932448/",
-        "label": "有｜诺贝尔基金会英文全文"
+        "label": "诺贝尔基金会英文全文"
       }
     ],
     "photoNote": "有｜遗嘱首段手稿照片",
@@ -344,7 +376,7 @@
     "quantity": "1",
     "format": "生前告别行动／现场影像与本人自述",
     "source": "凤凰卫视｜路桂军为自己办“葬礼”（2021-04-04）",
-    "description": "路桂军为自己举行生前告别仪式，亲身体验被整理身体、接受告别的过程，并记录其中的感受。作为单元的收束，他把对死亡的思考变成一次由本人参与的行动。",
+    "description": "路桂军为自己举行了一场生前告别仪式。躺下，任人整理衣装，听旁人道别。后来他把当时的感受写了下来，给这场仪式留下了一个少有的视角。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
@@ -352,12 +384,12 @@
       {
         "kind": "link",
         "url": "https://x0.ifengimg.com/res/2021/9AC223A9F364B901F065DE9254F7194E376929C6_size594_w1080_h605.png",
-        "label": "有｜体验入殓过程的现场照片"
+        "label": "体验入殓过程的现场照片"
       },
       {
         "kind": "link",
         "url": "https://www.lifetimes.cn/article/471bcot5NDv",
-        "label": "有｜本人署名文章《给自己办一场葬礼》"
+        "label": "本人署名文章《给自己办一场葬礼》"
       }
     ],
     "photoNote": "有｜体验入殓过程的现场照片",
@@ -374,7 +406,7 @@
     "quantity": "1",
     "format": "纸本墨迹，本幅28.2 × 77 cm（馆藏著录）。展用数字卷轴。",
     "source": "国立故宫博物院｜《祭姪文稿》原卷与释文",
-    "description": "颜真卿祭侄子颜季明。展签停在文末「魂而有知」附近，配一小段释文，让观众读出写给亲人的话，再查看原稿涂改。",
+    "description": "安史之乱中，颜真卿的侄子颜季明遇难。乾元元年，叔父提笔祭他，写到「魂而有知，无嗟久客」——倘若你在天有灵，别再为久留异乡而悲伤。纸上几处字被浓墨划去，新的字又挤进了行间。",
     "category": "仍想对你说",
     "status": "main",
     "statusLabel": "主展",
@@ -396,17 +428,17 @@
       {
         "kind": "link",
         "url": "https://commons.wikimedia.org/wiki/File:Yan_Zhenqing_Ji_Zhi_Wen_Gao.jpg",
-        "label": "有｜原卷局部缩略图"
+        "label": "原卷局部缩略图"
       },
       {
         "kind": "link",
         "url": "https://digitalarchive.npm.gov.tw/opendata/Pub/DetailEng/3?dep=P&mode=full",
-        "label": "有｜馆方开放图档、释文见主出处"
+        "label": "馆方开放图档"
       },
       {
         "kind": "link",
         "url": "https://commons.wikimedia.org/wiki/File:Yan_Zhenqing_-_Draft_of_a_Requiem_to_My_Nephew.jpg",
-        "label": "Wikimedia Commons｜全卷图版与公有领域标示"
+        "label": "Wikimedia Commons｜全卷图版"
       }
     ],
     "photoNote": "有｜原卷局部缩略图",
@@ -426,7 +458,7 @@
     "quantity": "1",
     "format": "祭文／古籍数字影印与重排节选",
     "source": "维基文库｜《祭十二郎文》",
-    "description": "韩愈祭侄子韩老成。写童年相依、此后聚少离多，又连续追问死讯真假。可从「吾少孤」一段读到两人共同长大的处境。",
+    "description": "韩愈幼年失去父母，和侄子韩老成相依长大。成年后两人聚少离多，总以为还有来日。如今死讯传来，他在祭文里一遍遍追问，究竟是谁传的话，消息可真？",
     "category": "仍想对你说",
     "status": "candidate",
     "statusLabel": "备选",
@@ -439,7 +471,7 @@
       {
         "kind": "link",
         "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/NLC892-411999025428-69989_%E6%9C%B1%E6%96%87%E5%85%AC%E6%A0%A1%E6%98%8C%E9%BB%8E%E5%85%88%E7%94%9F%E6%96%87%E9%9B%86_%E7%AC%AC4%E5%86%8A.pdf",
-        "label": "有｜《昌黎先生文集》书影"
+        "label": "《昌黎先生文集》书影"
       }
     ],
     "photoNote": "有｜《昌黎先生文集》书影",
@@ -454,7 +486,7 @@
     "quantity": "1",
     "format": "祭文／数字文本与选本书影",
     "source": "维基文库｜《小仓山房文集》卷十四",
-    "description": "哥哥袁枚祭妹妹袁机（字素文）。建议取从童年同捉蟋蟀到读《缁衣》的段落。作者始终用「汝」与妹妹说话。",
+    "description": "袁枚记得小时候和妹妹素文捉蟋蟀，也记得读《缁衣》时她在身旁听。几十年后，他站在妹妹墓前，仍用一个「汝」字和她说话。",
     "category": "仍想对你说",
     "status": "main",
     "statusLabel": "主展",
@@ -467,12 +499,12 @@
       {
         "kind": "link",
         "url": "https://upload.wikimedia.org/wikipedia/commons/4/41/NCCULIB-9900012924_%E6%8A%92%E6%83%85%E6%96%87%E9%81%B8_v.2.pdf",
-        "label": "有｜《抒情文选》书影"
+        "label": "《抒情文选》书影"
       },
       {
         "kind": "link",
         "url": "https://www.gushiwen.cn/shiwenv.aspx?id=eede9d44aa34",
-        "label": "有｜网页朗读"
+        "label": "网页朗读"
       }
     ],
     "photoNote": "有｜《抒情文选》书影",
@@ -487,7 +519,7 @@
     "quantity": "1",
     "format": "祭文／《东坡全集》数字书影",
     "source": "维基文库｜《祭亡妻同安郡君文》",
-    "description": "苏轼祭继室王闰之。读「孰迎我门，孰馈我田」到「惟有同穴」，从谁会在门口相迎，读到生者对未来团聚的想象。",
+    "description": "「孰迎我门，孰馈我田？」王闰之去世后，苏轼想到的是归家时谁来相迎，劳作时谁来送饭。祭文末尾，他把下一次团聚写在了两个人的身后。",
     "category": "仍想对你说",
     "status": "candidate",
     "statusLabel": "备选",
@@ -500,7 +532,7 @@
       {
         "kind": "link",
         "url": "https://www.gushiwen.cn/shiwenv_1d2516d7a388.aspx",
-        "label": "有｜网页朗读"
+        "label": "网页朗读"
       }
     ],
     "photoNote": "有｜《东坡全集》第154页",
@@ -515,7 +547,7 @@
     "quantity": "1",
     "format": "散文／数字文本与课程书影",
     "source": "维基文库｜《给亡妇》",
-    "description": "朱自清以「谦」称呼亡妻武钟谦。挑两件事对读，她用金镯换学费，逃难时也替他带走一箱箱书。作者写下迟来的感谢与自责。",
+    "description": "「谦」，朱自清仍这样叫妻子武钟谦。她曾用金镯换来学费，逃难时也没落下他的一箱箱书。这封迟到的信里，有许多当面没能说出口的谢谢。",
     "category": "仍想对你说",
     "status": "main",
     "statusLabel": "主展",
@@ -528,12 +560,12 @@
       {
         "kind": "link",
         "url": "https://xsg.tsinghua.edu.cn/info/1005/3962.htm",
-        "label": "有｜清华故居图，作地点旁证"
+        "label": "朱自清的清华故居"
       },
       {
         "kind": "link",
         "url": "https://acikders.ankara.edu.tr/pluginfile.php/89440/mod_resource/content/1/%E6%9C%B1%E8%87%AA%E6%B8%85 %E7%B5%A6%E4%BA%A1%E5%A9%A6.pdf",
-        "label": "有｜《给亡妇》课程用书影"
+        "label": "《给亡妇》课程用书影"
       }
     ],
     "photoNote": "有｜清华故居图，作地点旁证",
@@ -548,7 +580,7 @@
     "quantity": "1",
     "format": "悼亡诗／数字文本，拟用短段转述",
     "source": "维基文库｜《哭三弟恒——三十年空战阵亡》",
-    "description": "姐姐写给在成都空战中阵亡的弟弟林恒。选从一家人的记忆写到弟弟离开的段落，读战争如何进入具体的家庭经验。",
+    "description": "林徽因的弟弟林恒在成都空战中阵亡。诗里，飞行员又成了家人熟悉的三弟。姐姐记得他的年纪，也记得这个家曾怎样等他回来。",
     "category": "仍想对你说",
     "status": "candidate",
     "statusLabel": "备选",
@@ -561,7 +593,7 @@
       {
         "kind": "link",
         "url": "https://www.thecover.cn/news/87558",
-        "label": "有人物史料｜照片信息依报道"
+        "label": "林恒生平与照片"
       }
     ],
     "photoNote": "有人物史料｜照片信息依报道",
@@ -576,7 +608,7 @@
     "quantity": "1",
     "format": "英文书信／手稿扫描与文字转录",
     "source": "美国国会图书馆手稿部｜Abraham Lincoln Papers，mal4363400",
-    "description": "维多利亚写给新近丧偶的玛丽，写到自己如何依靠已故丈夫阿尔伯特。书信可与中文祭文对读，观察慰问怎样借自己的记忆说起。",
+    "description": "林肯遇刺后，维多利亚女王给玛丽·托德·林肯写信。她说起自己曾怎样依靠阿尔伯特，又怎样熬过失去他的日子。两个从未共同生活过的人，有了彼此听得懂的话。",
     "category": "仍想对你说",
     "status": "candidate",
     "statusLabel": "备选",
@@ -584,12 +616,12 @@
       {
         "kind": "link",
         "url": "https://www.loc.gov/item/mal4363400/",
-        "label": "有｜国会图书馆手稿首页"
+        "label": "国会图书馆手稿首页"
       },
       {
         "kind": "link",
         "url": "https://www.loc.gov/resource/mal.4363400/?st=text",
-        "label": "有｜登记页附英文转录"
+        "label": "登记页附英文转录"
       }
     ],
     "photoNote": "有｜国会图书馆手稿首页",
@@ -604,7 +636,7 @@
     "quantity": "1",
     "format": "悼亡诗／数字文本与选本书影",
     "source": "维基文库｜《全唐诗》所收《遣悲怀三首》",
-    "description": "元稹追忆妻子韦丛。抓住妻亡后如何处置衣裳、针线两处，写出物件仍在手边触发的记忆。",
+    "description": "衣裳已经分送出去，针线却还留在原处。元稹写妻子韦丛身后的日子，只用「行看尽」和「未忍开」，就道出了收拾遗物时两种相反的心情。",
     "category": "日常里还看得见你",
     "status": "main",
     "statusLabel": "主展",
@@ -617,7 +649,7 @@
       {
         "kind": "link",
         "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/NLC511-023031404023050-9588_%E9%96%8B%E6%98%8E%E6%96%87%E8%A8%80%E8%AE%80%E6%9C%AC._%E7%AC%AC%E4%B8%89%E5%86%8A.pdf",
-        "label": "有｜《开明文言读本》书影"
+        "label": "《开明文言读本》书影"
       }
     ],
     "photoNote": "有｜《开明文言读本》书影",
@@ -632,7 +664,7 @@
     "quantity": "1",
     "format": "悼亡词／数字文本",
     "source": "维基文库｜纳兰性德《金缕曲》合页",
-    "description": "纳兰性德在亡妻忌日写词，写到枕畔、夜台，也想象在梦里相逢。展签可选「待结个、他生知己」附近，询问写作者仍想与谁说话。",
+    "description": "忌日又到了。纳兰性德在词中想象亡妻的长夜，也盼着她能到梦里来。写到「待结个、他生知己」，这一世没说完的话，已有了下一次相约。",
     "category": "日常里还看得见你",
     "status": "candidate",
     "statusLabel": "备选",
@@ -655,7 +687,7 @@
     "quantity": "1",
     "format": "散文节选／数字文本",
     "source": "维基文库｜《项脊轩志》（《震川文集》）",
-    "description": "归有光写妻子来书斋学写字，篇末记下妻亡那年栽的枇杷树。建议把两处原文并排，让观众自己连起「学书」与多年后的树。",
+    "description": "妻子曾到项脊轩来，问起旧事，伏在桌边学写字。多年后，归有光补记这间小屋，末尾只写庭院里的一棵枇杷树。树冠已经像伞一样张开了。",
     "category": "日常里还看得见你",
     "status": "main",
     "statusLabel": "主展",
@@ -678,7 +710,7 @@
     "quantity": "1",
     "format": "墓志文字／《空同集》数字影印",
     "source": "重庆市文物考古研究院｜《封宜人亡妻左氏墓志铭》原文及解读",
-    "description": "李梦阳逐件写衣食、家务与谈话怎样在左氏去世后改变。以「妻亡，而予然后知吾妻也」定位，读作者后来才注意到的劳动。",
+    "description": "「妻亡，而予然后知吾妻也。」左氏去世以后，衣食、家务和日常谈话都变了。李梦阳逐件写下这些变化，也才看清从前是谁一直在操持。",
     "category": "日常里还看得见你",
     "status": "main",
     "statusLabel": "主展",
@@ -691,7 +723,7 @@
       {
         "kind": "link",
         "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/NLC892-412000001889-154330_%E7%A9%BA%E5%90%8C%E9%9B%86_%E7%AC%AC11%E5%86%8A.pdf",
-        "label": "有｜国图藏《空同集》扫描"
+        "label": "国图藏《空同集》扫描"
       }
     ],
     "photoNote": "有｜《空同集》第11册书影",
@@ -706,7 +738,7 @@
     "quantity": "1",
     "format": "祭文／古籍转写与目录",
     "source": "中国哲学书电子化计划｜《朱邦宪集》六",
-    "description": "朱邦宪对亡妻沈氏追叙照料与共同生活，并回望自己在婚姻中的亏欠。可与第11项对读，比较两位作者在追忆里怎样检视自己。",
+    "description": "朱邦宪在祭文里对妻子沈氏说起婚后的日子。一件件往事中，有她对他的照料，也有他如今才肯承认的亏欠。",
     "category": "日常里还看得见你",
     "status": "candidate",
     "statusLabel": "备选",
@@ -719,7 +751,7 @@
       {
         "kind": "link",
         "url": "https://ctext.org/wiki.pl?if=en&res=7376394",
-        "label": "有古籍目录｜清晰书页待核"
+        "label": "《朱邦宪集》古籍目录"
       }
     ],
     "photoNote": "有古籍目录｜清晰书页待核",
@@ -734,7 +766,7 @@
     "quantity": "1",
     "format": "阡表文字／数字文本与碑文资料",
     "source": "维基文库｜《泷冈阡表》",
-    "description": "欧阳修追记父亲欧阳观的生平，借母亲郑氏回忆父亲审案时的细节。读者可沿「母亲告诉儿子，儿子再写给后人」的线索阅读。",
+    "description": "欧阳修年幼丧父。他笔下的父亲欧阳观，有一部分来自母亲郑氏的讲述。夜里审理案件时的一声叹息，由妻子记住，再由儿子写给后人。",
     "category": "日常里还看得见你",
     "status": "candidate",
     "statusLabel": "备选",
@@ -747,7 +779,7 @@
       {
         "kind": "link",
         "url": "https://www.cssn.cn/skgz/bwyc/202502/t20250228_5849619.shtml",
-        "label": "有碑刻相关资料｜见专题"
+        "label": "碑刻专题"
       }
     ],
     "photoNote": "有碑刻相关资料｜见专题",
@@ -762,7 +794,7 @@
     "quantity": "1",
     "format": "散文／选本文字、纪录片入口",
     "source": "《中国现代文学作品选》所载节选 PDF",
-    "description": "巴金从萧珊去世六周年落笔，回忆她在困难年月的扶持和去世前后。可选开篇回到旧日生活的段落，展签写清作者的丈夫身份。",
+    "description": "萧珊去世六周年，巴金又写起两人相伴的岁月。困难时她怎样撑住这个家，病中两人又怎样相处，这些事过了六年，他仍要一件件说给她听。",
     "category": "日常里还看得见你",
     "status": "main",
     "statusLabel": "主展",
@@ -770,12 +802,12 @@
       {
         "kind": "link",
         "url": "https://www.chinawriter.com.cn/2013/2013-08-08/170159.html",
-        "label": "有｜人物生活资料图"
+        "label": "人物生活资料图"
       },
       {
         "kind": "link",
         "url": "https://www.youtube.com/watch?v=SgF3dWPf4g8",
-        "label": "有｜纪录片《巴金》第六集"
+        "label": "纪录片《巴金》第六集"
       }
     ],
     "photoNote": "有｜人物生活资料图",
@@ -790,7 +822,7 @@
     "quantity": "1",
     "format": "回忆录／文字导读与纪念本资料",
     "source": "中国作家网｜纪念本书影、家书与家庭照片",
-    "description": "杨绛在钱瑗、钱钟书相继离世后回写一家三口。建议选第三部「我一个人想念我们仨」的留学及家庭生活段落，与一幅有图注的三人旧照对应。",
+    "description": "女儿钱瑗和丈夫钱钟书相继离世后，杨绛独自写起一家三口。从海外求学到安家过日子，书里又响起三个人彼此打趣的声音。",
     "category": "日常里还看得见你",
     "status": "main",
     "statusLabel": "主展",
@@ -803,7 +835,7 @@
       {
         "kind": "link",
         "url": "https://www.lifeweek.com.cn/article/45743?from=information",
-        "label": "有｜杨绛谈写作经过"
+        "label": "杨绛谈写作经过"
       }
     ],
     "photoNote": "有｜家庭照片、家书及书影",
@@ -818,7 +850,7 @@
     "quantity": "1",
     "format": "回忆录／出版社书目与数字导读",
     "source": "Penguin Random House｜书目与试读",
-    "description": "迪迪恩留下已故丈夫约翰·格雷戈里·邓恩的鞋，仿佛他回来还会穿。可对读第8项，比较两篇文字如何讲述仍摆在手边的遗物。",
+    "description": "丈夫去世后，琼·迪迪恩整理他的衣物，却怎么也舍不得送走鞋子。她脑中冒出一个再平常不过的念头——等他回来，他还得穿鞋。",
     "category": "日常里还看得见你",
     "status": "candidate",
     "statusLabel": "备选",
@@ -826,7 +858,7 @@
       {
         "kind": "link",
         "url": "https://www.penguinrandomhouse.com/books/40771/the-year-of-magical-thinking-by-joan-didion/9781400078431/",
-        "label": "有｜出版社书封"
+        "label": "出版社书封"
       }
     ],
     "photoNote": "有｜出版社书封",
@@ -841,7 +873,7 @@
     "quantity": "1",
     "format": "散文／PDF节选第24页",
     "source": "深圳市教育局｜《我与地坛》节选，PDF第24页",
-    "description": "史铁生从旧相册找老柏树，遇到一个记得母亲来园里找他的老人。一张照片和陌生人的话让他重新想起母亲的寻找。",
+    "description": "史铁生翻着旧相册，去地坛寻找照片里的老柏树。园里一位老人却还记得，过去常有一位母亲来这里找儿子。多年以后，他才从别人的目光里看见那时的母亲。",
     "category": "日常里还看得见你",
     "status": "candidate",
     "statusLabel": "备选",
@@ -849,7 +881,7 @@
       {
         "kind": "link",
         "url": "https://www.bjdch.gov.cn/ztzl/wzdcdn/202611/t20261103_4931017.html",
-        "label": "有｜地坛当代地点资料"
+        "label": "地坛当代地点资料"
       }
     ],
     "photoNote": "有｜地坛当代地点资料",
@@ -864,11 +896,19 @@
     "quantity": "1",
     "format": "墓志释文／数字文本",
     "source": "维基文库｜《亡妻王氏墓志铭》",
-    "description": "苏轼记王弗读书和识人。以王弗提醒他识别交游中人的一段，与第19项并置，读两种文字让妻子的哪些面向显出来。",
+    "description": "王弗常在一旁听苏轼与人交谈。客人走后，她会说起谁的话值得相信，谁又当留心。丈夫写下这些往事，留下了一个善于观察、很有主见的妻子。",
     "category": "同一个人的多种写法",
     "status": "main",
     "statusLabel": "主展",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/sushi.jpg",
+        "label": "苏轼像",
+        "credit": "上官周《晚笑堂画传》，1743年",
+        "source": "https://commons.wikimedia.org/wiki/File:Su_Shi.jpg",
+        "license": "Public Domain"
+      },
       {
         "kind": "link",
         "url": "https://zh.wikisource.org/wiki/%E4%BA%A1%E5%A6%BB%E7%8E%8B%E6%B0%8F%E5%A2%93%E8%AA%8C%E9%8A%98",
@@ -887,7 +927,7 @@
     "quantity": "1",
     "format": "词／数字文本与音视频入口",
     "source": "新华网｜《江城子》朗读与赏析",
-    "description": "苏轼梦见王弗在窗前梳妆，两人相对无言。与第18项同展，比较同一位作者如何在墓志与梦词中选择不同的生活细节。",
+    "description": "分别十年，苏轼梦见王弗坐在小窗前梳妆。千里之外的故乡忽然近在眼前，两人却一句话也说不出来。醒来后，词里只剩明月和一座生着矮松的山冈。",
     "category": "同一个人的多种写法",
     "status": "main",
     "statusLabel": "主展",
@@ -910,20 +950,36 @@
     "quantity": "1",
     "format": "悼文手稿／数字转录与手稿图",
     "source": "剑桥大学图书馆／Darwin Online｜CUL-DAR210.13.40",
-    "description": "父亲记下早逝女儿安妮的性情和动作。建议取她亲近家人、表达快乐的段落，再找母亲的文字里有没有同样的细节。",
+    "description": "女儿安妮去世后不久，查尔斯·达尔文写下她高兴时的神情，写她怎样亲近家人。父亲想留住的，是一个孩子在屋里走动、欢笑时的样子。",
     "category": "同一个人的多种写法",
     "status": "main",
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/annie.jpg",
+        "label": "安妮·达尔文，1849年",
+        "credit": "摄影者佚名",
+        "source": "https://commons.wikimedia.org/wiki/File:Annie_Darwin.jpg",
+        "license": "Public Domain"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/darwin.jpg",
+        "label": "查尔斯·达尔文像",
+        "credit": "Maull & Fox 摄",
+        "source": "https://commons.wikimedia.org/wiki/File:Charles_Darwin_seated_crop.jpg",
+        "license": "Public Domain"
+      },
+      {
         "kind": "link",
         "url": "https://darwin-online.org.uk/content/frameset?itemID=CUL-DAR210.13.40&pageseq=1&viewtype=side",
-        "label": "有｜父亲手稿影像"
+        "label": "父亲手稿影像"
       },
       {
         "kind": "link",
         "url": "https://commons.wikimedia.org/wiki/File:Annie_Darwin.jpg",
-        "label": "有｜安妮生前照与来源信息"
+        "label": "安妮生前照与来源信息"
       }
     ],
     "photoNote": "有｜父亲手稿影像",
@@ -938,20 +994,28 @@
     "quantity": "1",
     "format": "回忆手稿／数字转录与手稿图",
     "source": "剑桥大学图书馆／Darwin Online｜CUL-DAR210.13.ED",
-    "description": "艾玛也记录安妮在家庭里的样子。展签把两位父母对女儿的观察排在一起，让观众留意谁写了同一细节，谁补上另一面。",
+    "description": "艾玛也写下了女儿安妮在家中的模样。同一个孩子，在母亲与父亲各自的笔下，有了两份略有差异的肖像。读完一份，再读另一份，安妮的日子又多了几个细节。",
     "category": "同一个人的多种写法",
     "status": "main",
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/emma.jpg",
+        "label": "艾玛·达尔文像",
+        "credit": "乔治·里士满，1840年",
+        "source": "https://commons.wikimedia.org/wiki/File:George_Richmond_-_Emma_Darwin_-_1840.jpg",
+        "license": "Public Domain"
+      },
+      {
         "kind": "link",
         "url": "https://darwin-online.org.uk/content/frameset?itemID=CUL-DAR210.13.ED&pageseq=1&viewtype=side",
-        "label": "有｜母亲手稿影像"
+        "label": "母亲手稿影像"
       },
       {
         "kind": "link",
         "url": "https://www.darwinproject.ac.uk/people/about-darwin/family-life/death-anne-elizabeth-darwin",
-        "label": "有｜剑桥大学安妮专题"
+        "label": "剑桥大学安妮专题"
       }
     ],
     "photoNote": "有｜母亲手稿影像",
@@ -962,15 +1026,23 @@
     "unit": "remembrance",
     "part": 2,
     "title": "萧红《回忆鲁迅先生》",
-    "year": "1939年写作，版本与刊次见底本",
+    "year": "1939年",
     "quantity": "1",
     "format": "回忆散文／数字文本",
     "source": "维基文库｜萧红《回忆鲁迅先生》",
-    "description": "萧红以晚辈和访客的身份追记鲁迅。用开头的笑声、走路与待客片段把人物带回日常，也让读者看见回忆者与他的距离。",
+    "description": "萧红笔下的鲁迅先笑出了声。他走路很快，待客时会留心对方的神情。那些登门做客的寻常片刻，成了她多年后写起先生的开头。",
     "category": "同一个人的多种写法",
     "status": "candidate",
     "statusLabel": "备选",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/luxun.jpg",
+        "label": "《回忆鲁迅先生》书影",
+        "credit": "生活书店，1948年，中国国家图书馆藏",
+        "source": "https://commons.wikimedia.org/wiki/File:NLC511-08002285-67500_%E5%9B%9E%E6%86%B6%E9%AD%AF%E8%BF%85%E5%85%88%E7%94%9F.pdf",
+        "license": "Public Domain"
+      },
       {
         "kind": "link",
         "url": "https://zh.wikisource.org/zh-hans/%E5%9B%9E%E5%BF%86%E9%B2%81%E8%BF%85%E5%85%88%E7%94%9F",
@@ -979,7 +1051,7 @@
       {
         "kind": "link",
         "url": "https://www.gdszx.gov.cn/zxkw/tzgj/2022/04/content/post_29647.html",
-        "label": "有人物图文｜广东政协专题"
+        "label": "广东政协专题"
       }
     ],
     "photoNote": "有人物图文｜广东政协专题",
@@ -994,7 +1066,7 @@
     "quantity": "1",
     "format": "纪念散文／数字文本",
     "source": "中华文库｜《为了忘却的记念》",
-    "description": "鲁迅回忆白莽、柔石等青年朋友。选白莽送来德文原文以及后来翻看诗集的段落，读同一件书如何指向交往的开始和离别之后。",
+    "description": "白莽曾把德文原文送到鲁迅手上。青年朋友们遇难以后，鲁迅再翻开诗集，纸页又牵出初次相识的情景。想要忘却，偏偏一件件记了起来。",
     "category": "同一个人的多种写法",
     "status": "candidate",
     "statusLabel": "备选",
@@ -1007,12 +1079,12 @@
       {
         "kind": "link",
         "url": "https://whlyj.sh.gov.cn/wbzx/20210826/9849c7ffaa9a4c9f9701af397d26ddfe.html",
-        "label": "有｜手稿展报道与相关手迹"
+        "label": "手稿展报道与相关手迹"
       },
       {
         "kind": "link",
         "url": "https://paper.xinmin.cn/html/xmwb/2021-08-25/14/115149.html",
-        "label": "有｜手稿展与相关《无题》资料"
+        "label": "手稿展与相关《无题》资料"
       }
     ],
     "photoNote": "有｜手稿展报道与相关手迹",
@@ -1027,7 +1099,7 @@
     "quantity": "1",
     "format": "数字悼文／自写摘要与情境说明",
     "source": "时间社 THiS 原刊／中国数字时代存档",
-    "description": "陈朗回忆丈夫徐晓宏，写一起求学和育儿分工，也保留亲密中的分歧。建议选写线上讨论与居家照料的一处，自写摘要并配文中有明确图注的生活照入口。",
+    "description": "陈朗写丈夫徐晓宏，也写两个人怎样一起读书、讨论、轮流照顾孩子。学术上的争论常常延续到家里。那些至今还有分歧的时刻，她也舍不得略去。",
     "category": "同一个人的多种写法",
     "status": "main",
     "statusLabel": "主展",
@@ -1035,7 +1107,7 @@
       {
         "kind": "link",
         "url": "https://mp.weixin.qq.com/s/kxiwQAlTpZ2JRaoYO3F6sQ",
-        "label": "有｜原刊入口"
+        "label": "原刊入口"
       }
     ],
     "photoNote": "有｜陈朗摄徐晓宏，2009年耶鲁屋顶",
@@ -1050,7 +1122,7 @@
     "quantity": "1",
     "format": "院系纪念文字／数字网页",
     "source": "密歇根大学社会学系｜Xiaohong Xu (in memoriam)",
-    "description": "院系从求学、研究、同事交往与教学写徐晓宏。建议和第24项选择同一人物的两处细节，比较亲友文章与公开纪念页的受众和取舍。",
+    "description": "在密歇根大学社会学系的纪念文章里，徐晓宏是同事、老师和研究者。人们从课堂和共同的研究中记起他，拼出家人未必见到的另一段日常。",
     "category": "同一个人的多种写法",
     "status": "main",
     "statusLabel": "主展",
@@ -1058,12 +1130,12 @@
       {
         "kind": "link",
         "url": "https://lsa.umich.edu/soc/people/in-memoriam/xiaohong-xu.html",
-        "label": "有｜院系纪念肖像"
+        "label": "院系纪念肖像"
       },
       {
         "kind": "link",
         "url": "https://chinadigitaltimes.net/chinese/704305.html",
-        "label": "有｜陈朗拍摄的生活照见悼文"
+        "label": "陈朗拍摄的生活照见悼文"
       }
     ],
     "photoNote": "有｜院系纪念肖像",
@@ -1078,7 +1150,7 @@
     "quantity": "1",
     "format": "英文纪念演说／手稿及印本扫描",
     "source": "美国国会图书馆｜道格拉斯演说手稿及印本",
-    "description": "道格拉斯以废奴主义者和公共演讲者的身份追忆林肯，在纪念场合明确谈及黑人社群的处境。可与第25项的机构纪念比较两种面向公众的声音。",
+    "description": "在林肯纪念碑揭幕仪式上，道格拉斯以曾经身处奴役的人和废奴主义者的身份发言。他既讲解放带来的改变，也说出黑人社群曾有过的等待和失望。",
     "category": "同一个人的多种写法",
     "status": "candidate",
     "statusLabel": "备选",
@@ -1091,7 +1163,7 @@
       {
         "kind": "link",
         "url": "https://blogs.loc.gov/teachers/2013/02/frederick-douglass-on-abraham-lincoln-the-writer-and-abolitionist-remembers-the-president-in-library-of-congress-primary-sources/",
-        "label": "有｜国会图书馆档案导读"
+        "label": "国会图书馆档案导读"
       }
     ],
     "photoNote": "有｜林肯肖像正面（1865）",
@@ -1106,7 +1178,7 @@
     "quantity": "1",
     "format": "尺寸可变／理想重量175磅（约79.4 kg）",
     "source": "费利克斯·冈萨雷斯-托雷斯基金会｜作品档案 GF1991-064",
-    "description": "艺术家以有彩色包装的糖果构成伴侣罗斯的肖像。借作品题名和馆方文字，讨论一件装置如何把私人记忆交到观众手中。",
+    "description": "一堆裹着彩纸的糖果，是艺术家给伴侣罗斯做的肖像。参观者可以取走一颗，糖堆便轻了一点。肖像的一小部分就这样被带出了展厅。",
     "category": "肖像墙或通往第三单元",
     "status": "candidate",
     "statusLabel": "备选",
@@ -1114,12 +1186,12 @@
       {
         "kind": "link",
         "url": "https://www.felixgonzalez-torresfoundation.org/works/untitled-portrait-of-ross-in-l-a",
-        "label": "有｜基金会安装照片"
+        "label": "基金会安装照片"
       },
       {
         "kind": "link",
         "url": "https://archive.artic.edu/homer_exhb/assets/Rsrc_001087.pdf",
-        "label": "有｜芝加哥艺术博物馆教学资料"
+        "label": "芝加哥艺术博物馆教学资料"
       }
     ],
     "photoNote": "有｜基金会安装照片",
@@ -1134,19 +1206,30 @@
     "quantity": "1",
     "format": "",
     "source": "约翰·威廉·沃特豪斯",
-    "description": "通过女性与花朵之间的感官联系，引入生命、自然与美的关系，为死亡审美化的讨论铺垫。",
+    "description": "女人一手扶墙，一手把玫瑰拢到鼻尖。花瓣几乎碰到她的脸。画家把这次呼吸留在了画布上，唯独那一瞬的香气，要靠看画的人自己想起。",
     "category": "前言",
     "status": "listed",
     "statusLabel": "",
-    "media": [],
+    "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/rose.jpg",
+        "label": "《玫瑰之魂》",
+        "credit": "约翰·威廉·沃特豪斯",
+        "source": "https://commons.wikimedia.org/wiki/File:John_William_Waterhouse_-_The_Soul_of_the_Rose,_aka_My_Sweet_Rose.JPG",
+        "license": "Public Domain"
+      }
+    ],
     "reviewMedia": {
       "kind": "image",
       "url": "exhibit-review/part-3-01.png",
       "label": "《玫瑰之魂》（The Soul of the Rose）",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联《奥菲莉娅》"
+    "related": "有，关联《奥菲莉娅》",
+    "author": "约翰·威廉·沃特豪斯",
+    "worksheetTitle": "《玫瑰之魂》（The Soul of the Rose）"
   },
   {
     "id": "part-3-02",
@@ -1157,11 +1240,19 @@
     "quantity": "2",
     "format": "",
     "source": "约翰·埃弗里特·米莱；英国泰特美术馆",
-    "description": "取材于莎士比亚《哈姆雷特》，通过花朵、溪流、人物姿态与自然景观，将死亡转化为具有诗意的视觉经验。",
+    "description": "溪水托起奥菲莉娅的裙裾，花朵从她摊开的手边漂走。《哈姆雷特》里，这一幕由王后转述。米莱让每一片叶子都清晰可辨，却把她将要沉没的瞬间悬住了。",
     "category": "第一章",
     "status": "listed",
     "statusLabel": "",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/ophelia.jpg",
+        "label": "《奥菲莉娅》",
+        "credit": "约翰·埃弗里特·米莱，泰特美术馆藏",
+        "source": "https://commons.wikimedia.org/wiki/File:John_Everett_Millais_-_Ophelia_-_Google_Art_Project.jpg",
+        "license": "Public Domain"
+      },
       {
         "kind": "link",
         "url": "https://www.tate.org.uk/art/artworks/millais-ophelia-n01506",
@@ -1172,10 +1263,12 @@
       "kind": "image",
       "url": "exhibit-review/part-3-02.png",
       "label": "《奥菲莉娅》（Ophelia）",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联《哈姆雷特》《玫瑰之魂》"
+    "related": "有，关联《哈姆雷特》《玫瑰之魂》",
+    "author": "约翰·埃弗里特·米莱",
+    "worksheetTitle": "《奥菲莉娅》（Ophelia）"
   },
   {
     "id": "part-3-03",
@@ -1186,7 +1279,7 @@
     "quantity": "1",
     "format": "",
     "source": "奥布里·比亚兹莱；王尔德《莎乐美》英文版插画",
-    "description": "通过繁复的装饰、黑白线条与人物服饰，体现唯美主义与人工化的审美倾向。",
+    "description": "莎乐美的裙摆拖向纸边，孔雀羽毛上的眼斑一圈圈展开。两个人物在画面上方相对，视线却很容易被下方愈来愈密的花纹带走。",
     "category": "第一章",
     "status": "listed",
     "statusLabel": "",
@@ -1215,10 +1308,11 @@
       "kind": "image",
       "url": "exhibit-review/part-3-03.png",
       "label": "《孔雀裙》（The Peacock Skirt）",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联《高潮》《莎乐美》"
+    "related": "有，关联《高潮》《莎乐美》",
+    "author": "奥布里·比亚兹莱"
   },
   {
     "id": "part-3-04",
@@ -1229,7 +1323,7 @@
     "quantity": "1",
     "format": "",
     "source": "奥布里·比亚兹莱；王尔德《莎乐美》插画",
-    "description": "以高度风格化的构图表现莎乐美与施洗约翰的死亡意象，体现颓废主义对禁忌、欲望与死亡的审美处理。",
+    "description": "莎乐美托起施洗约翰的头颅。两张脸之间只剩一道窄窄的白，头发却向四周散开。比亚兹莱把戏剧中最激烈的一刻，画得近乎静止。",
     "category": "第一章",
     "status": "listed",
     "statusLabel": "",
@@ -1258,10 +1352,11 @@
       "kind": "image",
       "url": "exhibit-review/part-3-04.png",
       "label": "《高潮》（The Climax）",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联《孔雀裙》《莎乐美》"
+    "related": "有，关联《孔雀裙》《莎乐美》",
+    "author": "奥布里·比亚兹莱"
   },
   {
     "id": "part-3-05",
@@ -1272,11 +1367,19 @@
     "quantity": "1",
     "format": "",
     "source": "夏尔·波德莱尔《恶之花》",
-    "description": "诗集突破传统美学对美与丑的划分，将腐败、死亡等题材纳入艺术表现范围。",
+    "description": "「花」与「恶」挨在同一张扉页上。波德莱尔把病痛、衰败和城市街头令人避之不及的景象写进诗集，给这个看似矛盾的书名添上了气味和颜色。",
     "category": "第一章",
     "status": "listed",
     "statusLabel": "",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/fleurs.jpg",
+        "label": "《恶之花》初版扉页",
+        "credit": "法国国家图书馆 Gallica",
+        "source": "https://commons.wikimedia.org/wiki/File:Fleurs_du_mal.jpg",
+        "license": "Public Domain"
+      },
       {
         "kind": "link",
         "url": "https://gallica.bnf.fr/accueil/fr/html/baudelaire-et-la-presse-22",
@@ -1287,10 +1390,12 @@
       "kind": "image",
       "url": "exhibit-review/part-3-05.png",
       "label": "《恶之花》初版（Les Fleurs du mal）",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联《腐尸》法文原文"
+    "related": "有，关联《腐尸》法文原文",
+    "author": "夏尔·波德莱尔",
+    "worksheetTitle": "《恶之花》（Les Fleurs du mal）初版扉页"
   },
   {
     "id": "part-3-06",
@@ -1301,7 +1406,7 @@
     "quantity": "1",
     "format": "",
     "source": "夏尔·波德莱尔《恶之花》",
-    "description": "通过诗歌的节奏、韵律与象征表现身体的腐败，探讨艺术如何容纳通常被视为丑恶的事物。",
+    "description": "诗从一对恋人共同走过的夏日清晨写起。路旁一具正在腐烂的尸体忽然闯进回忆。直到末尾，诗人才向恋人许诺，要在诗里留住终将消失的形貌。",
     "category": "第一章",
     "status": "listed",
     "statusLabel": "",
@@ -1310,10 +1415,12 @@
       "kind": "image",
       "url": "exhibit-review/part-3-06.png",
       "label": "《腐尸》（Une Charogne）法文原文",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联《恶之花》"
+    "related": "有，关联《恶之花》",
+    "author": "夏尔·波德莱尔",
+    "worksheetTitle": "《腐尸》（Une Charogne）法文书页"
   },
   {
     "id": "part-3-07",
@@ -1324,19 +1431,30 @@
     "quantity": "1",
     "format": "",
     "source": "Édouard Viénot（埃杜阿尔·维耶诺）",
-    "description": "描绘《茶花女》女主人公的现实原型玛丽·杜普莱西，引出19世纪肺结核、女性病弱之美与爱情牺牲之间的文化联系。",
+    "description": "画中人玛丽·杜普莱西是小仲马小说《茶花女》女主人公的原型。肖像留下她的面容，小说又借病中的书信给了人物一个声音。两者之间，隔着一个作家的想象。",
     "category": "第二章",
     "status": "listed",
     "statusLabel": "",
-    "media": [],
+    "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/marie.jpg",
+        "label": "玛丽·杜普莱西肖像",
+        "credit": "埃杜阿尔·维耶诺，法国国家图书馆",
+        "source": "https://commons.wikimedia.org/wiki/File:%C3%89douard_Vi%C3%A9not_-_Portrait_de_Marie_Duplessis,_dite_la_dame_aux_cam%C3%A9lias.jpg",
+        "license": "Public Domain"
+      }
+    ],
     "reviewMedia": {
       "kind": "image",
       "url": "exhibit-review/part-3-07.png",
       "label": "《玛丽·杜普莱西肖像》",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联小仲马《茶花女》及林黛玉剧照"
+    "related": "有，关联小仲马《茶花女》及林黛玉剧照",
+    "author": "埃杜阿尔·维耶诺",
+    "worksheetTitle": "玛丽·杜普莱西肖像"
   },
   {
     "id": "part-3-08",
@@ -1347,7 +1465,7 @@
     "quantity": "1",
     "format": "",
     "source": "1987年版电视剧《红楼梦》",
-    "description": "通过葬花表现青春消逝、女性命运与生命的有限性，将身体的病弱与落花意象相联系。",
+    "description": "黛玉把散落的花瓣收进锦囊，埋进土里。《葬花吟》写到后来，惜花的人忽然问起自己。等到来年花开，还会有谁记得今日葬花的人？",
     "category": "第二章",
     "status": "listed",
     "statusLabel": "",
@@ -1356,10 +1474,12 @@
       "kind": "image",
       "url": "exhibit-review/part-3-08.png",
       "label": "《红楼梦》林黛玉葬花剧照",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联《葬花吟》及林黛玉焚稿剧照"
+    "related": "有，关联《葬花吟》及林黛玉焚稿剧照",
+    "author": "电视剧《红楼梦》",
+    "worksheetTitle": "林黛玉葬花剧照"
   },
   {
     "id": "part-3-09",
@@ -1370,7 +1490,7 @@
     "quantity": "1",
     "format": "",
     "source": "1987年版电视剧《红楼梦》",
-    "description": "通过林黛玉病重时焚烧诗稿的场景，表现爱情破灭、生命衰败与女性在家庭秩序中的悲剧命运。",
+    "description": "病中的黛玉把诗稿投入火中。纸页一张张卷起，曾经寄托心事的字迹也随之消失。葬花时她想替花留下归处，此刻却亲手抹去自己的痕迹。",
     "category": "第二章",
     "status": "listed",
     "statusLabel": "",
@@ -1379,10 +1499,12 @@
       "kind": "image",
       "url": "exhibit-review/part-3-09.png",
       "label": "《红楼梦》林黛玉焚稿剧照",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联林黛玉葬花剧照"
+    "related": "有，关联林黛玉葬花剧照",
+    "author": "电视剧《红楼梦》",
+    "worksheetTitle": "林黛玉焚稿剧照"
   },
   {
     "id": "part-3-10",
@@ -1393,7 +1515,7 @@
     "quantity": "1",
     "format": "",
     "source": "苏珊·桑塔格《疾病的隐喻》",
-    "description": "分析疾病如何被附加爱情、天才、道德与战争等文化隐喻，揭示这些隐喻对患者真实身体经验的遮蔽。",
+    "description": "肺结核曾被写成多情的印记，癌症又常被说成一场战争。桑塔格追问，当病人还得扮演旁人期待的角色时，谁来听他们讲身体究竟有多疼？",
     "category": "第二、三章理论支撑",
     "status": "listed",
     "statusLabel": "",
@@ -1408,25 +1530,34 @@
       "kind": "image",
       "url": "exhibit-review/part-3-10.png",
       "label": "《疾病的隐喻》（Illness as Metaphor）",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联《茶花女》《病孩》及当代疾病题材电影"
+    "related": "有，关联《茶花女》《病孩》及当代疾病题材电影",
+    "author": "苏珊·桑塔格"
   },
   {
     "id": "part-3-11",
     "unit": "unit3",
     "part": 3,
-    "title": "《病孩》（The Sick Child）",
-    "year": "1885—1886年（系列首版创作时间）",
+    "title": "《病孩》（The Sick Child）第一版油画",
+    "year": "1885—1886年",
     "quantity": "1",
     "format": "",
     "source": "爱德华·蒙克",
-    "description": "以画家姐姐因肺结核去世的经历为创作背景，通过粗粝的笔触、病床与照护者表现真实的身体痛苦和人际关系。",
+    "description": "红发女孩靠着白枕，床边的人低下头，两只手在画面中央相接。蒙克反复刮擦颜料，留下粗糙的痕迹。这间病室来自他对姐姐索菲病逝的记忆。",
     "category": "第二章",
     "status": "listed",
     "statusLabel": "",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/sick-child.jpg",
+        "label": "《病孩》，1885—1886年",
+        "credit": "挪威国家博物馆，Børre Høstland 摄",
+        "source": "https://commons.wikimedia.org/wiki/File:Munch_Det_Syke_Barn_1885-86.jpg",
+        "license": "Public Domain"
+      },
       {
         "kind": "link",
         "url": "https://www.munch.no/en/our-collection/the-sick-child/",
@@ -1437,21 +1568,23 @@
       "kind": "image",
       "url": "exhibit-review/part-3-11.png",
       "label": "《病孩》（The Sick Child）",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联历史肺结核病房照片"
+    "related": "有，关联历史肺结核病房照片",
+    "author": "爱德华·蒙克",
+    "worksheetTitle": "《病孩》（The Sick Child）第一版油画"
   },
   {
     "id": "part-3-12",
     "unit": "unit3",
     "part": 3,
     "title": "历史上的肺结核病房",
-    "year": "具体年代待核实",
+    "year": "",
     "quantity": "1",
     "format": "",
     "source": "历史医学档案照片",
-    "description": "展示历史上的病房与集体医疗环境，与文学中被浪漫化的肺结核形象形成对照，使观众关注疾病的现实处境。",
+    "description": "一张病床旁边还有另一张。把目光从文学里独自卧病的人移开，病房里的床位、窗户和过道，勾勒出许多人共同度过的漫长疗养生活。",
     "category": "第二章",
     "status": "listed",
     "statusLabel": "",
@@ -1460,10 +1593,11 @@
       "kind": "image",
       "url": "exhibit-review/part-3-12.png",
       "label": "历史上的肺结核病房",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联蒙克《病孩》"
+    "related": "有，关联蒙克《病孩》",
+    "author": ""
   },
   {
     "id": "part-3-13",
@@ -1474,7 +1608,7 @@
     "quantity": "1",
     "format": "",
     "source": "电影《滚蛋吧！肿瘤君》宣传海报",
-    "description": "通过癌症患者的生活、情感与疾病经历，讨论当代社会中的抗病叙事、乐观主义及生命意义。",
+    "description": "片名像一句冲着疾病喊出的气话。电影从漫画家熊顿的生活取材，朋友间的玩笑、对爱情的想象和治疗中的害怕，一同挤进了她的日常。",
     "category": "第三章",
     "status": "listed",
     "statusLabel": "",
@@ -1483,10 +1617,11 @@
       "kind": "image",
       "url": "exhibit-review/part-3-13.png",
       "label": "《滚蛋吧！肿瘤君》电影海报",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联同名电影及《送你一朵小红花》"
+    "related": "有，关联同名电影及《送你一朵小红花》",
+    "author": "电影海报"
   },
   {
     "id": "part-3-14",
@@ -1497,7 +1632,7 @@
     "quantity": "1",
     "format": "",
     "source": "电影《送你一朵小红花》宣传海报",
-    "description": "通过癌症患者及其家庭的经历，讨论疾病、亲情、勇气与成长，以及社会对患者的叙事期待。",
+    "description": "一朵小时候用来奖励好表现的小红花，落到两个患病年轻人的故事里。对他们和家人来说，有时只是像往常一样出门、吃饭、做个明天的计划，就已经很不容易。",
     "category": "第三章",
     "status": "listed",
     "statusLabel": "",
@@ -1506,10 +1641,11 @@
       "kind": "image",
       "url": "exhibit-review/part-3-14.png",
       "label": "《送你一朵小红花》电影海报",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联同名电影及《滚蛋吧！肿瘤君》"
+    "related": "有，关联同名电影及《滚蛋吧！肿瘤君》",
+    "author": "电影海报"
   },
   {
     "id": "part-3-15",
@@ -1520,7 +1656,7 @@
     "quantity": "1",
     "format": "",
     "source": "阿瑟·弗兰克；芝加哥大学出版社",
-    "description": "提出康复叙事、探索叙事与混乱叙事三种疾病叙事模式，讨论患者如何理解和讲述自己的患病经历。",
+    "description": "阿瑟·弗兰克听见三种讲述疾病的声音。有人相信自己会好起来，有人试着从病中寻找新的意义，也有人只能说出眼前的混乱。最后一种声音，往往最难被耐心听完。",
     "category": "第三章",
     "status": "listed",
     "statusLabel": "",
@@ -1535,10 +1671,11 @@
       "kind": "image",
       "url": "exhibit-review/part-3-15.png",
       "label": "《受伤的故事讲述者》（The Wounded Storyteller）",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联三种疾病叙事示意图"
+    "related": "有，关联三种疾病叙事示意图",
+    "author": "阿瑟·弗兰克"
   },
   {
     "id": "part-3-16",
@@ -1549,7 +1686,7 @@
     "quantity": "1",
     "format": "",
     "source": "弗吉尼亚·伍尔夫；霍加斯出版社",
-    "description": "讨论疾病在文学中的缺席以及语言表达身体痛苦时的局限，强调疾病作为独立身体经验的价值。",
+    "description": "卧病在床的人有大把时间看天，却很难找到一个词，准确地告诉旁人头痛是什么滋味。伍尔夫从这种落差写起，问文学为什么给爱情那么多篇幅，却很少写生病。",
     "category": "尾声",
     "status": "listed",
     "statusLabel": "",
@@ -1564,10 +1701,11 @@
       "kind": "image",
       "url": "exhibit-review/part-3-16.png",
       "label": "《论生病》（On Being Ill）",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "有，关联《疾病的隐喻》《受伤的故事讲述者》"
+    "related": "有，关联《疾病的隐喻》《受伤的故事讲述者》",
+    "author": "弗吉尼亚·伍尔夫"
   },
   {
     "id": "part-4-01",
@@ -1578,7 +1716,7 @@
     "quantity": "1件",
     "format": "实体大理石墓碑摄影（数字高清图+多字体展墙排印）",
     "source": "意大利罗马新教公墓（Cimitero Acattolico） / Wikimedia Commons",
-    "description": "原文：“Here lies One Whose Name was writ in Water.”（此地长眠者，声名水上书）。25岁因肺结核病逝于罗马，临终前自觉诗名未立，嘱托墓碑不刻姓名只刻此句，由挚友约瑟夫·塞文刻上断弦七弦琴。",
+    "description": "济慈长眠在罗马。按他的心愿，墓碑上没有刻下他的名字。他给自己留下的那句碑文，意为「此地长眠者，声名水上书」。水上的字转瞬就散了，石上的字却留到今天。",
     "category": "墓志铭",
     "status": "listed",
     "statusLabel": "",
@@ -1598,12 +1736,11 @@
       "kind": "image",
       "url": "exhibit-review/part-4-01.jpg",
       "label": "约翰·济慈（John Keats）墓碑铭文",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "是（真实墓碑特写摄影 + 已生成AIGC联想图keats_water.jpg）",
-    "inscription": "Here lies One\nWhose Name was writ\nin Water.",
-    "text": "此地长眠者，声名水上书。济慈临终拟定的这句话刻在罗马墓碑上。碑上另有友人加刻的文字。"
+    "inscription": "Here lies One\nWhose Name was writ\nin Water."
   },
   {
     "id": "part-4-02",
@@ -1614,7 +1751,7 @@
     "quantity": "1件",
     "format": "实体白色大理石墓碑摄影（数字高清图+文字墙）",
     "source": "美国马萨诸塞州阿默斯特西公墓（West Cemetery） / Wikimedia Commons",
-    "description": "原文：“Called Back”（被召回）。生前深居简出、写下近1800首诗，临终前寄给表妹的最后一封信仅写“Little Cousins, Called Back. Emily”，家人将这仅有的两个词刻上墓碑。",
+    "description": "狄金森临终前寄给表亲的短信里，有「Called Back」两个词。它们后来刻在她的白色墓碑上。被召回，像是刚收到某处寄来的一封短笺，正要动身。",
     "category": "墓志铭",
     "status": "listed",
     "statusLabel": "",
@@ -1629,9 +1766,10 @@
       "kind": "image",
       "url": "exhibit-review/part-4-02.jpg",
       "label": "艾米莉·狄金森（Emily Dickinson）墓碑铭文",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
-    "license": "嵌图仅供本地核对，公开展示许可待核。"
+    "license": "嵌图仅供本地核对，公开展示许可待核。",
+    "inscription": "Called Back"
   },
   {
     "id": "part-4-03",
@@ -1642,7 +1780,7 @@
     "quantity": "1件",
     "format": "实体纪念墓碑与胸像摄影（数字高清图+公式文字墙）",
     "source": "奥地利维也纳中央公墓（Zentralfriedhof） / Wikimedia Commons",
-    "description": "原文：“S = k log W”（玻尔兹曼熵公式）。奥地利统计物理学奠基人，生前因原子论饱受质疑，逝世后学界将其最核心的熵公式镌刻于墓碑半身像上方，以一行公式凝聚毕生求索。",
+    "description": "在维也纳，玻尔兹曼墓碑的半身像上方刻着一行公式。一个人毕生追问的热与无序，在这里被写成几个字母和一个等号。",
     "category": "墓志铭",
     "status": "listed",
     "statusLabel": "",
@@ -1651,10 +1789,11 @@
       "kind": "image",
       "url": "exhibit-review/part-4-03.jpg",
       "label": "路德维希·玻尔兹曼（Ludwig Boltzmann）墓碑铭文",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "是（真实墓碑与半身像摄影）"
+    "related": "是（真实墓碑与半身像摄影）",
+    "inscription": "S = k log W"
   },
   {
     "id": "part-4-04",
@@ -1665,7 +1804,7 @@
     "quantity": "1件",
     "format": "实体狮身人面像纪念碑摄影（数字高清图+展墙文字）",
     "source": "法国巴黎拉雪兹神父公墓（Père Lachaise） / Wikimedia Commons",
-    "description": "碑文节选自其狱中长诗《瑞丁监狱之歌》：“And alien tears will fill for him\nPity's long-broken urn\nFor his mourners will be outcast men”",
+    "description": "王尔德墓上的诗句取自《瑞丁监狱之歌》。怜悯像一只破碎已久的瓮，来凭吊的陌生人却仍愿用眼泪将它注满。",
     "category": "墓志铭",
     "status": "listed",
     "statusLabel": "",
@@ -1674,9 +1813,10 @@
       "kind": "image",
       "url": "exhibit-review/part-4-04.jpg",
       "label": "奥斯卡·王尔德（Oscar Wilde）墓碑铭文",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
-    "license": "嵌图仅供本地核对，公开展示许可待核。"
+    "license": "嵌图仅供本地核对，公开展示许可待核。",
+    "inscription": "And alien tears will fill for him\nPity’s long-broken urn…"
   },
   {
     "id": "part-4-05",
@@ -1687,7 +1827,7 @@
     "quantity": "1件",
     "format": "实体卧式花岗岩墓碑摄影（数字高清图+文字墙）",
     "source": "美国佛蒙特州老本宁顿公墓（Old Bennington Cemetery） / Wikimedia Commons",
-    "description": "原文：“I had a lover's quarrel with the world.”（我与世界有过一场情人的争吵）。节选自其1941年诗作《今日之课》，系诗人亲选墓志铭，用“情人的争吵”道尽对尘世既爱又痛的眷恋。",
+    "description": "弗罗斯特用「情人的争吵」形容自己和世界的关系。能同世界吵上一辈子，大概也因为始终对它怀着深深的眷恋。",
     "category": "墓志铭",
     "status": "listed",
     "statusLabel": "",
@@ -1696,10 +1836,11 @@
       "kind": "image",
       "url": "exhibit-review/part-4-05.jpg",
       "label": "罗伯特·弗罗斯特（Robert Frost）墓碑铭文",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "是（真实墓碑铭文特写摄影）"
+    "related": "是（真实墓碑铭文特写摄影）",
+    "inscription": "I had a lover’s quarrel with the world."
   },
   {
     "id": "part-4-06",
@@ -1710,7 +1851,7 @@
     "quantity": "1件",
     "format": "实体天然石碑正反面摄影（数字高清图+文字墙）",
     "source": "瑞士日内瓦国王公墓（Cimetière des Rois） / Wikimedia Commons",
-    "description": "正面刻古英语《莫尔登战役》诗句“And ne forhtedon na”（切莫畏惧），背面刻古挪威语《沃尔松格萨迦》诗句与致妻子题献。晚年失明仍沉迷古英语与北欧史诗，安葬于少年求学之地日内瓦。",
+    "description": "日内瓦的墓碑正面刻着古英语诗句，背面是古挪威语和给妻子的题献。博尔赫斯一生读过的远方，就这样留在一块可以绕行的石头上。",
     "category": "墓志铭",
     "status": "listed",
     "statusLabel": "",
@@ -1719,10 +1860,11 @@
       "kind": "image",
       "url": "exhibit-review/part-4-06.jpg",
       "label": "豪尔赫·路易斯·博尔赫斯（Jorge Luis Borges）墓碑铭文",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
-    "related": "是（真实天然石碑摄影）"
+    "related": "是（真实天然石碑摄影）",
+    "inscription": "And ne forhtedon na"
   },
   {
     "id": "part-4-07",
@@ -1733,7 +1875,7 @@
     "quantity": "1件",
     "format": "实体五彩天然石墓碑摄影（数字高清图+书法文字墙）",
     "source": "湖南凤凰古城听涛山沈从文墓 / Wikimedia Commons",
-    "description": "正面为沈从文1943年《抽象的抒情》亲笔手迹：“照我思索，能理解‘我’；照我思索，可认识‘人’”；背面为张充和撰挽联：“不折不从，亦慈亦让；星斗其文，赤子其人”。天然巨石立于沱江畔。",
+    "description": "沱江边的听涛山上，一块天然岩石刻着沈从文的手迹。两行字从「我」落到「人」。石背是张充和为他写的挽联，末句说「星斗其文，赤子其人」。",
     "category": "墓志铭",
     "status": "listed",
     "statusLabel": "",
@@ -1748,7 +1890,7 @@
       "kind": "image",
       "url": "exhibit-review/part-4-07.jpg",
       "label": "沈从文墓碑铭文",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "是（真实墓碑正面手迹摄影及听涛山环境照）",
@@ -1759,11 +1901,11 @@
     "unit": "unit4",
     "part": 4,
     "title": "当代观众手写墓志铭《假寐，盖以诱敌》",
-    "year": "2020s（当代）",
+    "year": "2020年代",
     "quantity": "1件",
     "format": "手写便签纸实拍图（约A5尺寸，数字复刻上便签墙）",
     "source": "小组前期调研采集（线下死亡主题展/小红书实拍，见中期素材文档第7页图2）",
-    "description": "手写原文：“假寐，盖以诱敌。”仅用六个文言字将长眠比作古人行军布阵的狡黠计谋，展现当代年轻人以松弛幽默消解死亡沉重感的真实态度。",
+    "description": "「假寐，盖以诱敌。」写字的人把长眠说成一场佯睡的计谋。读到这里，仿佛下一刻就会有人睁开眼睛，笑我们当了真。",
     "category": "观众留言",
     "status": "listed",
     "statusLabel": "",
@@ -1772,7 +1914,7 @@
       "kind": "image",
       "url": "exhibit-review/part-4-08.jpg",
       "label": "当代观众手写墓志铭《假寐，盖以诱敌》",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "是（手写便签实拍原图）"
@@ -1782,11 +1924,11 @@
     "unit": "unit4",
     "part": 4,
     "title": "当代观众手写墓志铭《我爱吃炒饭！I ♥ CF》",
-    "year": "2020s（当代）",
+    "year": "2020年代",
     "quantity": "1件",
     "format": "手写手绘便签纸实拍图（约A5尺寸，含铅笔花边与旁注）",
     "source": "小组前期调研采集（线下展手写卡片实拍，见中期素材文档第7页图7）",
-    "description": "正中大字手写“我爱吃炒饭！I ♥ CF”，四角手绘花草，两侧竖排旁注“理想主义”、“不负韶华”等。褪去宏大叙事，把对一碗日常炒饭的热爱直接写进墓志铭。",
+    "description": "纸角长出花草，旁边写着「理想主义」和「不负韶华」。最醒目的地方却郑重地留给了一碗炒饭，还有一个大大的感叹号。",
     "category": "观众留言",
     "status": "listed",
     "statusLabel": "",
@@ -1795,7 +1937,7 @@
       "kind": "image",
       "url": "exhibit-review/part-4-09.jpg",
       "label": "当代观众手写墓志铭《我爱吃炒饭！I ♥ CF》",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "是（手写手绘原图，可作“文字→生活细节→AIGC”对照案例）"
@@ -1805,11 +1947,11 @@
     "unit": "unit4",
     "part": 4,
     "title": "当代观众手写墓志铭《死亡从不是终点……新生》",
-    "year": "2020s（当代）",
+    "year": "2020年代",
     "quantity": "1件",
     "format": "手写便签纸实拍图（约A5尺寸，蓝笔加粗“新生”）",
     "source": "小组前期调研采集（线下展手写卡片实拍，见中期素材文档第7页图6）",
-    "description": "手写原文：“死亡从不是终点，同样也蕴含着新生的希望。冰冷的严寒孕育着生命，雪白的冬天画满着希望。新生”。普通观众用朴素的冬春循环意象呼应本单元《芳草年年》。",
+    "description": "这张纸从「死亡」起笔，在「新生」两个字上停住。中间隔着严寒和一整个雪白的冬天。",
     "category": "观众留言",
     "status": "listed",
     "statusLabel": "",
@@ -1818,7 +1960,7 @@
       "kind": "image",
       "url": "exhibit-review/part-4-10.jpg",
       "label": "当代观众手写墓志铭《死亡从不是终点……新生》",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "是（手写便签实拍原图）"
@@ -1828,11 +1970,11 @@
     "unit": "unit4",
     "part": 4,
     "title": "当代观众手写墓志铭《为这人间留白的夕霞》",
-    "year": "2020s（当代）",
+    "year": "2020年代",
     "quantity": "1件",
     "format": "手写竖排便签纸实拍图（约A5尺寸）",
     "source": "小组前期调研采集（线下展手写卡片实拍，见中期素材文档第7页图5）",
-    "description": "手写原文：“溟大莽之重 / 为这人间留白的夕霞，爱你们！”以温柔克制的竖排笔迹向留在人间的亲友道别，留下“夕霞”这一具体视觉意象。",
+    "description": "一行行竖写的字，从暮色写到人间。最后一句忽然换了口气，像是临走前又回过头喊了一声「爱你们！」",
     "category": "观众留言",
     "status": "listed",
     "statusLabel": "",
@@ -1841,7 +1983,7 @@
       "kind": "image",
       "url": "exhibit-review/part-4-11.jpg",
       "label": "当代观众手写墓志铭《为这人间留白的夕霞》",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "是（手写便签实拍原图）"
@@ -1851,11 +1993,11 @@
     "unit": "unit4",
     "part": 4,
     "title": "当代观众手写墓志铭《我好怕天边洪流》",
-    "year": "2020s（当代）",
+    "year": "2020年代",
     "quantity": "1件",
     "format": "手写诗行便签纸实拍图（约A5尺寸）",
     "source": "小组前期调研采集（线下展手写卡片实拍，见中期素材文档第7页图4）",
-    "description": "手写原文：“我好怕天边洪流，闪亮着眼睛，我穿着每个种下绝望夜晚，我望着今日一再坠，也无悔也无晴。”真实流露年轻人面对生活起伏后的坦然与无悔。",
+    "description": "「我好怕天边洪流。」写下害怕的人也写下了无悔。两种心情留在同一张纸上，谁也没有盖过谁。",
     "category": "观众留言",
     "status": "listed",
     "statusLabel": "",
@@ -1864,7 +2006,7 @@
       "kind": "image",
       "url": "exhibit-review/part-4-12.jpg",
       "label": "当代观众手写墓志铭《我好怕天边洪流》",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "是（手写便签实拍原图）"
@@ -1874,11 +2016,11 @@
     "unit": "unit4",
     "part": 4,
     "title": "当代观众手绘花环英文墓志铭《WITH LOVE》",
-    "year": "2020s（当代）",
+    "year": "2020年代",
     "quantity": "1件",
     "format": "简笔手绘花环卡片实拍图（约A5尺寸）",
     "source": "小组前期调研采集（线下展手写卡片实拍，见中期素材文档第7页图1）",
-    "description": "手绘细线野花花环围绕英文手写：“WITH LOVE and ALL THE BLESSINGS”（带着爱与所有的祝福），体现“文字+随手涂鸦装饰”的自然表达形态。",
+    "description": "细细的枝条围成一圈，花叶之间留出几行英文。带着爱，也带着所有的祝福。笔尖绕了一周，正好把这句话抱在中间。",
     "category": "观众留言",
     "status": "listed",
     "statusLabel": "",
@@ -1887,7 +2029,7 @@
       "kind": "image",
       "url": "exhibit-review/part-4-13.jpg",
       "label": "当代观众手绘花环英文墓志铭《WITH LOVE》",
-      "category": "素材表预览图 · 待核许可"
+      "category": "表内图版"
     },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "是（手绘卡片实拍原图）"
@@ -1901,7 +2043,7 @@
     "quantity": "1组（3条代表性留言）",
     "format": "线下展览大型便签/留言墙（文献与媒体纪实引用）",
     "source": "清华大学医学社会学研究中心发起（景军指导，周雯静、岳明月策展），北京MACA/成都/深圳/上海巡展；澎湃新闻报道",
-    "description": "展览尾声的公众留言墙被称为“当代人的群体墓志铭”，真实收录观众写下的生活宣言：“如果最后都是要死的话，那我明天去码头搞点薯条”、“生命是一棵有可能的树”、“如果只扎根一次，我要疯狂一辈子”。",
+    "description": "在《将死亡带回生活》巡展的留言墙上，有人说生命是一棵有可能的树，有人惦记明天去码头吃薯条。一张张纸挨在一起，写到生命的尽头，也写到明天。",
     "category": "观众留言",
     "status": "listed",
     "statusLabel": "",
@@ -1914,5 +2056,151 @@
     ],
     "photoNote": "见澎湃新闻及巡展公开现场报道图",
     "related": "是（展览现场报道图文资料）"
+  },
+  {
+    "id": "part-3-17",
+    "unit": "unit3",
+    "part": 3,
+    "title": "《病孩》（The Sick Child）石版画",
+    "year": "1896年",
+    "author": "爱德华·蒙克",
+    "quantity": "1",
+    "source": "爱德华·蒙克",
+    "description": "石版画里，房间和床边的人退去了，只留下女孩侧转的脸。细线绕过头发和枕头，到了脸颊处却渐渐稀疏，纸的颜色从那里透出来。",
+    "category": "第二章",
+    "status": "listed",
+    "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/lithograph.jpg",
+        "label": "《病孩 I》，彩色石版画",
+        "credit": "Dr. Alexey Yakovlev 摄",
+        "source": "https://commons.wikimedia.org/wiki/File:Edvard_Munch._The_Sick_Child_I_%28Det_syke_barn_I%29._1896_%E2%80%94_Lithograph_%2825075586795%29.jpg",
+        "license": "CC BY-SA 2.0",
+        "attribution": "https://commons.wikimedia.org/wiki/File:Edvard_Munch._The_Sick_Child_I_%28Det_syke_barn_I%29._1896_%E2%80%94_Lithograph_%2825075586795%29.jpg"
+      }
+    ],
+    "worksheetTitle": "《病孩》（The Sick Child）石版画"
+  },
+  {
+    "id": "part-3-18",
+    "unit": "unit3",
+    "part": 3,
+    "title": "《病孩》（The Sick Child）晚期油画",
+    "year": "1927年",
+    "author": "爱德华·蒙克",
+    "quantity": "1",
+    "source": "爱德华·蒙克",
+    "description": "四十多年后，蒙克再一次画这张病床。红发和绿衣比早先更加鲜明，照护者仍然俯身。两只手相接的地方，依然是这间屋子里最安静的一小块。",
+    "category": "第二章",
+    "status": "listed",
+    "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/sick-child-1927.jpg",
+        "label": "《病孩》，1927年",
+        "credit": "蒙克博物馆，Ove Kvavik 摄",
+        "source": "https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_The_Sick_Child_-_MM.M.00052_-_Munch_Museum.jpg",
+        "license": "CC BY-SA 4.0",
+        "attribution": "https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_The_Sick_Child_-_MM.M.00052_-_Munch_Museum.jpg"
+      }
+    ],
+    "worksheetTitle": "《病孩》（The Sick Child）晚期油画"
+  },
+  {
+    "id": "part-3-19",
+    "unit": "unit3",
+    "part": 3,
+    "title": "枇杷树下 · 《枇杷》扇页",
+    "year": "明代",
+    "author": "佚名，旧传吴炳",
+    "quantity": "1",
+    "source": "原文档所收集的网络图片；具体出处待核实",
+    "description": "归有光写下「今已亭亭如盖矣」时，妻子已去世多年。扇面上，果实把枇杷枝压弯，一只小鸟恰好停在那里。年年抽叶、结果的树，替人记着日子。",
+    "category": "第三章",
+    "status": "listed",
+    "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/loquat.jpg",
+        "label": "《枇杷》扇页，绢本设色",
+        "credit": "大都会艺术博物馆藏",
+        "source": "https://commons.wikimedia.org/wiki/File:%E6%98%8E_%E4%BD%9A%E5%90%8D_%EF%BC%88%E8%88%8A%E5%82%B3%EF%BC%89%E5%90%B3%E7%82%B3_%E6%9E%87%E6%9D%B7_%E6%89%87-Bird_on_a_Loquat_Tree_MET_DP153519.jpg",
+        "license": "CC0 1.0"
+      }
+    ],
+    "worksheetTitle": "庭院与枇杷树意象照片"
+  },
+  {
+    "id": "part-3-20",
+    "unit": "unit3",
+    "part": 3,
+    "title": "明月与松冈 · 《松阴玩月图》",
+    "year": "南宋",
+    "author": "佚名，仿马远",
+    "quantity": "1",
+    "source": "原文档所收集的中国水墨画；作者及出处待核实",
+    "description": "「料得年年肠断处，明月夜，短松冈。」苏轼写到梦醒，词里的人影消失了。画里松枝伸向远山，月下独坐的人，像在等另一个人开口。",
+    "category": "第三章",
+    "status": "listed",
+    "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/moon.jpg",
+        "label": "《松阴玩月图》册页",
+        "credit": "大都会艺术博物馆藏",
+        "source": "https://commons.wikimedia.org/wiki/File:%E5%8D%97%E5%AE%8B_%E4%BD%9A%E5%90%8D_%E5%80%A3%E9%A6%AC%E9%81%A0_%E6%9D%BE%E9%99%B0%E7%8E%A9%E6%9C%88%E5%9C%96_%E5%86%8A%E9%A0%81-Viewing_the_Moon_under_a_Pine_Tree_MET_DP153498.jpg",
+        "license": "CC0 1.0"
+      }
+    ],
+    "worksheetTitle": "明月与松冈意象水墨画"
+  },
+  {
+    "id": "part-3-21",
+    "unit": "unit3",
+    "part": 3,
+    "title": "《到灯塔去》（To the Lighthouse）初版封面",
+    "year": "1927年",
+    "author": "弗吉尼亚·伍尔夫 著　瓦妮莎·贝尔 设计",
+    "quantity": "1",
+    "source": "弗吉尼亚·伍尔夫著；瓦妮莎·贝尔设计；霍加斯出版社出版",
+    "description": "封面上，灯塔向两旁送出光束。在小说第二部「时光流逝」里，风和黑暗在空屋中停留了许多页，拉姆齐夫人的死讯却只占了一对方括号。",
+    "category": "第三章",
+    "status": "listed",
+    "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/woolf.jpg",
+        "label": "《到灯塔去》初版护封",
+        "credit": "瓦妮莎·贝尔设计，霍加斯出版社",
+        "source": "https://commons.wikimedia.org/wiki/File:Al_faro._Virginia_Woolf,_1927.jpg",
+        "license": "Public Domain"
+      }
+    ],
+    "worksheetTitle": "《到灯塔去》（To the Lighthouse）初版封面"
+  },
+  {
+    "id": "part-3-22",
+    "unit": "unit3",
+    "part": 3,
+    "title": "哈默修伊《阳光下飞舞的尘埃》",
+    "year": "1900年",
+    "author": "维尔赫姆·哈默修伊",
+    "quantity": "1",
+    "source": "维尔赫姆·哈默修伊（Vilhelm Hammershøi）",
+    "description": "一扇关着的门，一扇高窗，地板上一块斜斜的光。屋里没有人，浮尘却在光里移动。看得久了，这间空屋也有了自己的时间。",
+    "category": "第三章",
+    "status": "listed",
+    "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/sunbeams.jpg",
+        "label": "《阳光下飞舞的尘埃》",
+        "credit": "奥德罗普高美术馆藏",
+        "source": "https://commons.wikimedia.org/wiki/File:Hammersh%C3%B8i_Dust_motes_dancing.jpg",
+        "license": "Public Domain"
+      }
+    ],
+    "worksheetTitle": "维尔赫姆·哈默修伊室内绘画"
   }
 ]

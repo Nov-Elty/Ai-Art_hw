@@ -124,6 +124,36 @@ try {
   assert(navigation.arc&&navigation.case&&navigation.annexBlocked,JSON.stringify(navigation));
   console.log('PASS collision and floor connectivity',JSON.stringify(navigation));
 
+  const audit=await page.evaluate(async()=>{
+    const {collection,displays}=await import('/src/frontend/data/collection.js');
+    const copy=[...collection,...displays].flatMap(item=>[
+      item.title,item.year,item.description,item.text,item.author,...(item.lines??[]),
+      ...(item.media??[]).flatMap(m=>[m.label,m.credit,m.category,m.transcript])
+    ]);
+    const plates=new Set(collection.flatMap(item=>item.media.filter(m=>m.kind==='image').map(m=>m.url)));
+    await Promise.all([...plates].map(async url=>{
+      const img=new Image();img.src=url;await img.decode();
+    }));
+    return {
+      drafts:copy.filter(value=>value && /许可|待核|候选|预留|展陈样件|展签可|建议选|待补|占位|拟选/.test(value)),
+      ids:new Set(collection.map(item=>item.id)).size,
+      prints:displays.filter(item=>item.printTitle).length,
+      plates:plates.size
+    };
+  });
+  assert.deepEqual(audit.drafts,[]);
+  assert.equal(audit.ids,76);
+  assert(audit.prints>=32 && audit.plates>=33);
+  console.log('PASS visitor copy, catalogue IDs and decoded plates',audit);
+  for(const [view,title] of [['portraits','查尔斯·达尔文《追忆安妮》'],['munch','《病孩》（The Sick Child）石版画']]){
+    await page.selectOption('#views',view);
+    await page.waitForFunction(t=>document.getElementById('interaction').textContent.includes(t),title);
+    await page.screenshot({path:path(view)});
+    await e();await heading(title);
+    assert.equal(await dialog.locator('.metadata').count(),0);
+    await close();
+  }
+
   await go('?debug&view=catalogue');
   await page.locator('#continue').click();
   await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
@@ -146,10 +176,10 @@ try {
   assert(!await page.locator('#resume').isVisible());
   console.log('PASS E, close button and Escape return control to the gallery');
   await go('?debug&view=media');
-  await e();await heading('告别的影音记录');
+  await e();await heading('CeeCee Lyles的机上语音留言');
   assert.equal(await dialog.getByRole('link').count(),0);
   await dialog.getByRole('button',{name:'继续查看'}).click();
-  await dialog.getByRole('link',{name:'打开候选影音来源'}).waitFor();await close();
+  await dialog.getByRole('link',{name:/语音留言英文转录/}).waitFor();await close();
   await go('?debug&view=audio');await e();await heading('在细节里记住一个人');
   await dialog.locator('audio').evaluate(audio=>audio.play());
   await page.waitForFunction(()=>document.querySelector('audio').currentTime>.1);
@@ -208,6 +238,7 @@ try {
   await go('?debug&demo&view=third');await page.keyboard.press('c');
   const chat=page.getByRole('complementary',{name:'聊天室'});
   await chat.waitFor();
+  await page.waitForFunction(()=>document.getElementById('pose').value.length>0);
   const frozen=await page.locator('#pose').textContent();
   await chat.getByRole('textbox').fill('中文输入测试');
   await chat.getByRole('textbox').press('w');
@@ -240,7 +271,7 @@ try {
   await page.screenshot({path:path('13-mobile-landing')});
   await page.getByRole('button',{name:'浏览展品图录'}).click();
   assert.deepEqual(await dialog.locator('.collection-part .caption').filter({hasText:/件$/}).allTextContents(),
-    ['空梁落月 · 13 件','空梁落月 · 27 件','16 件','14 件']);
+    ['空梁落月 · 13 件','空梁落月 · 27 件','22 件','14 件']);
   const second=dialog.locator('.collection-part').nth(1);
   await second.locator('summary').click();
   const longEntry=second.getByRole('button',{name:/罗斯在洛杉矶的肖像/});

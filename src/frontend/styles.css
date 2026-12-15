@@ -107,7 +107,6 @@ progress::-moz-progress-bar{background:#6b765f}
 .collection-number{display:inline-block;margin-right:.55em;font:11px var(--sans);font-variant-numeric:tabular-nums;color:var(--muted)}
 .collection-entry:hover{text-decoration:underline}
 .collection-back{margin-bottom:14px}
-.metadata dd{overflow-wrap:anywhere}
 .zoom-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .zoom-viewport{overflow:auto;max-height:57dvh;margin-bottom:9px;background:#e9e5d8}
 .zoom-image{display:block;margin:auto;max-width:100%;height:auto}
@@ -116,15 +115,14 @@ progress::-moz-progress-bar{background:#6b765f}
 .inscription{margin:20px 0;padding-inline-start:17px;border-inline-start:1px solid var(--line);font:400 24px/1.5 var(--serif);white-space:pre-line}
 .exhibit-sources{border-top:1px solid var(--line);margin-top:26px;padding-top:14px}
 .exhibit-sources h3{font:600 15px var(--sans);margin:0 0 12px}
-.exhibit-sources .metadata{border:0;padding:0;margin:0}
-.exhibit-sources .caption{margin-top:9px}
 .source-links{padding-left:1.3em;margin:12px 0;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
 .source-links li+li{margin-top:6px}
 .notice{background:#e4dfcf;border-left:3px solid #8c846d;padding:15px;margin:16px 0;font-size:14px}
 .notice p{margin:8px 0;line-height:1.7}
-.metadata,.controls-list{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;border-top:1px solid var(--line);padding-top:16px;margin:23px 0 0;font-size:13px;line-height:1.6}
-.metadata dt,.controls-list dt{color:#4f5a4b}
-.metadata dd,.controls-list dd{margin:0}
+.controls-list{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;border-top:1px solid var(--line);padding-top:16px;margin:23px 0 0;font-size:13px;line-height:1.6}
+.controls-list dt{color:#4f5a4b}
+.controls-list dd{margin:0}
+.exhibit-sources:has(> div:empty){display:none}
 .dialog-actions,.wall-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:22px 0 0}
 .settings-list{display:grid;gap:8px;margin:18px 0 0}
 .settings-list .field{max-width:270px}
