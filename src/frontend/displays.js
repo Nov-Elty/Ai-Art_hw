@@ -5,9 +5,12 @@ import {displays} from './data/collection.js';
 import {asset,wallMount} from './spatial.js';
 import {addWallPrint,sheetGeometry} from './wall-prints.js';
 import {illustrate,chapterTitle} from './visual.js';
+import {entranceArtwork,drawEntrancePrint,printSerif} from './entrance-print.js';
+import {posterKey,draftKey,printWidth,printHeight,readLayout} from './entrance-layout.js';
 import {box} from './architecture.js';
+import {addVisitorGuide} from './visitor-guide.js';
 
-export const serif='"Noto Serif CJK SC","Songti SC",STSong,SimSun,serif';
+export const serif=printSerif;
 export const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
 const ink='#2b2421';
 const umber='#684638';
@@ -221,6 +224,47 @@ function trackSpot(scene,group,color='#ffe7c5',intensity=14,shadows=false) {
   scene.add(lamp,lamp.target);
 }
 
+function entrancePoster(){
+  const width=printWidth,height=1488,split=printHeight,margin=93;
+  const query=new URLSearchParams(location.search);
+  const layoutKey=query.has('capture') && query.has('draft') ? draftKey : posterKey;
+  const map=canvasMap(width,height,ctx=>{
+    drawEntrancePrint(ctx,[],serif,readLayout(layoutKey));
+    ctx.save();
+    ctx.fillStyle='#282321';
+    ctx.fillRect(0,split,width,height-split);
+    ctx.fillStyle=rust;ctx.fillRect(0,split,width,6);
+    ctx.fillStyle='#f7e8ce';
+    ctx.font='52px '+serif;ctx.letterSpacing='9px';
+    ctx.fillText('展览前言',margin,split+88);
+    ctx.fillStyle='#90775d';ctx.fillRect(372,split+66,width-margin-372,2);
+    ctx.save();ctx.translate(width-margin-4,split+67);ctx.rotate(Math.PI/4);
+    ctx.fillStyle='#cdac7f';ctx.fillRect(-7,-7,14,14);ctx.restore();
+    ctx.fillStyle='#f3e9db';ctx.letterSpacing='0px';
+    ctx.font='38px '+serif;
+    let y=split+158;
+    for(const copy of exhibition.preface){
+      for(const row of textLines(ctx,copy,width-2*margin+1)){
+        ctx.fillText(row,margin,y);
+        y+=57;
+      }
+      y+=25;
+    }
+    ctx.restore();
+  });
+  entranceArtwork().then(images=>{
+    const repaint=()=>{
+      drawEntrancePrint(map.image.getContext('2d'),images,serif,readLayout(layoutKey));
+      map.needsUpdate=true;
+    };
+    const sync=e=>{if(e.key===layoutKey || e.key===null)repaint();};
+    window.addEventListener('storage',sync);
+    map.addEventListener('dispose',()=>window.removeEventListener('storage',sync));
+    repaint();
+  });
+  return map;
+}
+
 export function addDisplays(world) {
   const loader=new T.TextureLoader();
   function mapped(path,target,fit=false) {
@@ -256,21 +300,13 @@ export function addDisplays(world) {
   }
   const hero=mounted(layout.poster);
   hero.name='entrance-poster';
-  hero.userData.action={kind:'preface',title:'阅读展览前言'};
-  // The 4:3 print and its typeset footer share one board, without cropping the petals.
-  const poster=canvasMap(1440,1488,(ctx,w,h)=>{
-    ctx.fillStyle='#262220';ctx.fillRect(0,0,w,h);
-    ctx.fillStyle='#a93929';ctx.fillRect(0,1080,w,9);
-    ctx.fillStyle='#f5e8d4';ctx.font='120px '+serif;
-    ctx.fillText(exhibition.title,82,1274);
-    ctx.fillStyle='#e0cbb2';ctx.font='43px '+serif;
-    ctx.fillText(exhibition.subtitle,90,1392);
-    ctx.font='30px '+sans;ctx.textAlign='right';ctx.fillText('展览前言',w-90,1392);
-  });
-  illustrate(poster,'key',0,0,1440);
-  attachPanel(world,hero,layout.poster.width,layout.poster.height,poster,bronze);
+  hero.userData.action={kind:'preface',title:'放大阅读展览前言'};
+  // A wall print, with just 2 mm of clearance to avoid depth flicker.
+  hero.add(printPlane(layout.poster.width,layout.poster.height,entrancePoster()));
+  world.scene.add(hero);world.targets.push(hero);
   trackSpot(world.scene,hero);
   addChapterMurals(world.scene);
+  addVisitorGuide(world,{canvasMap,printPlane,mounted,serif,sans});
   addWallArt(world.scene);
   const blossom=mounted({wall:'third-diagonal-north',side:-1,y:1.58});
   const branch=canvasMap(720,555,()=>{});
@@ -399,6 +435,22 @@ function addChapterMurals(scene){
 }
 
 function addWallArt(scene){
+  // Centre the 16:9 outline between the first two columns on the north wall.
+  const [left,right]=layout.columns.filter(column=>column.id==='north-0' || column.id==='north-1');
+  const [start,end]=layout.walls.find(wall=>wall.id==='north').points;
+  const along=((left.at[0]+right.at[0])/2-start[0])/(end[0]-start[0]);
+  const promo=mounted({wall:'north',along,y:1.78,offset:-.01});
+  promo.name='entrance-promo-placeholder';
+  const outline=canvasMap(1600,900,(ctx,w,h)=>{
+    ctx.strokeStyle=rust;ctx.lineWidth=5;
+    ctx.strokeRect(3,3,w-6,h-6);
+    ctx.fillStyle=ink;ctx.font='62px '+serif;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('此墙用来放宣传视频',w/2,h/2);
+  });
+  promo.add(printPlane(4.8,2.7,outline,{transparent:true,depthWrite:false}));
+  scene.add(promo);
+
   // The three Munch prints occupy the former banner wall. Put the chapter
   // heading in the clear space above the Shen Congwen inscription instead.
   const heading=mounted({wall:'restrooms',along:.566,side:-1,y:2.92});

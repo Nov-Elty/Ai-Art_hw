@@ -10,6 +10,10 @@ const browser=await chromium.launch({executablePath,headless:!process.env.GALLER
   args:process.env.GALLERY_SOFTWARE==='0'?[]:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const context=await browser.newContext({viewport:{width:1280,height:760},reducedMotion:'reduce'});
 const page=await context.newPage();
+if(process.env.GALLERY_OFFLINE==='1'){
+  // Local runs should not wait for third-party font servers.
+  await page.route('https://fonts.googleapis.com/**',route=>route.fulfill({contentType:'text/css',body:''}));
+}
 const errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 page.on('response',response=>{if(response.status()>=400)errors.push(response.status()+' '+response.url());});
@@ -22,6 +26,12 @@ const go=async query=>{
   await page.waitForFunction(()=>document.getElementById('progress')?.value===100);
 };
 const heading=async text=>{await dialog.getByRole('heading',{name:text,exact:true}).waitFor();};
+async function checkEntranceDrag(){
+  // The preface prompt occupies the drag hint's place on the entrance wall.
+  await page.locator('#world.drag-mode').waitFor();
+  await page.locator('#interaction.preface-prompt').waitFor();
+  assert(!await page.locator('#drag-hint').isVisible());
+}
 const e=async()=>{
   await page.waitForFunction(()=>document.getElementById('interaction').textContent.startsWith('E'));
   await page.locator('#world').focus();
@@ -32,16 +42,24 @@ try {
   await go('');
   assert.deepEqual(await page.locator('.landing-index strong').allTextContents(),['空梁落月','落红如雨','芳草年年']);
   await page.screenshot({path:path('02-landing')});
+  await page.getByRole('link',{name:'项目介绍'}).click();
+  await page.waitForFunction(()=>Math.abs(document.querySelector('#project').getBoundingClientRect().top)<1);
+  const sections=await page.locator('#project .project-unit').evaluateAll(rows=>rows.map(r=>r.getBoundingClientRect().toJSON()));
+  assert.equal(sections.length,3);
+  assert(sections.every((row,i)=>!i || row.top>=sections[i-1].bottom-1));
+  await page.getByRole('link',{name:'返回顶部'}).click();
+  await page.waitForFunction(()=>document.getElementById('landing').scrollTop===0);
   await page.locator('#nickname').fill('展厅访客');
   await page.getByRole('button',{name:'进入展览'}).click();
   await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
   await page.evaluate(()=>document.exitPointerLock());
   await heading('漫游已暂停');
   await dialog.getByRole('button',{name:'使用拖动环视'}).click();
-  await page.locator('#drag-hint').waitFor();
-  await e();await heading('在生命有限的地方');
+  await checkEntranceDrag();
+  await e();await heading('展览前言');
+  assert.equal(await dialog.locator('.preface-copy').count(),2);
   await page.keyboard.press('e');
-  await page.locator('#drag-hint').waitFor();
+  await checkEntranceDrag();
   assert(!await dialog.isVisible());
   assert(await page.evaluate(()=>document.pointerLockElement===null));
   await page.keyboard.press('Escape');
@@ -50,6 +68,76 @@ try {
   await page.waitForFunction(()=>document.activeElement?.id==='world' && !document.querySelector('dialog').open);
   assert(!await page.locator('#resume').isVisible());
   console.log('PASS entrance, pointer lock, release, drag fallback and Escape');
+
+  await go('?debug&view=workshop');
+  await e();await heading('留下一句话');
+  const writing=dialog.getByRole('textbox',{name:'留言'});
+  assert(await writing.evaluate(node=>node===document.activeElement));
+  assert.equal(await writing.inputValue(),'');
+  await page.keyboard.press('e');
+  assert.equal(await writing.inputValue(),'e');
+  await writing.fill('窗边的一盏灯');
+  await dialog.getByRole('button',{name:'意象与 Prompt'}).click();
+  const generate=dialog.getByRole('button',{name:/全链路生成/});
+  await generate.click();
+  await dialog.getByText(/请先粘贴硅基流动/).waitFor();
+  await dialog.locator('summary').filter({hasText:'免 Key'}).click();
+  assert.equal(await dialog.locator('.aigc-thumb img').count(),9);
+  await dialog.getByRole('button',{name:'纯文字版'}).click();
+  assert(await dialog.locator('.text-only.selected').isVisible());
+  console.log('PASS workshop E does not leak, text input, missing key and local artwork options');
+
+  // Exercise both AI steps entirely on the test origin, without a real key or a paid request.
+  const mock=new URL('siliconflow-test/v1/',base).href;
+  const calls=[];
+  await page.route(mock+'**',async route=>{
+    const request=route.request();
+    calls.push(request.postDataJSON());
+    const json=request.url().endsWith('/chat/completions')
+      ? {choices:[{message:{content:JSON.stringify({imagery:'窗前灯火',prompt:'A warm lamp by a window'})}}]}
+      : {images:[{url:new URL('assets/visual/moon.webp',base).href}]};
+    await route.fulfill({json});
+  });
+  await dialog.locator('summary').filter({hasText:'接口与模型配置'}).click();
+  await dialog.getByLabel('API Endpoint').fill(mock+'images/generations');
+  await dialog.locator('input[type=password]').fill('local-test-only');
+  await generate.click();
+  await dialog.getByText(/全链路生成完成/).waitFor();
+  assert.equal(calls.length,2);
+  assert(calls[0].messages.at(-1).content.includes('窗边的一盏灯'));
+  assert.equal(calls[1].prompt,'A warm lamp by a window');
+  assert.equal(calls[1].image_size,'768x1024');
+  const prompt=dialog.getByLabel('可编辑生图 Prompt');
+  await prompt.fill('A lamp in the rain');
+  await dialog.getByRole('button',{name:'仅按当前 Prompt 绘图'}).click();
+  await dialog.getByText(/绘图完成/).waitFor();
+  assert.equal(calls.length,3);
+  assert.equal(calls[2].prompt,'A lamp in the rain');
+  await dialog.locator('input[type=password]').fill('');
+  await page.unroute(mock+'**');
+  console.log('PASS mock prompt generation, illustration and manual prompt redraw');
+
+  await go('?debug&view=entrance');
+  await page.locator('#continue').click();
+  await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
+  await page.keyboard.press('ControlLeft');
+  await page.getByRole('button',{name:'Ctrl · 恢复环视'}).waitFor();
+  await page.waitForFunction(()=>!document.pointerLockElement);
+  const fixedPose=await page.locator('#pose').textContent();
+  await page.mouse.move(165,350);
+  await page.mouse.move(450,480,{steps:5});
+  await page.keyboard.press('Control+c');
+  await page.mouse.click(450,480);
+  await heading('展览前言');
+  await close();
+  await page.getByRole('button',{name:'Ctrl · 恢复环视'}).waitFor();
+  assert.equal(await page.locator('#pose').textContent(),fixedPose);
+  assert(await page.evaluate(()=>!document.pointerLockElement));
+  await page.keyboard.press('ControlRight');
+  await page.getByRole('button',{name:'Ctrl · 释放鼠标'}).waitFor();
+  await page.keyboard.press('w');
+  await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
+  console.log('PASS Ctrl cursor toggle, shortcuts, off-centre picking and return from preface');
 
   await go('?debug&view=entrance');
   await page.locator('#continue').click();
@@ -77,7 +165,7 @@ try {
   console.log('PASS Escape resumes hidden-cursor mouse look after lock denial; WASD reacquires native lock');
 
   await go('?debug&view=entrance');
-  await e();await heading('在生命有限的地方');
+  await e();await heading('展览前言');
   await close();
   await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
   const before=await page.locator('#pose').textContent();
@@ -260,9 +348,33 @@ try {
   console.log('PASS local demo chat, focus isolation, offline state');
 
   await page.setViewportSize({width:1440,height:650});
-  for(const [query,name] of [['?white&plan&capture','00-white-model-overlay'],['?white&plan&capture&bare','01-white-model']]) {
-    await go(query);await page.locator('#plan-reference').evaluate(img=>img.decode());await page.screenshot({path:path(name)});
+  await go('?white&plan&capture');
+  assert.equal(await page.locator('#plan-reference').count(),0);
+  await page.screenshot({path:path('01-white-model')});
+  await page.setViewportSize({width:1600,height:900});
+  for(const view of ['guide','guide-desk']){
+    await go('?capture&view='+view);
+    await page.screenshot({path:path(view)});
   }
+  await page.keyboard.press('e');
+  await heading('展厅导览');
+  assert.equal(await dialog.locator('.guide-chapter').count(),3);
+  await page.screenshot({path:path('guide-reading')});
+  await dialog.getByRole('button',{name:'展开参观折页 →'}).click();
+  assert.equal(await dialog.locator('.brochure-leaf').count(),3);
+  await dialog.locator('.brochure-leaf img').evaluateAll(items=>Promise.all(items.map(img=>img.decode())));
+  await page.screenshot({path:path('brochure')});
+  await dialog.getByRole('button',{name:'查看展厅导览 →'}).click();
+  await heading('展厅导览');
+  await page.keyboard.press('Escape');
+  await go('?view=guide');
+  await page.locator('#map-button').click();
+  await heading('展厅平面图');
+  await dialog.getByRole('button',{name:'俯视展厅'}).click();
+  await page.getByRole('button',{name:'返回展厅',exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('reference-plan.png'))),false);
+  await page.screenshot({path:path('00-current-plan')});
+  console.log('PASS visitor guide, three dialogues, live map and 3D plan without the old overlay');
   await page.setViewportSize({width:1280,height:760});
   for(const [view,name] of [['entrance','03-entrance'],['shared','04-shared-aisle'],['curve','05-curved-wall'],['third','06-third-unit'],['wall','07-note-wall'],['exit','08-original-corridor'],['unit1','14-unit-one'],['unit2','15-unit-two']]) {
     await go('?capture&view='+view);

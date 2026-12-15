@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>入口海报排版 · 在生命有限的地方</title>
+  <link rel="icon" href="./assets/visual/butterfly.webp">
+  <link rel="stylesheet" href="./src/frontend/entrance-editor.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="./assets/visual/butterfly.webp" alt=""><h1>入口海报</h1><span>在生命有限的地方</span></div>
+    <div class="actions">
+      <span id="status" role="status">载入中…</span>
+      <a href="./?view=entrance&amp;capture&amp;draft" target="_blank" rel="noopener">预览展墙 ↗</a>
+      <button id="apply" class="accent" disabled>应用到展厅</button>
+    </div>
+  </header>
+  <main>
+    <section class="workspace">
+      <div class="tools">
+        <span>1440 × 960　·　3∶2</span>
+        <button id="undo" disabled title="Ctrl + Z">↶ 撤销</button>
+        <button id="redo" disabled title="Ctrl + Shift + Z">↷ 重做</button>
+        <button id="preview" aria-pressed="false">隐藏选框</button>
+      </div>
+      <div class="stage">
+        <canvas id="art" width="1440" height="960" tabindex="0" aria-label="海报画布，拖动或用方向键移动选中图层"></canvas>
+        <div id="outline" hidden></div>
+      </div>
+      <p class="tip">拖动画布移动选中图层，滚轮缩放。方向键微调，按住 Shift 每次移动 10 像素。</p>
+    </section>
+    <aside>
+      <fieldset id="controls" disabled>
+        <label for="layer">当前图层</label>
+        <select id="layer"></select>
+        <div id="fields"></div>
+        <div class="resets"><button id="reset">重置当前图层</button><button id="reset-all">全部复原</button></div>
+      </fieldset>
+      <p>草稿自动保存在此浏览器。应用后，同一网址下的本机展墙会同步更新。</p>
+    </aside>
+  </main>
+  <script type="module" src="./src/frontend/entrance-editor.js"></script>
+</body>
+</html>

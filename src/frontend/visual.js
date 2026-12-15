@@ -3,7 +3,7 @@ import {exhibition,units} from './data/exhibition.js';
 
 // Share decoded artwork across the entrance, chapter signs and memory wall.
 const images=new Map();
-function loadImage(path){
+export function loadImage(path){
   if(!images.has(path)){
     const img=new Image();
     img.src=asset(path);

@@ -2,7 +2,7 @@ import * as T from 'three';
 import {layout,calibration,point} from './data/layout.js';
 import {makeArchitecture} from './architecture.js';
 import {createMuseumEnvironment} from './gallery-pbr.js';
-import {asset,canStand} from './spatial.js';
+import {canStand} from './spatial.js';
 
 export function setView(camera,view) {
   const [x,z]=view.at, [tx,tz]=view.towards;
@@ -42,11 +42,10 @@ export function makeWorld(canvas,white=false) {
     const h=Math.max(d,w*height/width), a=h*width/height;
     topCamera.left=-a/2; topCamera.right=a/2; topCamera.top=h/2; topCamera.bottom=-h/2;
     topCamera.up.set(0,0,-1); topCamera.position.set(x,22,z); topCamera.lookAt(x,0,z); topCamera.updateProjectionMatrix();
-    return {width:w/a*100,height:d/h*100};
   }
-  function gaze(max=4.8) {
+  function gaze(max=4.8,point=center) {
     if(top) return null;
-    ray.setFromCamera(center,camera); ray.far=max;
+    ray.setFromCamera(point,camera); ray.far=max;
     const hits=ray.intersectObjects([architecture.arch,architecture.fittings,...targets],true);
     for(const hit of hits) {
       let mesh=hit.object;
@@ -67,11 +66,4 @@ export function makeWorld(canvas,white=false) {
       renderer.render(scene,top?topCamera:camera);
     }
   };
-}
-
-export function referenceImage() {
-  const img=new Image();
-  img.src=asset('assets/architecture/reference-plan.png');
-  img.alt='中期设计文档中的建筑平面图';
-  return img;
 }

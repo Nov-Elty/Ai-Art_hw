@@ -33,7 +33,9 @@ export function createCatalogue(dialog, onClose) {
     dialog.classList.remove('image-view');
     const heading=el('h2','dialog-title',title);
     heading.id='dialog-title';
-    inner.replaceChildren(el('p','kicker',kicker),heading);inner.scrollTop=0;
+    inner.replaceChildren(heading);
+    if(kicker)inner.prepend(el('p','kicker',kicker));
+    inner.scrollTop=0;
     if(!dialog.open) dialog.showModal();
     dialog.querySelector('.close').focus();
     return inner;
@@ -205,13 +207,8 @@ export function createCatalogue(dialog, onClose) {
     }
   }
   function preface() {
-    const content = open('展览前言', exhibition.title);
-    text(content, exhibition.subtitle, 'standfirst');
-    text(content, exhibition.preface);
-    text(
-      content,
-      '从入口向右进入「空梁落月」。沿通道两侧阅读逝者的自述与生者的追忆，穿过斜墙间的开口进入「落红如雨」，在最右侧的「芳草年年」穿梭花海、点亮星穹、凝视唤醒记忆，并亲手生成一张属于自己的墓志铭海报。'
-    );
+    const content=open(null,'展览前言');
+    for(const copy of exhibition.preface)text(content,copy,'preface-copy');
   }
   return {open,exhibit,index,preface,close,get isOpen(){return dialog.open;}};
 }
@@ -450,8 +447,7 @@ export function noteUI(catalogue, service, per, onPage) {
     });
     rebuildAigcSelection();
 
-    // Collapsible optional custom Image-Gen API hook (zero cost by default!)
-    const apiDetails = el('details', 'api-hook');
+    // The key stays in this tab until the visitor explicitly requests generation.
     const apiUrl = el('input');
     apiUrl.value = 'https://api.siliconflow.cn/v1/images/generations';
     apiUrl.placeholder = 'https://api.siliconflow.cn/v1/images/generations';
@@ -629,7 +625,8 @@ export function noteUI(catalogue, service, per, onPage) {
     );
 
     panelAigc.append(
-      formField('硅基流动 API Key（仅当前标签页记住，绝不上传）', apiKey),
+      formField('硅基流动 API Key（仅保存在当前标签页）', apiKey),
+      el('small', 'caption', '点击生成时，密钥与留言或提示词会发送至所选接口，可能产生费用。使用本地画库无需密钥。'),
       apiActions,
       apiStatus,
       apiConfigDetails,

@@ -29,7 +29,7 @@ const wallUV={
  * Builds an architectural wall ribbon with smooth continuous normals on curved walls
  * and undistorted world-scale UVs so Venetian plaster grain wraps seamlessly without faceting.
  */
-function ribbon(wall, faceMat, capMat) {
+export function ribbon(wall, faceMat, capMat) {
   const pts = wall.points.map(([x, z]) => new T.Vector2(x, z));
   const nPts = pts.length;
   const normals = pts.slice(1).map((b, i) => {

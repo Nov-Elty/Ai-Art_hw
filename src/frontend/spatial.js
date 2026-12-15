@@ -74,7 +74,11 @@ export function areaAt(x,z) {
   return x>=remembrance.a[0]?remembrance.id:entrance.id;
 }
 
+export const diagonal=[
+  layout.walls.find(w=>w.id==='third-diagonal-north').points.at(-1),
+  layout.walls.find(w=>w.id==='third-diagonal-south').points[0]
+];
 function pointOnDiagonal(z) {
-  const [a,b]=[layout.walls.find(w=>w.id==='third-diagonal-north').points.at(-1),layout.walls.find(w=>w.id==='third-diagonal-south').points[0]];
+  const [a,b]=diagonal;
   return a[0]+(b[0]-a[0])*Math.min(1,Math.max(0,(z-a[1])/(b[1]-a[1])));
 }

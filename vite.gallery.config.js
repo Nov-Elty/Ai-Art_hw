@@ -32,6 +32,7 @@ export default defineConfig({
   }],
   build: {
     rolldownOptions: {
+      input:['index.html','entrance-editor.html'],
       output: {
         manualChunks(id) {
           if (id.endsWith('/three.core.js')) return 'three-core';

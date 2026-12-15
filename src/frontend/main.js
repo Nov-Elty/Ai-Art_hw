@@ -1,10 +1,12 @@
 import './styles.css';
 import './landing.css';
+import {createLivingCover} from './living-cover.js';
 import {layout} from './data/layout.js';
 import {exhibition,units} from './data/exhibition.js';
 import {areaAt,asset} from './spatial.js';
-import {makeWorld,referenceImage,setView} from './world.js';
+import {makeWorld,setView} from './world.js';
 import {addDisplays} from './displays.js';
+import {openGuide,chapters} from './visitor-guide.js';
 import {createWalker} from './walker.js';
 import {makeMap} from './minimap.js';
 import {createNoteService,createMultiplayerService,createChatService} from './services.js';
@@ -21,13 +23,13 @@ const worldOnly=params.has('capture');
 $('app').innerHTML=`
   <canvas id="world" tabindex="-1" aria-label="三维展厅"></canvas>
   <section id="landing" class="landing" aria-labelledby="exhibition-title">
+    <div id="home" class="landing-front">
     <figure class="cover"><img src="${asset(exhibition.cover)}" fetchpriority="high" alt="月下的人像与蝶翼，白色彼岸花间点缀朱红花瓣"></figure>
     <div class="invitation">
       <p class="institution">北京大学<span></span>视觉艺术与计算美学课程展览</p>
       <div class="intro">
         <h1 id="exhibition-title"><img src="${asset('assets/visual/title.png')}" width="2080" height="952" alt="${exhibition.title}"></h1>
         <p class="subtitle">${exhibition.subtitle}</p>
-        <p class="intro-copy">${exhibition.intro}</p>
         <form id="entrance-form">
           <div class="entrance-actions">
             <button id="enter" class="primary entrance-button" disabled>准备展厅 <span aria-hidden="true">⟶</span></button>
@@ -39,13 +41,48 @@ $('app').innerHTML=`
       </div>
       <p class="keys-line"><span>W A S D</span> 移动 <i></i><span>鼠标</span> 环视 <i></i><span>E</span> 打开或关闭展品</p>
     </div>
-    <div class="landing-index" aria-label="展览单元">${Object.entries(units).filter(([,u])=>u.number).map(([id,u])=>`<div><img src="${asset('assets/visual/'+u.motif+'.webp')}" alt=""><strong><span class="visually-hidden">${u.title}</span><img class="chapter-title" src="${asset('assets/visual/'+id+'.png')}" alt=""></strong><span>${u.cue}</span></div>`).join('')}</div>
+    <div class="landing-index" aria-label="展览单元">
+      ${Object.entries(units).filter(([,u])=>u.number).map(([id,u])=>`
+        <div>
+          ${id==='unit3'
+            ? `<picture class="bloom"><img src="${asset('assets/visual/sprig.webp')}" alt=""></picture>`
+            : `<img src="${asset('assets/visual/'+u.motif+'.webp')}" alt="">`}
+          <strong><span class="visually-hidden">${u.title}</span><img class="chapter-title" src="${asset('assets/visual/'+id+'.png')}" alt=""></strong>
+          <span>${u.cue}</span>
+        </div>`).join('')}
+      <a href="#project" class="project-link">项目介绍 <span aria-hidden="true">↓</span></a>
+    </div>
+    </div>
+    <section id="project" class="project" aria-labelledby="project-label" tabindex="-1">
+      <header class="project-intro">
+        <div>
+          <h2 id="project-label">项目介绍</h2>
+          <p>${exhibition.projectQuestion.split(/(?<=、)/).map(phrase=>`<span>${phrase}</span>`).join('')}</p>
+        </div>
+        <div class="project-copy">${exhibition.projectIntro.map(p=>`<p>${p}</p>`).join('')}</div>
+      </header>
+      ${chapters.map(({id,copy},i)=>`
+        <section class="project-unit">
+          <header>
+            <span class="unit-number" aria-hidden="true">0${i+1}</span>
+            <h3><img src="${asset('assets/visual/'+id+'.png')}" alt="${units[id].title}"></h3>
+            <p>${units[id].cue}</p>
+            <img class="unit-motif" src="${asset('assets/visual/'+units[id].motif+'.webp')}" alt="">
+          </header>
+          <div class="project-copy">${copy.map(p=>`<p>${p}</p>`).join('')}</div>
+        </section>`).join('')}
+      <footer class="project-footer">
+        <a href="#home">返回顶部 <span aria-hidden="true">↑</span></a>
+        <button id="project-enter" class="primary" form="entrance-form" disabled>进入展厅 <span aria-hidden="true">⟶</span></button>
+      </footer>
+    </section>
   </section>
   <div id="hud" hidden>
     <header class="hud-top">
       <div class="room-label"><img id="zone-art" alt=""><p>${exhibition.title}</p><h2 id="zone">入口与主视觉</h2></div>
       <div class="toolbar">
         <span id="connection" class="status-pill">${demo?'本地演示':'单机参观'}</span>
+        <button id="cursor-mode" class="hud-button" hidden>Ctrl · 释放鼠标</button>
         <button id="gallery-catalogue" class="hud-button">展品图录</button>
         <button id="help" class="hud-button">帮助</button>
         <button id="settings" class="hud-button">设置</button>
@@ -69,14 +106,13 @@ $('app').innerHTML=`
   </div>
   <div id="debug" class="debug" hidden>
     <output id="pose" aria-label="开发机位"></output><button id="plan-toggle" class="quiet">俯视</button>
-    <label><input id="underlay" type="checkbox" checked>原图叠加</label>
     <select id="views" aria-label="验收机位"><option value="">选择验收机位</option></select>
   </div>
   <dialog id="dialog" class="catalogue" aria-labelledby="dialog-title"><div class="dialog-bar"><button class="close quiet" aria-label="关闭窗口">关闭 <span aria-hidden="true">×</span></button></div><div class="dialog-content"></div></dialog>
 `;
 const canvas=$('world'),hud=$('hud'), landing=$('landing');
 const reportProgress=(pct,label)=>{$('progress').value=pct;$('load-label').textContent=label;};
-let world,walker,notes,wall,unit4,visitorLayer,drawMap;
+let world,walker,notes,wall,unit4,visitorLayer,drawMap,cover;
 let entered=false,top=false,hideHud=false,mapVisible=true,nickname='',action=null,zone='',toastTimer;
 let interactionMode=null;
 const debugControls=debug;
@@ -116,9 +152,9 @@ function onNotePublished(note) {
   toast('便签已贴到墙上');
 }
 
-function activate() {
+function activate(picked) {
   if(!entered || top || catalogue.isOpen || !$('chat').hidden)return;
-  const target=world.gaze();
+  const target=picked ?? world.gaze();
   if(!target)return;
   if(target.kind==='star') {
     unit4?.igniteStar(target.star);
@@ -127,6 +163,7 @@ function activate() {
   interactionMode=walker.dragMode?'drag':'lock';
   block();
   if(target.kind==='preface')catalogue.preface();
+  if(target.kind==='guide')openGuide(catalogue,target.plan,target.brochure);
   if(target.kind==='exhibit')catalogue.exhibit(target.item);
   if(target.kind==='wall')notes.wall(nickname,onNotePublished);
   if(target.kind==='workshop')notes.editor(nickname,onNotePublished);
@@ -146,9 +183,20 @@ function controls(page='pause',returnMode=walker?.active ? (walker.dragMode?'dra
   interactionMode=returnMode;
   block();
   const panel=catalogue.open(exhibition.title,page==='help'?'参观指南':page==='settings'?'设置':'漫游已暂停');
+  // Keep navigation above the scrollable instructions on short screens.
+  const actions=el('div','dialog-actions walk-actions');
+  actions.append(
+    button('继续漫游','primary',()=>resume()),
+    button('使用拖动环视','quiet',()=>resume(true)),
+    button('回到展厅入口','quiet',()=>{
+      setView(world.camera,layout.views[0]);catalogue.close();
+    }),
+    button('返回展览主页','quiet',returnHome)
+  );
+  panel.append(actions);
   if(page!=='settings') {
     const keys=el('dl','controls-list');
-    for(const [key,description] of [['W A S D','沿地面移动'],['鼠标','环视展厅'],['E 或点击','打开或关闭当前展品'],['I','浏览展品图录'],['Esc','退出鼠标锁定并暂停'],['H','切换参观界面'],['C','打开聊天室'],['M','切换小地图']]){
+    for(const [key,description] of [['W A S D','沿地面移动'],['鼠标','环视展厅'],['Ctrl','释放鼠标，直接点击展品。再按一次恢复环视'],['E 或点击','打开或关闭当前展品'],['I','浏览展品图录'],['Esc','退出鼠标锁定并暂停'],['H','切换参观界面'],['C','打开聊天室'],['M','切换小地图']]){
       keys.append(el('dt','',key),el('dd','',description));
     }
     panel.append(keys);
@@ -166,11 +214,6 @@ function controls(page='pause',returnMode=walker?.active ? (walker.dragMode?'dra
     const label=el('label','field');label.append(el('span','','鼠标灵敏度'),range);settings.append(label);
     panel.append(settings);
   }
-  const actions=el('div','dialog-actions');
-  actions.append(button('继续漫游','primary',()=>resume()),button('使用拖动环视','quiet',()=>resume(true)),button('回到入口','quiet',()=>{
-    setView(world.camera,layout.views[0]);catalogue.close();
-  }));
-  panel.append(actions);
 }
 
 let sensitivity=1;
@@ -211,9 +254,22 @@ $('chat-close').onclick=()=>{$('chat').hidden=true;$('chat-toggle').hidden=false
 $('continue').onclick=()=>resume();
 $('resume-settings').onclick=()=>controls();
 $('settings').onclick=()=>controls('settings');
+$('cursor-mode').onclick=()=>{canvas.focus({preventScroll:true});walker.toggleCursor();};
 $('help').onclick=()=>controls('help');
 $('interaction').onclick=()=>activate();
-$('map-button').onclick=()=>setTop(true);
+$('map-button').onclick=()=>{
+  if(top || catalogue.isOpen)return;
+  interactionMode=walker.active ? (walker.dragMode?'drag':'lock') : null;
+  block();
+  const panel=catalogue.open(exhibition.title,'展厅平面图');
+  const plan=el('canvas','guide-plan');
+  plan.setAttribute('role','img');
+  plan.setAttribute('aria-label','当前展厅平面图，红色箭头标出你的位置和朝向');
+  makeMap(plan)(world.camera);
+  panel.append(plan,el('p','guide-location','红色箭头标出你的位置和朝向'),button('俯视展厅','quiet',()=>{
+    catalogue.close(false);setTop(true);
+  }));
+};
 
 const touchJoy=$('touch-joy'), touchKnob=$('touch-knob');
 let joyPointerId=null;
@@ -247,26 +303,16 @@ touchJoy.addEventListener('pointermove',e=>{
 touchJoy.addEventListener('pointerup',e=>{ if(e.pointerId===joyPointerId) resetTouchJoy(); });
 touchJoy.addEventListener('pointercancel',e=>{ if(e.pointerId===joyPointerId) resetTouchJoy(); });
 
-const overlay=referenceImage();overlay.id='plan-reference';overlay.hidden=true;overlay.className='plan-reference';
-$('app').append(overlay);
-function fitReference() {
-  if(!top)return;
-  const fit=world.resize();
-  overlay.style.width=fit.width+'%';overlay.style.height=fit.height+'%';
-}
 function setTop(value) {
   top=value;
   if(value)block();
   world.setTop(value);
   $('plan-toggle').textContent=value?'返回展厅':'俯视';
-  $('underlay').disabled=!value;
-  overlay.hidden=!value || !$('underlay').checked;
   $('debug').hidden=!(debugControls || value);
-  fitReference();refreshResume();
+  refreshResume();
 }
 
 $('plan-toggle').onclick=()=>setTop(!top);
-$('underlay').onchange=()=>{overlay.hidden=!top || !$('underlay').checked;};
 for(const view of layout.views){
   const option=el('option','',view.title);option.value=view.id;$('views').append(option);
 }
@@ -275,11 +321,10 @@ $('views').onchange=e=>{
   if(view){setView(world.camera,view);setTop(false);}
 };
 $('views').hidden=!debugControls;
-window.addEventListener('resize',fitReference);
 
 document.addEventListener('keydown',e=>{
   const typing=e.target.closest?.('input, textarea, select, [contenteditable]');
-  if(!entered || e.isComposing || e.repeat)return;
+  if(!entered || e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey)return;
   if(e.code==='Escape' && !$('chat').hidden){e.preventDefault();$('chat-close').click();return;}
   if(e.code==='Escape' && top){e.preventDefault();setTop(false);return;}
   if(e.code==='Escape' && catalogue.isOpen){e.preventDefault();catalogue.close();return;}
@@ -299,18 +344,52 @@ document.addEventListener('keydown',e=>{
   if(e.code==='KeyM'){mapVisible=!mapVisible;syncHud();}
   if(e.code==='KeyC')openChat();
 });
-canvas.addEventListener('click',()=>{
+// A tap on the entrance print also works off-centre in drag and touch mode.
+let tapStart=null,mousePosition=null;
+function pointerPoint(e){
+  const rect=canvas.getBoundingClientRect();
+  return {x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height};
+}
+canvas.addEventListener('pointerdown',e=>{
+  tapStart=e.isPrimary && e.button===0 ? [e.clientX,e.clientY] : null;
+});
+canvas.addEventListener('pointermove',e=>{
+  if(walker?.freeCursor)mousePosition=pointerPoint(e);
+  if(tapStart && Math.hypot(e.clientX-tapStart[0],e.clientY-tapStart[1])>6)tapStart=null;
+});
+canvas.addEventListener('pointerleave',()=>{mousePosition=null;});
+canvas.addEventListener('pointercancel',()=>{tapStart=null;});
+canvas.addEventListener('click',e=>{
   if(!entered || catalogue.isOpen || top || !$('chat').hidden)return;
-  if(walker.active && !walker.dragMode)activate();
+  if(walker.active && !walker.dragMode && !walker.freeCursor)return activate();
+  if(tapStart){
+    const hit=world.gaze(4.8,pointerPoint(e));
+    if(hit && (walker.freeCursor || hit.kind==='preface' || hit.kind==='guide'))return activate(hit);
+  }
   if(!walker.active && action)activate();
 });
 $('entrance-form').addEventListener('submit',e=>{
   e.preventDefault();nickname=$('nickname').value.trim();enter();resume();
 });
 function enter(){
+  cover?.dispose();cover=null;
   landing.hidden=true;entered=true;hud.hidden=worldOnly;
   $('debug').hidden=worldOnly || !debugControls;
   refreshResume();
+}
+
+function returnHome(){
+  entered=false;
+  catalogue.close(false);
+  block();
+  resetTouchJoy();
+  action=null;wall?.setGaze(null);
+  hud.hidden=true;$('debug').hidden=true;
+  canvas.classList.remove('mouse-look','drag-mode','over-exhibit');
+  setView(world.camera,layout.views[0]);
+  landing.hidden=false;landing.scrollTop=0;
+  cover=createLivingCover(landing,world);
+  $('enter').focus({preventScroll:true});
 }
 
 async function start() {
@@ -333,13 +412,20 @@ async function start() {
   const requested=layout.views.find(v=>v.id===params.get('view'));
   if(requested)setView(world.camera,requested);
   if(debugControls || worldOnly){enter();setTop(params.has('plan')); if(worldOnly)$('debug').hidden=true;}
-  if(params.has('bare'))overlay.hidden=true;
+  if(requested?.id==='guide-desk' && params.has('brochure')){
+    const desk=world.targets.find(item=>item.userData.action?.kind==='guide');
+    if(desk)activate({...desk.userData.action,brochure:true});
+  }
+  if(!entered)cover=createLivingCover(landing,world);
   reportProgress(100,'展厅已准备好');
   $('loading').hidden=true;
   $('enter').disabled=false;$('enter').firstChild.textContent='进入展览 ';
+  $('project-enter').disabled=false;
+  if(!entered && location.hash==='#project')$('project').scrollIntoView();
   let last=performance.now(),lastGaze=0,poseAt=0;
   function frame(now){
     const dt=Math.min(.045,(now-last)/1000);last=now;
+    if(cover && !catalogue.isOpen && !document.hidden)cover.update(dt);
     if(entered){
       walker.update(dt);visitorLayer.update(dt,now);wall?.tick(now,dt);unit4?.tick(now,dt,world.camera.position);
       if(wall){
@@ -350,13 +436,21 @@ async function start() {
           ring.style.setProperty('--p',String(prog));
         }
       }
-      canvas.classList.toggle('drag-mode',walker.active && walker.dragMode);
-      canvas.classList.toggle('mouse-look',walker.active && !walker.dragMode);
+      const looking=walker.active && !walker.freeCursor;
+      canvas.classList.toggle('drag-mode',looking && walker.dragMode);
+      canvas.classList.toggle('mouse-look',looking && !walker.dragMode);
+      const cursorButton=$('cursor-mode');
+      cursorButton.hidden=!walker.active || walker.isTouch;
+      const cursorLabel=walker.freeCursor?'Ctrl · 恢复环视':'Ctrl · 释放鼠标';
+      if(cursorButton.textContent!==cursorLabel)cursorButton.textContent=cursorLabel;
+      $('reticle').hidden=walker.freeCursor;
       const showTouch=walker.isTouch && walker.active && !top && !catalogue.isOpen && $('chat').hidden && !worldOnly;
       touchJoy.hidden=!showTouch;
-      $('drag-hint').hidden=!(walker.active && walker.dragMode) || walker.isTouch;
+      $('drag-hint').hidden=!(looking && walker.dragMode) || walker.isTouch;
       if(now-lastGaze>65){
         lastGaze=now;
+        if(!walker.freeCursor || !walker.active)mousePosition=null;
+        canvas.classList.toggle('over-exhibit',!!mousePosition && !!world.gaze(4.8,mousePosition));
         if(debugControls)$('pose').value=[world.camera.position.x,world.camera.position.z,world.camera.rotation.y].map(n=>n.toFixed(3)).join(', ');
         const next=areaAt(world.camera.position.x,world.camera.position.z);
         if(next!==zone){
@@ -371,9 +465,10 @@ async function start() {
           }else heading.textContent=units[zone].title;
           $('zone-art').src=asset('assets/visual/'+(units[zone].motif ?? 'sprig')+'.webp');
         }
-        action=top||catalogue.isOpen||!$('chat').hidden?null:world.gaze();
+        action=top||catalogue.isOpen||!$('chat').hidden||walker.freeCursor?null:world.gaze();
         wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
+        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface');
         if(action)$('interaction').textContent=(walker.isTouch?'点击  ·  ':'E  ·  ')+action.title;
         if(mapVisible)drawMap(world.camera);
       }
