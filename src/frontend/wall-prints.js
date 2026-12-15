@@ -4,7 +4,7 @@ import {asset,wallMount} from './spatial.js';
 
 // Sample both edges of the print along the same centre line as the plaster.
 // Keep the paper a little proud of the wall, including at the tightest bends.
-function sheetGeometry(data){
+export function sheetGeometry(data){
   const {width,height,side=1,wall,along,y}=data;
   const {points}=layout.walls.find(w=>w.id===wall);
   const length=points.slice(1).reduce((sum,[x,z],i)=>
@@ -25,11 +25,11 @@ function sheetGeometry(data){
 export function addWallPrint(world,item,image,action,{canvasMap,serif,sans}){
   const {width,height}=item.display;
   const landscape=width>height;
-  const tone=item.unit==='unit3'?'#884b3b':'#44584f';
+  const tone=item.unit==='unit3'?'#9c3021':'#684638';
   const map=canvasMap(Math.round(width*560),Math.round(height*560),(ctx,w,h)=>{
     ctx.fillStyle='#544637';ctx.fillRect(0,0,w,h);
     ctx.fillStyle='#b6a27a';ctx.fillRect(10,10,w-20,h-20);
-    ctx.fillStyle='#f4f0e5';ctx.fillRect(13,13,w-26,h-26);
+    ctx.fillStyle='#f4eada';ctx.fillRect(13,13,w-26,h-26);
     ctx.fillStyle=tone;ctx.textBaseline='middle';
     const number=item.number.replace('-', ' / ');
     if(item.lines){
@@ -37,7 +37,7 @@ export function addWallPrint(world,item,image,action,{canvasMap,serif,sans}){
       ctx.fillStyle=tone;ctx.fillRect(13,13,w-26,h*.135);
       ctx.fillStyle='#faf6ec';ctx.font='24px '+sans;
       ctx.fillText(number+'     '+item.printTitle,pad,h*.084,w-2*pad);
-      ctx.fillStyle='#323830';ctx.font=Math.round(Math.min(w*.093,h*.095))+'px '+serif;
+      ctx.fillStyle='#2b2421';ctx.font=Math.round(Math.min(w*.093,h*.095))+'px '+serif;
       item.lines.forEach((line,i)=>ctx.fillText(line,pad,h*(.38+.145*i),w-2*pad));
       ctx.fillStyle=tone;ctx.fillRect(pad,h*.717,48,2);
       ctx.font='26px '+sans;

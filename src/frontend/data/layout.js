@@ -112,7 +112,7 @@ export const layout = {
     area('unit4',[845,62],[1042,271],[965,145])
   ],
   views: [
-    view('entrance','入口与主视觉',[44,174],[79,219],.06),
+    view('entrance','入口与主视觉',[39,169],[79,219.5],-.065),
     view('shared','空梁落月共享通道',[248,146],[426,145],.035),
     view('unit1','空梁落月的阅读台',[191,178],[205,249],-.035),
     view('unit2','空梁落月的照片与物件',[312,132],[265,68],-.015),
@@ -133,6 +133,6 @@ export const layout = {
     view('first-note','留言墙首张便签',[878,118],[878,62],.2)
   ],
   memory: { wall:'north', along:.902, y:1.81, side:1, width:6.5, height:2.44, columns:9, rows:3 },
-  poster: {wall:'intro', along:.51, y:1.65, side:-1, width:2.10, height:2.04},
+  poster: {wall:'intro', along:.50, y:1.45, side:-1, width:2.40, height:2.48},
   trackRows: [103,239,319].map(z => point([5,z])[1])
 };

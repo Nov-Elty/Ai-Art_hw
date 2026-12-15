@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { illustrate } from './visual.js';
 import { box } from './architecture.js';
 import { layout } from './data/layout.js';
 import { exhibition } from './data/exhibition.js';
@@ -32,10 +33,10 @@ export function createNoteWall(world) {
   group.rotation.y = yaw;
   group.userData.action = { kind: 'wall', title: '芳草年年 · 留下一句话' };
 
-  const walnut = new T.MeshStandardMaterial({ color: '#6b533b', roughness: 0.56, metalness: 0.08, envMapIntensity: 0.65 });
+  const walnut = new T.MeshStandardMaterial({ color: '#3b2c27', roughness: 0.56, metalness: 0.08, envMapIntensity: 0.65 });
   const brass = new T.MeshStandardMaterial({ color: '#bba272', roughness: 0.34, metalness: 0.72, envMapIntensity: 1.25 });
   const linen = canvasMap(1340, 510, (ctx, cw, ch) => {
-    ctx.fillStyle = '#d3cab3';
+    ctx.fillStyle = '#ecddc5';
     ctx.fillRect(0, 0, cw, ch);
     for(const y of [92,221,350]){
       ctx.fillStyle='#66553a4a';
@@ -48,6 +49,9 @@ export function createNoteWall(world) {
       ctx.fillRect((i * 1621) % cw, (i * 4729) % ch, 3, 1);
     }
   });
+  illustrate(linen,'threads',350,28,640,.44);
+  illustrate(linen,'sprig',-36,226,414,.56);
+  illustrate(linen,'butterfly',1050,127,249,.46);
   // Profiled walnut gallery surround + recessed brushed-brass inner fillet
   group.add(box(w + 0.14, h + 0.14, 0.075, walnut, 0, 0, 0.048));
   group.add(box(w + 0.024, 0.012, 0.036, brass, 0, h / 2 + 0.006, 0.095));
@@ -69,7 +73,7 @@ export function createNoteWall(world) {
     w - 0.48,
     0.45,
     canvasMap(1400, 108, (ctx, cw) => {
-      ctx.fillStyle = '#464437';
+      ctx.fillStyle = '#792c23';
       ctx.font = '46px ' + serif;
       ctx.fillText(exhibition.question, 12, 62);
       ctx.textAlign = 'right';

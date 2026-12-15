@@ -185,10 +185,10 @@ export function makeArchitecture(scene, white = false) {
   const d = b[1] - a[1];
 
   const terrazzo = white ? null : createTerrazzoPBR(w / 2.2, d / 2.2);
-  const chalkPbr = white ? null : createPlasterPBR('#dad3c4', 77);
-  const slatePbr = white ? null : createPlasterPBR('#364035', 131);
-  const woodPbr = white ? null : createWoodPBR('#9e7952', '#6b4d2e', 211);
-  const darkWoodPbr = white ? null : createWoodPBR('#674d35', '#422e1d', 307);
+  const chalkPbr = white ? null : createPlasterPBR('#e3d6c3', 77);
+  const slatePbr = white ? null : createPlasterPBR('#272321', 131);
+  const woodPbr = white ? null : createWoodPBR('#9a6e53', '#5a382b', 211);
+  const darkWoodPbr = white ? null : createWoodPBR('#483734', '#261e1c', 307);
 
   if (chalkPbr) {
     chalkPbr.map.repeat.set(1, 1);
@@ -210,7 +210,8 @@ export function makeArchitecture(scene, white = false) {
       roughness: 0.82,
       envMapIntensity: 0.45
     }),
-    edge: make('#5b5448', { roughness: 0.52, metalness: 0.32, envMapIntensity: 0.8 }),
+    edge: make('#382c29', { roughness: 0.52, metalness: 0.32, envMapIntensity: 0.8 }),
+    lacquer: make('#982e20', { roughness: 0.45, metalness: 0.15 }),
     brass: make('#bba272', { roughness: 0.34, metalness: 0.72, envMapIntensity: 1.25 }),
     bronze: make('#36322b', { roughness: 0.42, metalness: 0.58, envMapIntensity: 0.95 }),
     wood: make('#ffffff', {
@@ -228,7 +229,7 @@ export function makeArchitecture(scene, white = false) {
       envMapIntensity: 0.62
     }),
     limestone: make('#e6e0d2', { roughness: 0.46, envMapIntensity: 0.65 }),
-    cushion: make('#c9c0ae', { roughness: 0.94, envMapIntensity: 0.25 }),
+    cushion: make('#864338', { roughness: 0.94, envMapIntensity: 0.25 }),
     linen: make('#e3dac7', { roughness: 0.95, envMapIntensity: 0.22 }),
     metal: make('#35332d', { roughness: 0.46, metalness: 0.52, envMapIntensity: 0.9 }),
     glass: white
@@ -285,9 +286,9 @@ export function makeArchitecture(scene, white = false) {
     if (!white) {
       // Crisp recessed dark-bronze museum baseboard
       arch.add(ribbon({ ...wall, height: 0.048, thickness: wall.thickness + 0.014 }, materials.edge, materials.edge));
-      // Warm walnut-bronze cap trim along top of freestanding exhibition partition walls
+      // Vermilion lacquer cap trim along top of freestanding exhibition partition walls
       if (wall.height < 3.4 && wall.coping !== false) {
-        const capTrim = ribbon({ ...wall, height: 0.026, thickness: wall.thickness + 0.016 }, materials.walnut, materials.walnut);
+        const capTrim = ribbon({ ...wall, height: 0.026, thickness: wall.thickness + 0.016 }, materials.lacquer, materials.lacquer);
         capTrim.position.y = wall.height - 0.004;
         arch.add(capTrim);
       }

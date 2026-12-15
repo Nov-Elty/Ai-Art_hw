@@ -105,7 +105,7 @@ export function createUnit4Installations(world, { onToast }) {
   kiosk.position.set(37.55, 0, 4.92);
   kiosk.rotation.y = 2.74; // Local +Z faces north-northeast directly toward visitors in Unit 4
 
-  const walnutMat = new T.MeshStandardMaterial({ color: '#6b5742', roughness: 0.72 });
+  const walnutMat = new T.MeshStandardMaterial({ color: '#47342a', roughness: 0.72 });
   const brassMat = new T.MeshStandardMaterial({ color: '#b59d6f', roughness: 0.42, metalness: 0.48 });
   const stoneMat = new T.MeshStandardMaterial({ color: '#d8d2c3', roughness: 0.88 });
 
@@ -124,7 +124,7 @@ export function createUnit4Installations(world, { onToast }) {
   slab(1.28,.057,.71,.026,stoneMat,.926,.15);
 
   // Sloped reading stand with a linen-bound guestbook, curved leaves and a ribbon.
-  const linen = new T.MeshStandardMaterial({color:'#485441',roughness:.93});
+  const linen = new T.MeshStandardMaterial({color:'#362723',roughness:.93});
   const paper = new T.MeshStandardMaterial({color:'#e3d6ba',roughness:1});
   const stand = new T.Group();
   stand.position.set(-.035,1.091,.155);
@@ -207,7 +207,7 @@ export function createUnit4Installations(world, { onToast }) {
     page.position.set(side*.22,.05,0);
     stand.add(page);
   }
-  const ribbon = new T.MeshStandardMaterial({color:'#934731',side:T.DoubleSide});
+  const ribbon = new T.MeshStandardMaterial({color:'#a1271d',side:T.DoubleSide});
   block(stand,ribbon,-.009,.055,.195,.014,.002,.179).rotation.y=-.09;
   block(stand,ribbon,-.016,.012,.285,.014,.093,.002).rotation.x=-.1;
   // A slim brass library lamp with a rolled enamel shade.

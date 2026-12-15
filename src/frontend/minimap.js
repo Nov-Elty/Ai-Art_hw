@@ -11,7 +11,7 @@ export function makeMap(canvas) {
     c.beginPath();
     for(const [i,p] of points.entries()) c[i?'lineTo':'moveTo'](...transform(p));
   };
-  const colors=['#e5ddd0','#d6d9cc','#ded4c6','#ced8c0'];
+  const colors=['#dccebc','#e9dfce','#e5c7b8','#d6c7b8'];
   for(const [i,area] of layout.areas.entries()) {
     const [x,y]=transform(area.a), [a,b]=transform(area.b);
     plan.fillStyle=colors[i];plan.fillRect(x,y,a-x,b-y);
@@ -23,11 +23,11 @@ export function makeMap(canvas) {
   }
   for(const wall of layout.walls){
     draw(plan,wall.points);plan.lineWidth=Math.max(3,wall.thickness*26);
-    plan.strokeStyle='#57584d';plan.lineJoin='round';plan.lineCap='round';plan.stroke();
+    plan.strokeStyle='#423932';plan.lineJoin='round';plan.lineCap='round';plan.stroke();
   }
   for(const fixture of structures) {
     const [x,y]=transform(fixture.at), [w,,d]=fixture.dimensions;
-    plan.fillStyle=fixture.style==='column'?'#57584d':'#948776';
+    plan.fillStyle=fixture.style==='column'?'#423932':'#948776';
     plan.fillRect(x-w*11,y-d*10,w*22,d*20);
   }
   plan.font='32px "Microsoft YaHei", sans-serif';
@@ -41,13 +41,13 @@ export function makeMap(canvas) {
   const memory=layout.walls.find(w=>w.id===layout.memory.wall);
   const [a,b]=memory.points;
   const [x,y]=transform([a[0]+(b[0]-a[0])*layout.memory.along,a[1]]);
-  plan.fillStyle='#758261';plan.fillRect(x-70,y-8,140,10);
+  plan.fillStyle='#924234';plan.fillRect(x-70,y-8,140,10);
   canvas.width=source.width;canvas.height=source.height;
   return camera=>{
     ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0);
     const [x,y]=transform([camera.position.x,camera.position.z]);
     ctx.save();ctx.translate(x,y);ctx.rotate(-camera.rotation.y);
-    ctx.fillStyle='#526148';ctx.strokeStyle='#fffdf3';ctx.lineWidth=4;
+    ctx.fillStyle='#b12112';ctx.strokeStyle='#fffdf3';ctx.lineWidth=4;
     ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(11,10);ctx.lineTo(0,5);ctx.lineTo(-11,10);ctx.closePath();
     ctx.fill();ctx.stroke();ctx.restore();
   };

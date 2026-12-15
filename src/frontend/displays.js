@@ -3,14 +3,15 @@ import {layout} from './data/layout.js';
 import {exhibition,units} from './data/exhibition.js';
 import {displays} from './data/collection.js';
 import {asset,wallMount} from './spatial.js';
-import {addWallPrint} from './wall-prints.js';
+import {addWallPrint,sheetGeometry} from './wall-prints.js';
+import {illustrate,chapterTitle} from './visual.js';
 import {box} from './architecture.js';
 
 export const serif='"Noto Serif CJK SC","Songti SC",STSong,SimSun,serif';
 export const sans='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
-const ink='#30312e';
-const sage='#526258';
-const rust='#8a493e';
+const ink='#2b2421';
+const umber='#684638';
+const rust='#9c3021';
 
 export function textLines(ctx, text, width) {
   const result=[];
@@ -53,7 +54,7 @@ function mounted(data) {
   return group;
 }
 
-const frame=new T.MeshStandardMaterial({color:'#5a4b3c',roughness:.52,metalness:.14,envMapIntensity:.7});
+const frame=new T.MeshStandardMaterial({color:'#372a25',roughness:.52,metalness:.14,envMapIntensity:.7});
 const brass=new T.MeshStandardMaterial({color:'#bba272',roughness:.34,metalness:.74,envMapIntensity:1.25});
 const bronze=new T.MeshStandardMaterial({color:'#3b352d',roughness:.44,metalness:.55,envMapIntensity:.9});
 const paper=new T.MeshStandardMaterial({color:'#ddd3be',roughness:.92,envMapIntensity:.28});
@@ -152,7 +153,7 @@ function addVitrineArtifacts(visible,top,isMemory,pages) {
   card.add(box(.14,.11,.01,brass,0,0,0));
   const photo=printPlane(.12,.09,canvasMap(160,120,(ctx,w,h)=>{
     ctx.fillStyle='#ede6d4';ctx.fillRect(0,0,w,h);
-    ctx.fillStyle=sage;ctx.textAlign='center';ctx.font='24px '+serif;
+    ctx.fillStyle=umber;ctx.textAlign='center';ctx.font='24px '+serif;
     ctx.fillText(isMemory?'遣悲怀':'致启明',w/2,58);
     ctx.font='15px '+sans;ctx.fillText(isMemory?'元稹':'赵云霄',w/2,90);
   }));
@@ -168,8 +169,9 @@ function addVitrineArtifacts(visible,top,isMemory,pages) {
 function catalogueMap(item,atDesk=false) {
   return canvasMap(1200,720,(ctx,w,h)=>{
     const archive=item.unit==='remembrance';
-    ctx.fillStyle=archive?'#f4f0e5':'#ece7db';ctx.fillRect(0,0,w,h);
-    ctx.fillStyle=item.unit==='unit3'?rust:sage;ctx.textBaseline='top';
+    ctx.fillStyle=archive?'#f4eada':'#ede0ce';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle=rust;ctx.fillRect(0,0,13,h);
+    ctx.fillStyle=item.unit==='unit3'?rust:umber;ctx.textBaseline='top';
     ctx.font='29px '+sans;
     ctx.fillText(atDesk?'空梁落月　/　阅读台':[units[item.unit].title,item.part && item.number].filter(Boolean).join('　/　'),66,56);
     ctx.fillRect(66,120,w-132,2);
@@ -182,7 +184,7 @@ function catalogueMap(item,atDesk=false) {
       : atDesk ? '意映卿卿如晤　　　林觉民致陈意映\n启明我的小宝贝　　赵云霄致女儿启明' : item.description;
     ctx.font=(item.archive || atDesk?'39':'33')+'px '+sans;
     paragraph(ctx,body,68,start,w-136,57,item.archive || atDesk?4:5);
-    ctx.fillStyle=sage;ctx.font='25px '+sans;
+    ctx.fillStyle=umber;ctx.font='25px '+sans;
     if(item.year)ctx.fillText(item.year,68,644);
   });
 }
@@ -236,14 +238,14 @@ export function addDisplays(world) {
     const isKeats=item.id==='part-4-01';
     const map=canvasMap(1320,Math.round(1320*h/w),(ctx,cw,ch)=>{
       ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillStyle=sage;ctx.font='40px '+sans;
+      ctx.fillStyle=umber;ctx.font='40px '+sans;
       const topLine=item.inscriptionHeader || (isKeats?'约翰·济慈　/　临终拟定的碑文':'沈从文　/　听涛山墓碑');
       ctx.fillText(topLine,cw/2,ch*.17);
       ctx.fillStyle=ink;
       ctx.font=isKeats?'italic 72px Georgia,serif':'82px '+serif;
       const lines=item.inscription.split('\n');
       lines.forEach((line,index)=>ctx.fillText(line,cw/2,ch*.52+(index-(lines.length-1)/2)*112,cw*.92));
-      ctx.fillStyle=sage;ctx.font='36px '+sans;
+      ctx.fillStyle=umber;ctx.font='36px '+sans;
       const footLine=item.inscriptionFooter || (isKeats?'此地长眠者，声名水上书':'转身到留言墙，留下一句话');
       ctx.fillText(footLine,cw/2,ch*.88);
     });
@@ -255,22 +257,26 @@ export function addDisplays(world) {
   const hero=mounted(layout.poster);
   hero.name='entrance-poster';
   hero.userData.action={kind:'preface',title:'阅读展览前言'};
-  const poster=canvasMap(1140,1080,(ctx,w,h)=>{
-    ctx.fillStyle='#434d40';ctx.fillRect(0,0,w,h);
-    ctx.strokeStyle='#d0c6a277';ctx.lineWidth=1.6;
-    for(let i=0;i<37;i++) {
-      ctx.beginPath();ctx.ellipse(920,470+i*2,112+i*15,128+i*10,-.46+i*.018,.34,5.2);ctx.stroke();
-    }
-    ctx.fillStyle='#eae5d5';ctx.textBaseline='top';
-    ctx.font='28px '+sans;ctx.fillText(exhibition.institution,90,94);
-    ctx.font='120px '+serif;ctx.fillText('在生命',83,264);ctx.fillText('有限的地方',83,411);
-    ctx.fillStyle='#e1d4b7';ctx.font='36px '+sans;ctx.fillText(exhibition.subtitle,92,617);
-    ctx.fillRect(92,848,116,1);
-    ctx.font='27px '+sans;ctx.fillText('展览前言与参观动线',92,889);
+  // The 4:3 print and its typeset footer share one board, without cropping the petals.
+  const poster=canvasMap(1440,1488,(ctx,w,h)=>{
+    ctx.fillStyle='#262220';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle='#a93929';ctx.fillRect(0,1080,w,9);
+    ctx.fillStyle='#f5e8d4';ctx.font='120px '+serif;
+    ctx.fillText(exhibition.title,82,1274);
+    ctx.fillStyle='#e0cbb2';ctx.font='43px '+serif;
+    ctx.fillText(exhibition.subtitle,90,1392);
+    ctx.font='30px '+sans;ctx.textAlign='right';ctx.fillText('展览前言',w-90,1392);
   });
-  const board=attachPanel(world,hero,layout.poster.width,layout.poster.height,poster,brass);
-  if(exhibition.poster) mapped(exhibition.poster,board);
+  illustrate(poster,'key',0,0,1440);
+  attachPanel(world,hero,layout.poster.width,layout.poster.height,poster,bronze);
   trackSpot(world.scene,hero);
+  addChapterMurals(world.scene);
+  addWallArt(world.scene);
+  const blossom=mounted({wall:'third-diagonal-north',side:-1,y:1.58});
+  const branch=canvasMap(720,555,()=>{});
+  illustrate(branch,'sprig',0,0,720);
+  blossom.add(printPlane(1.64,1.26,branch,{transparent:true,depthWrite:false}));
+  world.scene.add(blossom);
   for(const item of displays) {
     const data=item.display;
     const action={kind:'exhibit',item,title:item.title};
@@ -327,9 +333,9 @@ export function addDisplays(world) {
         if(panel)picture.userData.action={kind:'exhibit',item:panel,title:panel.title};
       });
       const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,cw,ch)=>{
-        ctx.fillStyle='#ede7d9';ctx.fillRect(0,0,cw,ch);ctx.fillStyle=ink;
+        ctx.fillStyle='#f4eada';ctx.fillRect(0,0,cw,ch);ctx.fillStyle=rust;ctx.fillRect(0,0,8,ch);
         const tag=images[0].category==='AI 意象画'?'AI 意象画':item.part?item.number:item.type==='video'?'无声影像':item.year || '';
-        ctx.font='22px '+sans;ctx.textAlign='right';ctx.fillStyle='#5c6255';ctx.fillText(tag,cw-26,64);
+        ctx.font='22px '+sans;ctx.textAlign='right';ctx.fillStyle='#744337';ctx.fillText(tag,cw-26,64);
         const tagW=ctx.measureText(tag).width;
         const maxTitleW=cw-26-tagW-28-28;
         ctx.textAlign='left';ctx.fillStyle=ink;
@@ -350,17 +356,83 @@ export function addDisplays(world) {
     ['remembrance',{wall:'north',along:.258,y:2.69},'生者的追忆'],
     ['remembrance',{wall:'north',along:.533,y:2.69},'生者的追忆'],
     ['unit3',{wall:'north',along:.638,y:2.96}],
-    ['unit4',{wall:'restrooms',along:.566,side:-1,y:2.57}]
+    ['unit4',{wall:'restrooms',along:.70,side:-1,y:2.57},'手写便签']
   ];
   for(const [id,data,section=units[id].number] of signs) {
     const group=mounted(data);
     group.name=`room-sign-${id}-${data.wall}-${data.along}`;
-    const map=canvasMap(860,194,(ctx)=>{
-      ctx.textAlign='center';
-      ctx.fillStyle=id==='unit3'?rust:sage;ctx.font='35px '+sans;ctx.fillText(section,430,48);
-      ctx.font='88px '+serif;ctx.fillText(units[id].title,430,160);
+    const map=canvasMap(920,200,(ctx)=>{
+      ctx.fillStyle=rust;ctx.font='38px '+sans;ctx.fillText(section,325,53);
+      ctx.fillRect(282,22,4,151);
     });
-    group.add(printPlane(1.60,.32,map,{transparent:true,depthWrite:false}));
+    chapterTitle(map,id,309,56,464);
+    illustrate(map,units[id].motif,id==='remembrance'?50:0,5,id==='remembrance'?190:245);
+    group.add(printPlane(1.61,.35,map,{transparent:true,depthWrite:false}));
     world.scene.add(group);
+  }
+}
+
+// These are prints on blank wall faces, outside the interactive exhibit layer.
+function addChapterMurals(scene){
+  const panels=[
+    ['remembrance','portal-return',.50,-1,2.55],
+    ['unit3','third-diagonal-south',.64,-1,3.12]
+  ];
+  for(const [id,wall,along,side,width] of panels){
+    const unit=units[id], height=2.78, w=Math.round(1040*width/height);
+    const panel=mounted({wall,along,side,y:1.45});
+    panel.name='chapter-'+id;
+    const print=canvasMap(w,1040,(ctx)=>{
+      ctx.fillStyle='#282422';ctx.fillRect(0,0,w,1040);
+      ctx.fillStyle='#a63525';ctx.fillRect(0,0,17,1040);
+      ctx.fillStyle='#d8b89a';ctx.font='32px '+sans;ctx.fillText(unit.number,74,99);
+      ctx.fillRect(74,139,105,2);
+      ctx.fillStyle='#f7e9d5';
+      ctx.font='30px '+serif;ctx.fillText(unit.cue,76,355);
+    });
+    chapterTitle(print,id,52,155,540,true);
+    const size=id==='remembrance'?598:925;
+    illustrate(print,unit.motif,w-size-25,388,size);
+    panel.add(printPlane(width,height,print));
+    scene.add(panel);
+  }
+}
+
+function addWallArt(scene){
+  // The three Munch prints occupy the former banner wall. Put the chapter
+  // heading in the clear space above the Shen Congwen inscription instead.
+  const heading=mounted({wall:'restrooms',along:.566,side:-1,y:2.92});
+  const banner=canvasMap(1080,370,(ctx,w,h)=>{
+    ctx.fillStyle='#282422';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle=rust;ctx.fillRect(0,0,14,h);
+    ctx.fillStyle='#d8b89a';ctx.font='33px '+sans;ctx.fillText(units.unit4.number,70,84);
+    ctx.fillStyle='#f7e9d5';
+    ctx.font='31px '+serif;ctx.fillText(units.unit4.cue,70,300);
+  });
+  chapterTitle(banner,'unit4',47,96,479,true);
+  illustrate(banner,units.unit4.motif,571,5,462);
+  heading.add(printPlane(2.30,.788,banner));
+  scene.add(heading);
+
+  // Reuse the curved exhibit backing, keeping the ornament below the prints.
+  const decals=[
+    ['upper-arc-a',1,.49,'threads',1.04,.42,.45],
+    ['upper-arc-a',1,.43,'moon',.68,.40,.85],
+    ['upper-arc-a',1,.69,'butterfly',.54,.47,.78],
+    ['lower-first',-1,.71,'threads',.99,.42,.6],
+    ['lower-first',-1,.72,'butterfly',.53,.39,.78],
+    ['lower-first',-1,.33,'sprig',.98,.42,.85]
+  ];
+  const loader=new T.TextureLoader(),maps=new Map();
+  for(const [wall,side,along,name,width,y,opacity] of decals){
+    if(!maps.has(name)){
+      const map=loader.load(asset('assets/visual/'+name+'.webp'));
+      map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
+      maps.set(name,map);
+    }
+    const mat=new T.MeshBasicMaterial({map:maps.get(name),transparent:true,opacity,depthWrite:false,toneMapped:false});
+    const height=name==='moon'?width:width*10/13;
+    const geo=sheetGeometry({wall,side,along,width,height,y,offset:-.02});
+    scene.add(new T.Mesh(geo,mat));
   }
 }

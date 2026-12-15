@@ -1,4 +1,5 @@
 import './styles.css';
+import './landing.css';
 import {layout} from './data/layout.js';
 import {exhibition,units} from './data/exhibition.js';
 import {areaAt,asset} from './spatial.js';
@@ -20,16 +21,16 @@ const worldOnly=params.has('capture');
 $('app').innerHTML=`
   <canvas id="world" tabindex="-1" aria-label="三维展厅"></canvas>
   <section id="landing" class="landing" aria-labelledby="exhibition-title">
-    <figure class="cover" id="cover"><figcaption class="cover-caption">虚拟展厅实景</figcaption></figure>
+    <figure class="cover"><img src="${asset(exhibition.cover)}" fetchpriority="high" alt="月下的人像与蝶翼，白色彼岸花间点缀朱红花瓣"></figure>
     <div class="invitation">
-      <p class="institution">北京大学<br>视觉艺术与计算美学课程展览</p>
+      <p class="institution">北京大学<span></span>视觉艺术与计算美学课程展览</p>
       <div class="intro">
-        <h1 id="exhibition-title">在生命<br>有限的地方</h1>
+        <h1 id="exhibition-title"><img src="${asset('assets/visual/title.png')}" width="2080" height="952" alt="${exhibition.title}"></h1>
         <p class="subtitle">${exhibition.subtitle}</p>
         <p class="intro-copy">${exhibition.intro}</p>
         <form id="entrance-form">
           <div class="entrance-actions">
-            <button id="enter" class="primary entrance-button" disabled>准备展厅 <span aria-hidden="true">↗</span></button>
+            <button id="enter" class="primary entrance-button" disabled>准备展厅 <span aria-hidden="true">⟶</span></button>
             <button id="landing-catalogue" type="button" class="quiet landing-catalogue">浏览展品图录</button>
           </div>
           <label class="nickname" for="nickname"><span>参观昵称</span><input id="nickname" maxlength="18" placeholder="选填" autocomplete="off"></label>
@@ -38,11 +39,11 @@ $('app').innerHTML=`
       </div>
       <p class="keys-line"><span>W A S D</span> 移动 <i></i><span>鼠标</span> 环视 <i></i><span>E</span> 打开或关闭展品</p>
     </div>
-    <div class="landing-index" aria-label="展览单元">${Object.values(units).filter(u=>u.number).map(u=>`<div><strong>${u.title}</strong><span>${u.cue}</span></div>`).join('')}</div>
+    <div class="landing-index" aria-label="展览单元">${Object.entries(units).filter(([,u])=>u.number).map(([id,u])=>`<div><img src="${asset('assets/visual/'+u.motif+'.webp')}" alt=""><strong><span class="visually-hidden">${u.title}</span><img class="chapter-title" src="${asset('assets/visual/'+id+'.png')}" alt=""></strong><span>${u.cue}</span></div>`).join('')}</div>
   </section>
   <div id="hud" hidden>
     <header class="hud-top">
-      <div class="room-label"><p>${exhibition.title}</p><h2 id="zone">入口与主视觉</h2></div>
+      <div class="room-label"><img id="zone-art" alt=""><p>${exhibition.title}</p><h2 id="zone">入口与主视觉</h2></div>
       <div class="toolbar">
         <span id="connection" class="status-pill">${demo?'本地演示':'单机参观'}</span>
         <button id="gallery-catalogue" class="hud-button">展品图录</button>
@@ -74,12 +75,6 @@ $('app').innerHTML=`
   <dialog id="dialog" class="catalogue" aria-labelledby="dialog-title"><div class="dialog-bar"><button class="close quiet" aria-label="关闭窗口">关闭 <span aria-hidden="true">×</span></button></div><div class="dialog-content"></div></dialog>
 `;
 const canvas=$('world'),hud=$('hud'), landing=$('landing');
-const cover=$('cover');
-const coverImage=new Image();coverImage.alt='走道、弧墙和展品在展厅里的实际陈列';
-coverImage.onload=()=>cover.prepend(coverImage);
-if(exhibition.cover) coverImage.src=asset(exhibition.cover);
-const canvasFallback=()=>cover.classList.add('cover-fallback');
-coverImage.onerror=canvasFallback;
 const reportProgress=(pct,label)=>{$('progress').value=pct;$('load-label').textContent=label;};
 let world,walker,notes,wall,unit4,visitorLayer,drawMap;
 let entered=false,top=false,hideHud=false,mapVisible=true,nickname='',action=null,zone='',toastTimer;
@@ -342,7 +337,6 @@ async function start() {
   reportProgress(100,'展厅已准备好');
   $('loading').hidden=true;
   $('enter').disabled=false;$('enter').firstChild.textContent='进入展览 ';
-  if(!exhibition.cover || !coverImage.complete || !coverImage.naturalWidth)canvasFallback();
   let last=performance.now(),lastGaze=0,poseAt=0;
   function frame(now){
     const dt=Math.min(.045,(now-last)/1000);last=now;
@@ -365,7 +359,18 @@ async function start() {
         lastGaze=now;
         if(debugControls)$('pose').value=[world.camera.position.x,world.camera.position.z,world.camera.rotation.y].map(n=>n.toFixed(3)).join(', ');
         const next=areaAt(world.camera.position.x,world.camera.position.z);
-        if(next!==zone){zone=next;$('zone').textContent=units[zone].title;}
+        if(next!==zone){
+          zone=next;
+          const heading=$('zone');
+          if(units[zone].number){
+            const title=new Image();
+            title.className='chapter-title';
+            title.alt=units[zone].title;
+            title.src=asset('assets/visual/'+zone+'.png');
+            heading.replaceChildren(title);
+          }else heading.textContent=units[zone].title;
+          $('zone-art').src=asset('assets/visual/'+(units[zone].motif ?? 'sprig')+'.webp');
+        }
         action=top||catalogue.isOpen||!$('chat').hidden?null:world.gaze();
         wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
