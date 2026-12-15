@@ -293,7 +293,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(!$('chat').hidden || top)return;
-  if(e.code==='KeyE')activate();
+  if(e.code==='KeyE'){e.preventDefault();activate();}
   if(e.code==='KeyI')openCollection();
   if(e.code==='KeyH'){hideHud=!hideHud;syncHud();}
   if(e.code==='KeyM'){mapVisible=!mapVisible;syncHud();}

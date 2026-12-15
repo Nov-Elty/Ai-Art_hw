@@ -610,26 +610,33 @@ export function noteUI(catalogue, service, per, onPage) {
     });
     apiCallBtn.type = 'button';
     const apiActions = el('div', 'dialog-actions');
-    apiActions.style.marginTop = '6px';
+    apiActions.style.marginTop = '4px';
     apiActions.append(fullPipelineBtn, apiCallBtn);
-    apiDetails.append(
-      el('summary', '', '高级：接入 AI 全链路（硅基流动免费 LLM 写 Prompt → 实时绘图）'),
+
+    const apiConfigDetails = el('details', 'api-hook');
+    apiConfigDetails.append(
+      el('summary', '', '接口与模型配置（默认硅基流动免费 Qwen2.5 + Kolors）'),
       formField('API Endpoint', apiUrl),
       formField('LLM 模型（转译 Prompt）', llmModel),
-      formField('文生图模型', model),
-      formField('API Key（仅当前标签页记住，绝不上传）', apiKey),
-      apiActions,
-      apiStatus
+      formField('文生图模型', model)
+    );
+
+    const fallbackDetails = el('details', 'api-hook');
+    fallbackDetails.append(
+      el('summary', '', '备用：免 Key 本地精选插画库（9 幅预制原画 / 纯文字版）'),
+      genBtn,
+      aigcGrid
     );
 
     panelAigc.append(
-      genBtn,
-      el('p', 'field-label', '画中'),
+      formField('硅基流动 API Key（仅当前标签页记住，绝不上传）', apiKey),
+      apiActions,
+      apiStatus,
+      apiConfigDetails,
+      el('p', 'field-label', '画中意象（AI 实时转译）'),
       imageryBox,
       formField('可编辑生图 Prompt', promptInput),
-      el('p', 'field-label', '展厅精选无字 AIGC 插画库（点击切换）'),
-      aigcGrid,
-      apiDetails
+      fallbackDetails
     );
 
     // --- TAB 3: Freehand Doodle Canvas (Museum Morandi Palette) ---
