@@ -453,59 +453,172 @@ export function noteUI(catalogue, service, per, onPage) {
     // Collapsible optional custom Image-Gen API hook (zero cost by default!)
     const apiDetails = el('details', 'api-hook');
     const apiUrl = el('input');
-    apiUrl.placeholder = 'https://api.openai.com/v1/images/generations';
+    apiUrl.value = 'https://api.siliconflow.cn/v1/images/generations';
+    apiUrl.placeholder = 'https://api.siliconflow.cn/v1/images/generations';
+    const llmModel = el('input');
+    llmModel.value = 'Qwen/Qwen2.5-7B-Instruct';
+    llmModel.placeholder = 'Qwen/Qwen2.5-7B-Instruct（免费写 Prompt）';
     const model = el('input');
-    model.value = 'gpt-image-1';
+    model.value = 'Kwai-Kolors/Kolors';
     const apiKey = el('input');
     apiKey.type = 'password';
     apiKey.placeholder = 'sk-...（留空则免费使用展厅本地 AIGC 画库）';
+    try { apiKey.value = sessionStorage.getItem('unit4.apiKey') || ''; } catch {}
+    apiKey.addEventListener('input', () => {
+      try { sessionStorage.setItem('unit4.apiKey', apiKey.value.trim()); } catch {}
+    });
     const apiStatus = el('small', 'caption', '');
-    const apiCallBtn = button('调用自定义 API 生图', 'quiet small-btn', async () => {
-      if (!apiUrl.value.trim() || !apiKey.value.trim()) {
+
+    async function runLlmPrompt(endpoint, keyVal) {
+      const text = input.value.trim();
+      if (!text) throw new Error('请先在上方写下一句墓志铭。');
+      const chatUrl = endpoint.replace(/\/images\/generations\/?$/i, '/chat/completions');
+      apiStatus.textContent = '① 正在调用 LLM 将墓志铭转译为专属意象与 Prompt…';
+      const res = await fetch(chatUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + keyVal },
+        body: JSON.stringify({
+          model: llmModel.value.trim() || 'Qwen/Qwen2.5-7B-Instruct',
+          temperature: 0.75,
+          messages: [
+            {
+              role: 'system',
+              content: '你是美术馆策展人与视觉总监。请根据观众写下的一句墓志铭，提炼具体而温柔的生活画面意象，并写一段用于文生图的英文 Prompt。要求：1) 只输出合法 JSON，格式为 {"imagery":"20到38字的诗意中文画面描述","prompt":"60到110词的英文绘画提示词，暖调当代美术馆油画与水粉插画质感，静谧克制，3:4竖构图，结尾必须包含 no text, no letters, no watermark"}；2) 不要输出任何 Markdown 代码块或多余解释。'
+            },
+            { role: 'user', content: `观众的墓志铭：「${text}」` }
+          ]
+        })
+      });
+      const data = await res.json();
+      const raw = data?.choices?.[0]?.message?.content?.trim();
+      if (!raw) throw new Error(data?.message || data?.error?.message || `LLM 接口返回异常 (HTTP ${res.status})`);
+      const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (!match) throw new Error('LLM 未返回标准 JSON，请重试');
+        parsed = JSON.parse(match[0]);
+      }
+      if (!parsed?.prompt) throw new Error('LLM 返回中缺少 prompt 字段');
+      draft.imagery = parsed.imagery || draft.imagery;
+      draft.prompt = parsed.prompt;
+      imageryBox.textContent = draft.imagery;
+      promptInput.value = draft.prompt;
+      return parsed;
+    }
+
+    async function runImageGen(endpoint, keyVal, requestedPrompt, previousImage, labelPrefix) {
+      apiStatus.textContent = labelPrefix + '正在调用文生图模型绘制专属插画…（约 3–8 秒）';
+      const isSF = /siliconflow/i.test(endpoint);
+      const payload = isSF
+        ? {
+            model: model.value.trim() || 'Kwai-Kolors/Kolors',
+            prompt: promptInput.value.trim(),
+            negative_prompt: 'text, watermark, letters, signature, typography, blurry, low quality',
+            image_size: '768x1024',
+            batch_size: 1
+          }
+        : {
+            model: model.value.trim() || 'gpt-image-1',
+            prompt: promptInput.value.trim(),
+            size: '1024x1024',
+            response_format: 'b64_json'
+          };
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + keyVal },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const b64 = data?.data?.[0]?.b64_json;
+      const rawUrl = b64 ? 'data:image/png;base64,' + b64 : (data?.images?.[0]?.url || data?.data?.[0]?.url);
+      if (!rawUrl) throw new Error(data?.message || data?.error?.message || `HTTP ${res.status} 未返回图像`);
+
+      const loadForCanvas = async src => {
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.src = src;
+        await im.decode();
+        const local = el('canvas');
+        const scale = Math.min(1, 1200 / Math.max(im.width, im.height));
+        local.width = Math.round(im.width * scale);
+        local.height = Math.round(im.height * scale);
+        local.getContext('2d').drawImage(im, 0, 0, local.width, local.height);
+        return local.toDataURL('image/jpeg', 0.9);
+      };
+
+      let finalUrl = rawUrl;
+      try {
+        finalUrl = await loadForCanvas(rawUrl);
+      } catch {
+        if (import.meta.env.DEV && /^https?:/i.test(rawUrl)) {
+          finalUrl = await loadForCanvas('/api/img-proxy?url=' + encodeURIComponent(rawUrl));
+        }
+      }
+      if (requestedPrompt !== promptInput.value || previousImage !== draft.image) throw new Error('内容已修改，保留当前画面');
+      manualArt = true; echo.textContent = '';
+      draft.image = { url: finalUrl, label: isSF ? '硅基流动实时生成' : '外部 API 实时生成' };
+      rebuildAigcSelection();
+      refreshPreview();
+    }
+
+    const fullPipelineBtn = button('✦ 全链路生成（LLM 写 Prompt → 绘图）', 'primary small-btn', async () => {
+      const endpoint = apiUrl.value.trim();
+      const keyVal = apiKey.value.trim();
+      if (!endpoint || !keyVal) {
+        apiStatus.textContent = '请先粘贴硅基流动 API Key（留空则继续免费使用本地画库）。';
+        return;
+      }
+      fullPipelineBtn.disabled = true;
+      apiCallBtn.disabled = true;
+      const previousImage = draft.image;
+      try {
+        await runLlmPrompt(endpoint, keyVal);
+        await runImageGen(endpoint, keyVal, promptInput.value, previousImage, '② 意象与 Prompt 已生成，');
+        apiStatus.textContent = '✓ 全链路生成完成（LLM 定制 Prompt → 实时绘图）！';
+      } catch (err) {
+        apiStatus.textContent = '全链路调用失败：' + err.message;
+      } finally {
+        fullPipelineBtn.disabled = false;
+        apiCallBtn.disabled = false;
+      }
+    });
+    fullPipelineBtn.type = 'button';
+
+    const apiCallBtn = button('仅按当前 Prompt 绘图', 'quiet small-btn', async () => {
+      const endpoint = apiUrl.value.trim();
+      const keyVal = apiKey.value.trim();
+      if (!endpoint || !keyVal) {
         apiStatus.textContent = '未填写 API 地址或 Key，当前继续使用免费的本地精选 AIGC 插画库。';
         return;
       }
+      fullPipelineBtn.disabled = true;
       apiCallBtn.disabled = true;
       const requestedPrompt = promptInput.value;
       const previousImage = draft.image;
-      apiStatus.textContent = '正在请求外部生图接口…';
       try {
-        const res = await fetch(apiUrl.value.trim(), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + apiKey.value.trim() },
-          body: JSON.stringify({ model: model.value.trim(), prompt: promptInput.value.trim(), size: '1024x1024' })
-        });
-        const data = await res.json();
-        const b64 = data?.data?.[0]?.b64_json;
-        const url = b64 ? 'data:image/png;base64,' + b64 : data?.data?.[0]?.url;
-        if (!url) throw new Error(data?.error?.message || '未返回图像');
-        const result = new Image();
-        result.crossOrigin = 'anonymous';
-        result.src = url;
-        await result.decode();
-        const local = el('canvas');
-        const scale = Math.min(1, 1200 / Math.max(result.width, result.height));
-        local.width = result.width * scale;
-        local.height = result.height * scale;
-        local.getContext('2d').drawImage(result, 0, 0, local.width, local.height);
-        if (requestedPrompt !== promptInput.value || previousImage !== draft.image) throw new Error('内容已修改，保留当前画面');
-        manualArt = true; echo.textContent = '';
-        draft.image = { url: local.toDataURL('image/jpeg', 0.9), label: '外部 API 实时生成' };
-        rebuildAigcSelection();
-        apiStatus.textContent = '生成成功，已应用到海报！';
-        refreshPreview();
+        await runImageGen(endpoint, keyVal, requestedPrompt, previousImage, '');
+        apiStatus.textContent = '✓ 绘图完成，已应用到海报！';
       } catch (err) {
         apiStatus.textContent = '接口调用失败：' + err.message;
-      } finally { apiCallBtn.disabled = false; }
+      } finally {
+        fullPipelineBtn.disabled = false;
+        apiCallBtn.disabled = false;
+      }
     });
     apiCallBtn.type = 'button';
+    const apiActions = el('div', 'dialog-actions');
+    apiActions.style.marginTop = '6px';
+    apiActions.append(fullPipelineBtn, apiCallBtn);
     apiDetails.append(
-      el('summary', '', '高级：接入外部文生图 API（可选，默认零费用本地画库）'),
+      el('summary', '', '高级：接入 AI 全链路（硅基流动免费 LLM 写 Prompt → 实时绘图）'),
       formField('API Endpoint', apiUrl),
-      formField('模型名称', model),
-      formField('API Key', apiKey),
-      el('small', 'caption', '仅点击调用时向指定接口发送 Prompt 与密钥，可能计费。请勿填入私人信息。'),
-      apiCallBtn,
+      formField('LLM 模型（转译 Prompt）', llmModel),
+      formField('文生图模型', model),
+      formField('API Key（仅当前标签页记住，绝不上传）', apiKey),
+      apiActions,
       apiStatus
     );
 

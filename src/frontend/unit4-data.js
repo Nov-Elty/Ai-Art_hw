@@ -253,7 +253,16 @@ export function loadImage(url) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
+    img.onerror = () => {
+      if (/^https?:/i.test(resolved) && img.crossOrigin) {
+        const plain = new Image();
+        plain.onload = () => resolve(plain);
+        plain.onerror = () => resolve(null);
+        plain.src = resolved;
+      } else {
+        resolve(null);
+      }
+    };
     img.src = resolved;
   });
   imageCache.set(resolved, p);
