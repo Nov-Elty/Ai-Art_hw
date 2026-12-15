@@ -94,7 +94,7 @@
   },
   {
     "id": "memory-image",
-    "record": "part-2-22",
+    "record": "part-2-15",
     "display": {
       "wall": "upper-arc-b",
       "along": 0.86,
@@ -103,106 +103,40 @@
       "width": 1.0,
       "height": 1.28
     },
-    "printTitle": "萧红《回忆鲁迅先生》"
+    "printTitle": "杨绛《我们仨》",
+    "lines": [
+      "一家三口",
+      "留下相聚的日子"
+    ],
+    "credit": "杨绛　《我们仨》第三部"
   },
   {
     "id": "memory-voice",
-    "unit": "remembrance",
-    "title": "在细节里记住一个人",
-    "type": "audio",
-    "description": "在萧红的回忆里，鲁迅的笑声很响，脚步很快。人走以后，房间慢慢安静下来。还记得上一次听到那个人走近时，脚步是什么节奏吗？",
-    "media": [
-      {
-        "kind": "audio",
-        "url": "assets/studies/listening.wav",
-        "label": "静室",
-        "category": "合成环境声",
-        "transcript": "一段没有人声的环境音。"
-      }
-    ],
+    "record": "part-2-14",
     "display": {
       "wall": "north",
       "along": 0.533,
       "y": 1.63,
       "width": 1.7,
       "height": 1.18
-    },
-    "related": [
-      "2-22",
-      "2-23"
-    ]
+    }
   },
   {
     "id": "memory-object",
     "unit": "remembrance",
-    "title": "针线与旧鞋",
+    "title": "针线犹存",
     "type": "object",
-    "description": "元稹不忍打开妻子的针线包。千年之后，琼·迪迪恩也留下了丈夫的鞋。一个怕触动旧日的生活，一个还在等那个人回来。",
+    "description": "元稹写妻子韦丛身后的日子。衣裳可以分送出去，针线包却仍放在原处。打开它，就会想起那个曾坐在身旁缝衣的人。",
     "display": {
       "fixture": "memory-case"
     },
     "related": [
-      "2-08",
-      "2-16"
+      "2-08"
     ],
     "pages": [
       "衣裳已施行看尽",
       "针线犹存未忍开"
     ]
-  },
-  {
-    "id": "sontag",
-    "record": "part-3-10",
-    "display": {
-      "wall": "third-diagonal-south",
-      "along": 0.48,
-      "side": 1,
-      "y": 1.54,
-      "width": 2.65,
-      "height": 1.45
-    }
-  },
-  {
-    "id": "moving-image",
-    "unit": "unit3",
-    "title": "一束光经过纸面",
-    "type": "video",
-    "description": "窗格的影子缓缓移过纸面，房间渐渐暗下去。伍尔夫在《到灯塔去》里，写风怎样穿过一间无人照看的屋子。哈默修伊画同样的寂静，只用一扇窗。",
-    "media": [
-      {
-        "kind": "video",
-        "url": "assets/studies/light-study.webm",
-        "poster": "assets/studies/window.webp",
-        "label": "窗影",
-        "category": "无声影像",
-        "transcript": "画面中窗格光影缓慢变化，片尾渐暗。全片无声。"
-      }
-    ],
-    "display": {
-      "wall": "north",
-      "along": 0.764,
-      "y": 1.6,
-      "width": 2,
-      "height": 1.28
-    },
-    "related": [
-      "3-21",
-      "3-22"
-    ]
-  },
-  {
-    "id": "salome",
-    "unit": "unit3",
-    "title": "《莎乐美》与观看",
-    "type": "comparison",
-    "description": "羽眼、发丝和两张相对的脸。比亚兹莱给王尔德的《莎乐美》画下两个截然不同的瞬间。",
-    "display": {
-      "wall": "north",
-      "along": 0.685,
-      "y": 1.66,
-      "width": 4.55,
-      "height": 1.74
-    }
   },
   {
     "id": "wall-guide",
@@ -270,6 +204,11 @@
       "4-01",
       "4-02",
       "4-05"
+    ],
+    "panels": [
+      "4-01",
+      "4-02",
+      "4-05"
     ]
   },
   {
@@ -317,6 +256,11 @@
       "4-03",
       "4-04",
       "4-06"
+    ],
+    "panels": [
+      "4-03",
+      "4-04",
+      "4-06"
     ]
   },
   {
@@ -349,6 +293,9 @@
       "height": 1.42
     },
     "related": [
+      "4-07"
+    ],
+    "panels": [
       "4-07"
     ]
   },
@@ -391,7 +338,17 @@
       "y": 1.58,
       "width": 1.86,
       "height": 1.2
-    }
+    },
+    "related": [
+      "4-08",
+      "4-09",
+      "4-10"
+    ],
+    "panels": [
+      "4-08",
+      "4-09",
+      "4-10"
+    ]
   },
   {
     "id": "modern-scans-b",
@@ -433,6 +390,16 @@
       "y": 1.58,
       "width": 1.65,
       "height": 1.15
-    }
+    },
+    "related": [
+      "4-11",
+      "4-12",
+      "4-13"
+    ],
+    "panels": [
+      "4-11",
+      "4-12",
+      "4-13"
+    ]
   }
 ]

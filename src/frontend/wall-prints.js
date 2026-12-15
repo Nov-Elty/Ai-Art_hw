@@ -31,7 +31,7 @@ export function addWallPrint(world,item,image,action,{canvasMap,serif,sans}){
     ctx.fillStyle='#b6a27a';ctx.fillRect(10,10,w-20,h-20);
     ctx.fillStyle='#f4f0e5';ctx.fillRect(13,13,w-26,h-26);
     ctx.fillStyle=tone;ctx.textBaseline='middle';
-    const number=item.id.replace('part-','').replace('-', ' / ');
+    const number=item.number.replace('-', ' / ');
     if(item.lines){
       const pad=w*.094;
       ctx.fillStyle=tone;ctx.fillRect(13,13,w-26,h*.135);

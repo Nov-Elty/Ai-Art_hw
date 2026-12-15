@@ -143,7 +143,7 @@ export function createCatalogue(dialog, onClose) {
     inner.prepend(back);back.focus({preventScroll:true});
   }
   function exhibit(item) {
-    const container=open([units[item.unit].title,item.part && item.id].filter(Boolean).join(' / '),item.title);
+    const container=open([units[item.unit].title,item.number].filter(Boolean).join(' / '),item.title);
     text(container,[item.year,item.author].filter(Boolean).join(' / '),'byline');
     text(container,item.description,'standfirst');
     const media=(item.media ?? []).filter(m=>['image','audio','video'].includes(m.kind));
@@ -198,7 +198,7 @@ export function createCatalogue(dialog, onClose) {
       for (const item of items) {
         const row=el('li');
         const entry=button(item.title,'collection-entry',()=>drillDown(item,entry,'返回展品图录'));
-        entry.prepend(el('span','collection-number',item.id.replace('part-','')));
+        entry.prepend(el('span','collection-number',item.number));
         row.append(entry,el('span','caption',item.year));list.append(row);
       }
       section.append(summary,list);container.append(section);

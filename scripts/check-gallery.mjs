@@ -137,14 +137,25 @@ try {
     return {
       drafts:copy.filter(value=>value && /许可|待核|候选|预留|展陈样件|展签可|建议选|待补|占位|拟选/.test(value)),
       ids:new Set(collection.map(item=>item.id)).size,
-      prints:displays.filter(item=>item.printTitle).length,
+      numbers:[1,2,3,4].map(part=>collection.filter(item=>item.part===part).map(item=>Number(item.number.split('-')[1]))),
+      missingMounts:collection.filter(item=>!displays.some(display=>
+        display.id===item.id || display.panels?.includes(item))).map(item=>item.title),
+      offList:displays.filter(display=>display.part && !collection.some(item=>item.id===display.id)).map(item=>item.title),
       plates:plates.size
     };
   });
   assert.deepEqual(audit.drafts,[]);
-  assert.equal(audit.ids,76);
-  assert(audit.prints>=32 && audit.plates>=33);
-  console.log('PASS visitor copy, catalogue IDs and decoded plates',audit);
+  assert.equal(audit.ids,52);
+  assert.deepEqual(audit.numbers,[
+    [1,2,3,4,5,6,7,8,11,12,13],
+    [1,3,5,8,10,11,14,15,18,19,20,21,24,25],
+    Array.from({length:14},(_,i)=>i+1),
+    Array.from({length:13},(_,i)=>i+1)
+  ]);
+  assert.deepEqual(audit.missingMounts,[]);
+  assert.deepEqual(audit.offList,[]);
+  assert(audit.plates>=32);
+  console.log('PASS worksheet selection, order, display coverage and decoded plates');
   for(const [view,title] of [['portraits','查尔斯·达尔文《追忆安妮》'],['munch','《病孩》（The Sick Child）石版画']]){
     await page.selectOption('#views',view);
     await page.waitForFunction(t=>document.getElementById('interaction').textContent.includes(t),title);
@@ -155,22 +166,25 @@ try {
   }
 
   await go('?debug&view=catalogue');
+  await e();await heading('林黛玉焚稿剧照');
+  await dialog.getByRole('link',{name:/央视网.*第33集/}).waitFor();
+  await go('?debug&view=ophelia');
   await page.locator('#continue').click();
   await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
-  await e();await heading('《莎乐美》与观看');
+  await e();await heading('《奥菲莉娅》（Ophelia）');
   await page.waitForFunction(()=>document.pointerLockElement===null);
   await page.keyboard.press('e');
   await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
   assert(!await dialog.isVisible());
-  await e();await heading('《莎乐美》与观看');
+  await e();await heading('《奥菲莉娅》（Ophelia）');
   await page.screenshot({path:path('09-catalogue')});
-  await dialog.getByRole('button',{name:'放大查看 《孔雀裙》'}).click();
+  await dialog.getByRole('button',{name:'放大查看 《奥菲莉娅》全图'}).click();
   assert.equal(await dialog.locator('.zoom-image').count(),1);
-  await dialog.getByRole('button',{name:'返回图录'}).click();await heading('《莎乐美》与观看');
+  await dialog.getByRole('button',{name:'返回图录'}).click();await heading('《奥菲莉娅》（Ophelia）');
   await close();
   await page.waitForFunction(()=>document.pointerLockElement?.id==='world');
   assert(!await page.locator('#resume').isVisible());
-  await e();await heading('《莎乐美》与观看');
+  await e();await heading('《奥菲莉娅》（Ophelia）');
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>document.activeElement?.id==='world' && !document.querySelector('dialog').open);
   assert(!await page.locator('#resume').isVisible());
@@ -180,17 +194,7 @@ try {
   assert.equal(await dialog.getByRole('link').count(),0);
   await dialog.getByRole('button',{name:'继续查看'}).click();
   await dialog.getByRole('link',{name:/语音留言英文转录/}).waitFor();await close();
-  await go('?debug&view=audio');await e();await heading('在细节里记住一个人');
-  await dialog.locator('audio').evaluate(audio=>audio.play());
-  await page.waitForFunction(()=>document.querySelector('audio').currentTime>.1);
-  await close();
-  assert(await dialog.locator('audio').evaluate(audio=>audio.paused));
-  await go('?debug&view=video');await e();await heading('一束光经过纸面');
-  await dialog.locator('video').evaluate(video=>video.play());
-  await page.waitForFunction(()=>document.querySelector('video').currentTime>.1);
-  await close();
-  assert(await dialog.locator('video').evaluate(video=>video.paused));
-  console.log('PASS exhibit raycast, catalogue, zoom, warning gate and manual audio/video playback');
+  console.log('PASS exhibit raycast, catalogue, zoom and opt-in media links');
 
   await go('?debug&view=wall-close');
   await e();
@@ -271,27 +275,26 @@ try {
   await page.screenshot({path:path('13-mobile-landing')});
   await page.getByRole('button',{name:'浏览展品图录'}).click();
   assert.deepEqual(await dialog.locator('.collection-part .caption').filter({hasText:/件$/}).allTextContents(),
-    ['空梁落月 · 13 件','空梁落月 · 27 件','22 件','14 件']);
+    ['空梁落月 · 11 件','空梁落月 · 14 件','14 件','13 件']);
   const second=dialog.locator('.collection-part').nth(1);
   await second.locator('summary').click();
-  const longEntry=second.getByRole('button',{name:/罗斯在洛杉矶的肖像/});
+  const longEntry=second.getByRole('button',{name:/纪念徐晓宏/});
   await longEntry.scrollIntoViewIfNeeded();
   const scroller=dialog.locator('.dialog-content');
   const scroll=await scroller.evaluate(node=>node.scrollTop);
   assert(scroll>0);
   await longEntry.click();
-  await heading('费利克斯·冈萨雷斯-托雷斯《无题》（罗斯在洛杉矶的肖像）');
+  await heading('密歇根大学社会学系《纪念徐晓宏》');
   assert(await scroller.evaluate(node=>node.scrollWidth===node.clientWidth));
   await dialog.getByRole('button',{name:'返回展品图录'}).click();
   assert.equal(await scroller.evaluate(node=>node.scrollTop),scroll);
   assert(await second.evaluate(node=>node.open));
   await close();
-  const hasReviewImage=await access('exhibit-review/part-4-13.jpg').then(()=>true,()=>false);
-  const imagePart=hasReviewImage?3:2;
-  await go(hasReviewImage?'?review':'');
+  const imagePart=3;
+  await go('');
   await page.getByRole('button',{name:'浏览展品图录'}).click();
   await dialog.locator('.collection-part').nth(imagePart).locator('summary').click();
-  await dialog.getByRole('button',{name:hasReviewImage?/当代观众手绘花环英文墓志铭/:/The Peacock Skirt/}).click();
+  await dialog.getByRole('button',{name:/当代观众手绘花环英文墓志铭/}).click();
   const plate=dialog.locator('.media-item img');
   assert(await plate.evaluate(async img=>{
     await img.decode();

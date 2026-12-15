@@ -171,7 +171,7 @@ function catalogueMap(item,atDesk=false) {
     ctx.fillStyle=archive?'#f4f0e5':'#ece7db';ctx.fillRect(0,0,w,h);
     ctx.fillStyle=item.unit==='unit3'?rust:sage;ctx.textBaseline='top';
     ctx.font='29px '+sans;
-    ctx.fillText(atDesk?'空梁落月　/　阅读台':[units[item.unit].title,item.part && item.id.replace('part-','')].filter(Boolean).join('　/　'),66,56);
+    ctx.fillText(atDesk?'空梁落月　/　阅读台':[units[item.unit].title,item.part && item.number].filter(Boolean).join('　/　'),66,56);
     ctx.fillRect(66,120,w-132,2);
     ctx.fillStyle=ink;ctx.font=(item.title.length>22?'57':'73')+'px '+serif;
     const title=textLines(ctx,item.title,w-132);
@@ -232,42 +232,17 @@ export function addDisplays(world) {
       }
     },undefined,()=>{ target.userData.failedAsset=path; });
   }
-  function addComparison(item,group,w,h) {
-    const panelWidth=(w-.38)/2;
-    item.media.forEach((image,index)=>{
-      const x=(index-.5)*(panelWidth+.38);
-      addProfiledFrame(group,panelWidth,h,x,.13,bronze);
-      const picture=printPlane(panelWidth-.22,h-.32,null,{color:'#ffffff'});
-      picture.position.set(x,.18,.040);group.add(picture);mapped(image.url,picture,true);
-      const caption=printPlane(panelWidth-.12,.17,canvasMap(900,75,(ctx)=>{
-        ctx.font='45px '+sans;ctx.fillStyle=ink;ctx.textAlign='center';
-        ctx.fillText(image.label,450,54);
-      }),{transparent:true,depthWrite:false});
-      caption.position.set(x,.13-h/2+.12,.042);group.add(caption);
-    });
-    const label=printPlane(w*.84,.49,canvasMap(1560,200,(ctx,cw,ch)=>{
-      ctx.fillStyle='#f4ede0';ctx.fillRect(0,0,cw,ch);
-      ctx.fillStyle=rust;ctx.fillRect(0,0,10,ch);
-      ctx.font='35px '+sans;ctx.fillText('《莎乐美》与观看',43,53);
-      ctx.fillStyle=ink;ctx.font='29px '+sans;
-      paragraph(ctx,'先沿《孔雀裙》的长裙轮廓向下看。羽眼纹渐渐占据画面，人物的视线仍悬在上方。\n再移向《高潮》：大片空白隔开两张脸，飘起的发丝把目光带回即将发生的接触。\n画在同一部戏剧里的两个瞬间，你在哪一幅前停得更久？',43,100,cw-86,35);
-    }));
-    label.position.set(0,-h/2-.16,.046);group.add(label);
-    world.scene.add(group);world.targets.push(group);
-    trackSpot(world.scene,group,'#ffdfbb',22);
-  }
   function addInscription(item,group,w,h) {
     const isKeats=item.id==='part-4-01';
-    const isOverview=item.id==='east-epitaphs-overview';
     const map=canvasMap(1320,Math.round(1320*h/w),(ctx,cw,ch)=>{
       ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillStyle=sage;ctx.font='40px '+sans;
       const topLine=item.inscriptionHeader || (isKeats?'约翰·济慈　/　临终拟定的碑文':'沈从文　/　听涛山墓碑');
       ctx.fillText(topLine,cw/2,ch*.17);
       ctx.fillStyle=ink;
-      ctx.font=isKeats?'italic 112px Georgia,serif':isOverview?'72px '+serif:'82px '+serif;
+      ctx.font=isKeats?'italic 72px Georgia,serif':'82px '+serif;
       const lines=item.inscription.split('\n');
-      lines.forEach((line,index)=>ctx.fillText(line,cw/2,ch*.52+(index-(lines.length-1)/2)*112));
+      lines.forEach((line,index)=>ctx.fillText(line,cw/2,ch*.52+(index-(lines.length-1)/2)*112,cw*.92));
       ctx.fillStyle=sage;ctx.font='36px '+sans;
       const footLine=item.inscriptionFooter || (isKeats?'此地长眠者，声名水上书':'转身到留言墙，留下一句话');
       ctx.fillText(footLine,cw/2,ch*.88);
@@ -300,7 +275,8 @@ export function addDisplays(world) {
     const data=item.display;
     const action={kind:'exhibit',item,title:item.title};
     if(item.printTitle){
-      const image=item.media.filter(m=>m.kind==='image')[item.plate??0];
+      const image=item.media.filter(m=>m.kind==='image' &&
+        (!import.meta.env.DEV || !m.url.startsWith('exhibit-review/')))[item.plate??0];
       addWallPrint(world,item,image,action,{canvasMap,serif,sans});
       continue;
     }
@@ -333,7 +309,6 @@ export function addDisplays(world) {
     }
     const group=mounted(data);group.name=item.id;group.userData.action=action;
     const w=data.width ?? 1.6,h=data.height ?? 1.1;
-    if(item.id==='salome'){addComparison(item,group,w,h);continue;}
     if(item.inscription){addInscription(item,group,w,h);continue;}
     const preview=item.warning ? [] : item.wallMedia ?? (item.media ?? []).flatMap(media=>{
       if(media.kind==='image')return [media];
@@ -348,10 +323,12 @@ export function addDisplays(world) {
         addProfiledFrame(group,pw,h,x,0,frame);
         const picture=printPlane(pw-.20,h-.22,canvasMap(64,64,(ctx)=>{ctx.fillStyle='#c4baa6';ctx.fillRect(0,0,64,64);}));
         picture.position.set(x,0,.040);group.add(picture);mapped(img.url,picture,true);
+        const panel=item.panels?.[i];
+        if(panel)picture.userData.action={kind:'exhibit',item:panel,title:panel.title};
       });
       const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,cw,ch)=>{
         ctx.fillStyle='#ede7d9';ctx.fillRect(0,0,cw,ch);ctx.fillStyle=ink;
-        const tag=images[0].category==='AI 意象画'?'AI 意象画':item.part?item.id.slice(5):item.type==='video'?'无声影像':item.year || '';
+        const tag=images[0].category==='AI 意象画'?'AI 意象画':item.part?item.number:item.type==='video'?'无声影像':item.year || '';
         ctx.font='22px '+sans;ctx.textAlign='right';ctx.fillStyle='#5c6255';ctx.fillText(tag,cw-26,64);
         const tagW=ctx.measureText(tag).width;
         const maxTitleW=cw-26-tagW-28-28;

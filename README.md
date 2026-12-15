@@ -23,14 +23,14 @@ node node_modules/vite/bin/vite.js --config vite.gallery.config.js --host 127.0.
 - `/?plan` 打开正交俯视，可切换原图叠加。加上 `&white` 可仅看白模。
 - `/?debug` 打开验收机位。也可直接访问 `/?view=entrance`、`shared`、`curve`、`third`、`wall` 或 `exit`。新增近景可用 `/?view=portraits`、`/?view=letters`、`/?view=munch` 和 `/?view=ophelia`。
 - `/?debug&demo` 打开本地聊天测试和调试访客。常规访问显示单机状态，留言按浏览器和站点保存。
-- `/?review` 在本地开发环境显示素材表的 29 张审阅图。图录四组分别有 13、27、22、14 件。原有编号保留，「落红如雨」新增 3-17 至 3-22，共 76 件。
+- `/?review` 在本地开发环境为有关联的入展条目显示本地审阅图。对照 `ai art大作业展品.xlsx`，图录四组分别有 11、14、14、13 件，共 52 件。展签和图录沿用工作表顺序及编号。
 - 启动开发服务器后运行 `node scripts/check-gallery.mjs`。可用 `GALLERY_SCREENSHOTS` 指定截图目录。
 - [运行截图与验证记录](docs/验收.md) 提供白模对比、各区视角、界面和自动化结果。
 
 ## 更新展品与联机适配
 
 - [展品配置模板](docs/展品配置模板.json) 与 [素材更新说明](docs/素材与接口.md) 包括展墙相对坐标、展柜绑定、正文、媒体、内容提示和来源字段。
-- 空间数据在 `src/frontend/data/layout.js`，展览文案在 `exhibition.js`，76 条图录在 `collection.json`，展柜与主展位配置在 `exhibits.json`，沿墙图版的位置由 `collection.js` 中的 `hang` 指定。[展品素材核对](docs/展品素材核对.md) 记录公开图版的来源与许可，以及逐项待补资料。
+- 空间数据在 `src/frontend/data/layout.js`，展览文案在 `exhibition.js`，52 条公开图录在 `collection.json`，展柜与主展位配置在 `exhibits.json`，沿墙图版的位置由 `collection.js` 中的 `hang` 指定。[展品素材核对](docs/展品素材核对.md) 记录公开图版的来源与许可，以及逐项待补资料。
 - 展厅入口是仓库根目录的 `index.html`。原有的第四单元 2D 与 3D 原型仍可在各自目录查看。工作区中的服务端草稿属于独立原型。
 
 ## 构建与静态部署
