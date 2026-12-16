@@ -67,9 +67,14 @@
 .ps-figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:12px}
 .ps-figure>img{display:block;width:100%;height:auto;min-height:0;object-fit:contain;border:1px solid #baa38a}
 .ps-figure figcaption{font-size:20px;line-height:1.5;color:var(--muted)}
-.ps-plan .ps-composition{gap:16px}
-.ps-plan .ps-figure>img{max-height:210px;background:#fffdf5}
-.ps-plan .ps-figure figcaption{font-size:20px}
+.ps-plan .ps-composition{display:grid;grid-template-columns:minmax(0,39fr) minmax(0,57fr);align-items:center;gap:4%}
+.ps-plan-copy{display:flex;flex-direction:column;gap:22px;min-width:0}
+.ps-plan-copy h3{font-size:clamp(28px,2.5vw,38px)}
+.ps-plan-copy .ps-body-copy{font-size:clamp(20px,1.55vw,22px);line-height:1.85}
+.ps-plan-copy .ps-body-copy br{display:none}
+.ps-plan-copy .ps-route{font-size:clamp(20px,1.55vw,22px);line-height:1.8;letter-spacing:.04em}
+.ps-plan .ps-figure>img{max-height:none;background:transparent;border:0;mix-blend-mode:multiply}
+.ps-plan .ps-figure figcaption{font-size:20px;text-align:center}
 .ps-route{font-size:clamp(20px,2vw,28px);color:var(--accent);line-height:1.6;letter-spacing:.08em}
 .ps-unit .ps-composition{display:grid;grid-template-columns:43% minmax(0,1fr);align-items:center;gap:5%}
 .ps-unit-copy{display:flex;flex-direction:column;gap:20px}
@@ -139,7 +144,7 @@
 .ps-deck:fullscreen .ps-composition{max-width:1440px;width:100%;margin-inline:auto}
 .ps-deck:fullscreen .ps-unit .ps-figure>img{max-height:52vh}
 .ps-deck:fullscreen .ps-visual-image{max-height:60vh}
-.ps-deck:fullscreen .ps-plan .ps-figure>img{max-height:32vh}
+.ps-deck:fullscreen .ps-plan .ps-figure>img{max-height:50vh}
 .ps-slide:not([hidden]){animation:ps-reveal .35s ease both}
 @keyframes ps-reveal{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
 @media(max-width:1000px){
@@ -189,6 +194,9 @@
   .ps-chapter-art{max-width:200px}
   .ps-question-list>div{grid-template-columns:32px 1fr;gap:10px}
   .ps-question-list strong{font-size:24px}
+  .ps-plan .ps-composition{grid-template-columns:1fr;gap:28px}
+  .ps-plan-copy h3{font-size:30px}
+  .ps-plan-copy{gap:22px}
   .ps-plan .ps-figure>img{max-height:none;min-height:130px}
   .ps-route{font-size:22px;letter-spacing:0;line-height:1.8}
   .ps-unit .ps-composition,.ps-visual .ps-composition{grid-template-columns:1fr;gap:26px}
