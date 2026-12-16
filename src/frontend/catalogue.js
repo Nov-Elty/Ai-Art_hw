@@ -2,7 +2,7 @@ import {mountYanReader} from './yan-reader.js';
 import {asset} from './spatial.js';
 import {el,button,formField} from './dom.js';
 import {exhibition,units} from './data/exhibition.js';
-import {collection,collectionParts} from './data/collection.js';
+import {collection,collectionParts,readingGroups} from './data/collection.js';
 import {blankNote,colors,fonts,ornaments} from './services.js';
 import {noteFont} from './note-wall.js';
 
@@ -171,7 +171,8 @@ export function createCatalogue(dialog, onClose) {
     inner.prepend(back);back.focus({preventScroll:true});
   }
   function exhibit(item) {
-    const container=open([units[item.unit].title,item.number].filter(Boolean).join(' / '),item.title);
+    const group=readingGroups.find(g=>g.items.some(record=>record.id===item.id));
+    const container=open([units[item.unit].title,group?.title,item.number].filter(Boolean).join(' / '),item.title);
     if(item.id==='part-2-01'){
       dialog.classList.add('yan-open');
       disposeReader=mountYanReader(container,item);
@@ -237,14 +238,21 @@ export function createCatalogue(dialog, onClose) {
       section.open=initialPart ? part.id===initialPart : part.id===collectionParts[0].id;
       const summary=el('summary','',part.title);
       summary.append(el('span','caption',[part.room,`${items.length} 件`].filter(Boolean).join(' · ')));
-      const list=el('ul','collection-list');
-      for (const item of items) {
-        const row=el('li');
-        const entry=button(item.title,'collection-entry',()=>drillDown(item,entry,'返回展品图录'));
-        entry.prepend(el('span','collection-number',item.number));
-        row.append(entry,el('span','caption',item.year));list.append(row);
+      section.append(summary);
+      const groups=readingGroups.filter(g=>g.part===part.id);
+      if(!groups.length)groups.push({items});
+      for(const group of groups){
+        if(group.title)section.append(el('h3','reading-section part-'+part.id,group.title));
+        const list=el('ul','collection-list');
+        for (const item of group.items) {
+          const row=el('li');
+          const entry=button(item.title,'collection-entry',()=>drillDown(item,entry,'返回展品图录'));
+          entry.prepend(el('span','collection-number',item.number));
+          row.append(entry,el('span','caption',item.year));list.append(row);
+        }
+        section.append(list);
       }
-      section.append(summary,list);container.append(section);
+      container.append(section);
     }
   }
   function preface() {

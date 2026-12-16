@@ -10,6 +10,7 @@ import {illustrate,chapterTitle,loadImage} from './visual.js';
 import {entranceArtwork,drawEntrancePrint,printSerif} from './entrance-print.js';
 import {posterKey,draftKey,printWidth,printHeight,readLayout} from './entrance-layout.js';
 import {box} from './architecture.js';
+import {addMoonRoom,moonPrologue} from './moon-room.js';
 import {mountLiterature,addVerse} from './literary-room.js';
 import {addVisitorGuide} from './visitor-guide.js';
 
@@ -187,7 +188,7 @@ function catalogueMap(item,atDesk=false) {
     const start=179+Math.min(title.length,3)*85;
     const body=item.archive
       ? Object.entries(item.archive).map(([label,value])=>label+'　'+value).join('\n')
-      : atDesk ? '意映卿卿如晤　　　林觉民致陈意映\n启明我的小宝贝　　赵云霄致女儿启明' : item.description;
+      : atDesk ? '林觉民　致妻子陈意映　　　　1911年\n赵云霄　致女儿启明　　　　　1929年\n\n写下称呼时，他们想起了什么？' : item.description;
     ctx.font=(item.archive || atDesk?'39':'33')+'px '+sans;
     paragraph(ctx,body,68,start,w-136,57,item.archive || atDesk?4:5);
     ctx.fillStyle=umber;ctx.font='25px '+sans;
@@ -326,6 +327,7 @@ export function addDisplays(world) {
   world.scene.add(hero);world.targets.push(hero);
   trackSpot(world,hero);
   addChapterMurals(world.scene);
+  addMoonRoom(world.scene,{canvasMap,serif,sans});
   addVisitorGuide(world,{canvasMap,printPlane,mounted,serif,sans});
   addWallArt(world.scene);
   const blossom=mounted({wall:'third-diagonal-north',side:-1,y:1.58});
@@ -431,9 +433,6 @@ export function addDisplays(world) {
     }
   }
   const signs=[
-    ['remembrance',{wall:'lower-first',along:.53,side:-1,y:2.64},'逝者的自述'],
-    ['remembrance',{wall:'lower-second',along:.498,side:-1,y:2.64},'逝者的自述　/　从书信到声音'],
-    ['remembrance',{wall:'north',along:.533,y:2.69},'生者的追忆'],
     ['unit3',{wall:'north',along:.64358,y:2.92}],
     ['unit4',{...displays.find(item=>item.id==='modern-scans-a').display,y:2.63},'手写便签']
   ];
@@ -478,8 +477,10 @@ function addChapterMurals(scene){
     if(id==='unit3'){
       illustrate(print,unit.motif,34,541,632);
       addVerse(panel,{canvasMap,printPlane,serif});
+    }else if(id==='remembrance'){
+      moonPrologue(print,{serif,sans});
     }else{
-      const size=id==='remembrance'?598:790;
+      const size=790;
       illustrate(print,unit.motif,w-size-25,388,size);
     }
     panel.add(printPlane(width,height,print));

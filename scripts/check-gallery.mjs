@@ -213,7 +213,8 @@ try {
   console.log('PASS collision and floor connectivity',JSON.stringify(navigation));
 
   const audit=await page.evaluate(async()=>{
-    const {collection,displays}=await import('/src/frontend/data/collection.js');
+    const {collection,displays,readingGroups}=await import('/src/frontend/data/collection.js');
+    const firstRoom=collection.filter(item=>item.part<=2);
     const copy=[...collection,...displays].flatMap(item=>[
       item.title,item.year,item.description,item.text,item.author,...(item.voice?.excerpt??[]),
       ...(item.media??[]).flatMap(m=>[m.label,m.credit,m.category,m.transcript])
@@ -226,6 +227,8 @@ try {
       drafts:copy.filter(value=>value && /许可|待核|候选|预留|展陈样件|展签可|建议选|待补|占位|拟选/.test(value)),
       ids:new Set(collection.map(item=>item.id)).size,
       numbers:[1,2,3,4].map(part=>collection.filter(item=>item.part===part).map(item=>Number(item.number.split('-')[1]))),
+      splitRecords:firstRoom.filter(item=>displays.filter(d=>d.id===item.id).length!==1 ||
+        readingGroups.filter(g=>g.items.includes(item)).length!==1).map(item=>item.title),
       missingMounts:collection.filter(item=>!displays.some(display=>
         display.id===item.id || display.panels?.includes(item))).map(item=>item.title),
       offList:displays.filter(display=>display.part && !collection.some(item=>item.id===display.id)).map(item=>item.title),
@@ -241,6 +244,7 @@ try {
     Array.from({length:14},(_,i)=>i+1),
     Array.from({length:13},(_,i)=>i+1)
   ]);
+  assert.deepEqual(audit.splitRecords,[]);
   assert.deepEqual(audit.missingMounts,[]);
   assert.deepEqual(audit.offList,[]);
   assert.deepEqual(audit.unillustrated,[]);

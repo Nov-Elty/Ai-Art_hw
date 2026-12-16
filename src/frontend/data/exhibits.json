@@ -2,56 +2,16 @@
   {
     "id": "farewell-reading",
     "unit": "remembrance",
-    "title": "一封信的两端",
+    "title": "两封家书",
     "type": "reading",
-    "description": "「意映卿卿如晤」，林觉民写给妻子。「启明我的小宝贝」，赵云霄写给女儿。相隔十八年的两封信，都从一个只有家人才会用的称呼开始。",
+    "description": "林觉民提笔时，想到的是和妻子一起度过的月夜。赵云霄写信时，女儿还读不懂一个字。一封信回到两个人的从前，一封信要等一个孩子长大。",
     "display": {
       "fixture": "desk"
     },
     "related": [
       "1-01",
-      "1-02",
-      "1-03"
+      "1-02"
     ]
-  },
-  {
-    "id": "shared-reading",
-    "record": "part-1-02",
-    "display": {
-      "wall": "lower-arc",
-      "along": 0.32,
-      "side": -1,
-      "y": 1.64,
-      "width": 1.96,
-      "height": 1.28,
-      "offset": 0
-    },
-    "printTitle": "赵云霄致女儿启明的遗书"
-  },
-  {
-    "id": "first-panel",
-    "record": "part-1-01",
-    "display": {
-      "wall": "lower-first",
-      "along": 0.53,
-      "side": -1,
-      "y": 1.63,
-      "width": 1.74,
-      "height": 1.46
-    }
-  },
-  {
-    "id": "farewell-video",
-    "record": "part-1-05",
-    "display": {
-      "wall": "lower-second",
-      "along": 0.498,
-      "side": -1,
-      "y": 1.68,
-      "width": 2.45,
-      "height": 1.41
-    },
-    "printTitle": "机上留言"
   },
   {
     "id": "case-letter",
@@ -71,31 +31,6 @@
       "亲爱的……",
       "亲爱的，你听我说"
     ]
-  },
-  {
-    "id": "memory-image",
-    "record": "part-2-15",
-    "display": {
-      "wall": "upper-arc-b",
-      "along": 0.86,
-      "side": -1,
-      "y": 1.64,
-      "width": 1.04,
-      "height": 1.53
-    },
-    "printTitle": "杨绛代女儿致钱锺书"
-  },
-  {
-    "id": "memory-voice",
-    "record": "part-2-14",
-    "display": {
-      "wall": "north",
-      "along": 0.533,
-      "y": 1.63,
-      "width": 1.57,
-      "height": 1.4
-    },
-    "printTitle": "萧珊致女儿小林"
   },
   {
     "id": "memory-object",

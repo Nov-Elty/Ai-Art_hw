@@ -133,7 +133,9 @@ function openCollection(){
   if(!walker || top || catalogue.isOpen)return;
   $('chat').hidden=true;$('chat-toggle').hidden=false;
   interactionMode=walker.active ? (walker.dragMode?'drag':'lock') : null;
-  block();catalogue.index(zone==='unit3'?3:zone==='unit4'?4:1);
+  const item=(action ?? world.gaze())?.item;
+  const side=item?.part ?? item?.relatedExhibits?.[0]?.part;
+  block();catalogue.index(zone==='unit3'?3:zone==='unit4'?4:side===2?2:1);
 }
 const chat=createChatService({demo}), multiplayer=createMultiplayerService({demo});
 if(multiplayer.onlineCount!==null)$('online').textContent='在线人数 '+multiplayer.onlineCount;
@@ -414,7 +416,7 @@ async function start() {
   const requested=layout.views.find(v=>v.id===params.get('view'));
   if(requested)setView(world.camera,requested);
   if(debugControls || worldOnly){enter();setTop(params.has('plan')); if(worldOnly)$('debug').hidden=true;}
-  const tourViews=['media','xu','elegy','zhao','jiangchengzi','xiaoshan','yangjiang','catalogue','yan','moonlight','chair','loquat','sunset','morning','keats','workshop','third','hamlet','camellia','fleurs','munch','manuscript','scrolls','woolf','ophelia','blossom','skylight','promo'];
+  const tourViews=['moon-fork','moon-entry','family','nobel','letter-wall','body','family-letters','unit1','unit2','portraits','media','xu','elegy','zhao','sushi','jiangchengzi','xiaoshan','yangjiang','catalogue','yan','moonlight','chair','loquat','sunset','morning','keats','workshop','third','hamlet','camellia','fleurs','munch','manuscript','scrolls','woolf','ophelia','blossom','skylight','promo'];
   if(tourViews.includes(requested?.id) && !params.has('white') && !worldOnly && !params.has('plan') && !params.has('debug')){
     $('debug').hidden=true;
     resume(true);
@@ -493,7 +495,8 @@ async function start() {
         action=top||catalogue.isOpen||!$('chat').hidden||walker.freeCursor?null:world.gaze();
         wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
-        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface' || action?.item?.id==='part-2-01' || action?.item?.part===3 || !!action?.item?.voice);
+        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface' || action?.item?.part===3 || action?.item?.unit==='remembrance');
+        $('interaction').classList.toggle('moon-prompt',action?.item?.unit==='remembrance' && action.item.id!=='part-2-01');
         if(action){
           const prompt=(walker.isTouch?'点击  ·  ':'E  ·  ')+action.title;
           if($('interaction').textContent!==prompt)$('interaction').textContent=prompt;
