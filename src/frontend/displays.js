@@ -10,6 +10,7 @@ import {illustrate,chapterTitle,loadImage} from './visual.js';
 import {entranceArtwork,drawEntrancePrint,printSerif} from './entrance-print.js';
 import {posterKey,draftKey,printWidth,printHeight,readLayout} from './entrance-layout.js';
 import {box} from './architecture.js';
+import {mountLiterature,addVerse} from './literary-room.js';
 import {addVisitorGuide} from './visitor-guide.js';
 
 export const serif=printSerif;
@@ -159,8 +160,8 @@ function addVitrineArtifacts(visible,top,isMemory,pages) {
   const photo=printPlane(.12,.09,canvasMap(160,120,(ctx,w,h)=>{
     ctx.fillStyle='#ede6d4';ctx.fillRect(0,0,w,h);
     ctx.fillStyle=umber;ctx.textAlign='center';ctx.font='24px '+serif;
-    ctx.fillText(isMemory?'遣悲怀':'致启明',w/2,58);
-    ctx.font='15px '+sans;ctx.fillText(isMemory?'元稹':'赵云霄',w/2,90);
+    ctx.fillText(isMemory?'遣悲怀':'机上留言',w/2,58);
+    ctx.font='15px '+sans;ctx.fillText(isMemory?'元稹':'CeeCee Lyles',w/2,90);
   }));
   photo.position.z=.006;card.add(photo);
   easel.add(card);
@@ -335,6 +336,10 @@ export function addDisplays(world) {
   for(const item of displays) {
     const data=item.display;
     const action={kind:'exhibit',item,title:item.title};
+    if(item.part===3){
+      mountLiterature(world,item,action,{mounted,canvasMap,printPlane,serif,sans});
+      continue;
+    }
     if(item.printTitle){
       const image=item.media.filter(m=>m.kind==='image' &&
         (!import.meta.env.DEV || !m.url.startsWith('exhibit-review/')))[item.plate??0];
@@ -427,7 +432,7 @@ export function addDisplays(world) {
   }
   const signs=[
     ['remembrance',{wall:'lower-first',along:.53,side:-1,y:2.64},'逝者的自述'],
-    ['remembrance',{wall:'lower-second',along:.51,side:-1,y:2.64},'逝者的自述'],
+    ['remembrance',{wall:'lower-second',along:.498,side:-1,y:2.64},'逝者的自述　/　从书信到声音'],
     ['remembrance',{wall:'north',along:.533,y:2.69},'生者的追忆'],
     ['unit3',{wall:'north',along:.64358,y:2.92}],
     ['unit4',{...displays.find(item=>item.id==='modern-scans-a').display,y:2.63},'手写便签']
@@ -462,11 +467,21 @@ function addChapterMurals(scene){
       ctx.fillStyle='#a63525';ctx.fillRect(0,0,17,1040);
       ctx.fillStyle='#fff';ctx.font='32px '+sans;ctx.fillText(unit.number,74,99);
       ctx.fillRect(74,139,105,2);
-      ctx.font='30px '+serif;ctx.fillText(unit.cue,76,355);
+      ctx.font='30px '+serif;ctx.fillText(id==='unit3'?'谁在书写她？她自己又留下了什么？':unit.cue,76,355);
+      if(id==='unit3'){
+        ctx.font='28px '+serif;ctx.fillStyle='#e2ccac';
+        ctx.fillText('有人被写成一朵花，有人被画进一条河。',76,449);
+        ctx.fillText('我们还记得她们怎样生活过吗？',76,505);
+      }
     });
     chapterTitle(print,id,52,155,540,true);
-    const size=id==='remembrance'?598:id==='unit4'?790:925;
-    illustrate(print,unit.motif,w-size-25,388,size);
+    if(id==='unit3'){
+      illustrate(print,unit.motif,34,541,632);
+      addVerse(panel,{canvasMap,printPlane,serif});
+    }else{
+      const size=id==='remembrance'?598:790;
+      illustrate(print,unit.motif,w-size-25,388,size);
+    }
     panel.add(printPlane(width,height,print));
     scene.add(panel);
   }

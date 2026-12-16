@@ -1,3 +1,4 @@
+@font-face{font-family:PetalBrush;src:url("/assets/fonts/petal-brush.woff2") format("woff2");font-display:swap}
 :root{color-scheme:light;--ink:#292320;--muted:#65574e;--paper:#f6eee0;--accent:#922e21;--line:#cdbca8;--paper-texture:url("/assets/visual/paper.webp");--serif:"Noto Serif CJK SC","Songti SC",STSong,SimSun,serif;--sans:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -130,6 +131,13 @@ p,h1,h2,figure{margin:0}
 .preface-copy{font:400 clamp(17px,1.6vw,22px)/1.95 var(--serif);margin:1em 0 0;text-align:justify}
 .media-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:21px 0}
 .media-item{min-width:0}
+.voice-panel{margin:20px 0;padding:clamp(16px,4vw,30px);background:#253735;color:#fff1d8;border-top:3px solid #b6a27a}
+.voice-panel blockquote{margin:16px 0 5px;font:400 clamp(21px,4vw,29px)/1.55 var(--serif)}
+.voice-original{font:italic 18px/1.45 Georgia,serif;margin:0 0 22px}
+.voice-panel .caption,.voice-heading{font-size:13px;color:#ebcca0}
+.voice-panel .media-grid{margin:0}
+.voice-panel .primary{background:#f1ddbc;color:#253735}
+.voice-panel .primary:hover{background:#fff1d8}
 .media-item audio,.media-item video{display:block;width:100%}
 .media-item .caption{margin-top:8px;overflow-wrap:anywhere}
 .image-button{border:0;padding:0;display:block;margin-inline:auto;max-width:100%;background:transparent}
@@ -395,3 +403,8 @@ input[type=checkbox],input[type=range]{accent-color:var(--accent)}
   .yan-steps:not(:empty){padding:2px 0}
   .yan-reader button,.yan-reader .yan-play,.yan-steps button:last-child{font-size:13px;padding:6px}
 }
+
+.dialog-content .literary-passage{margin:22px 0 16px;border-left:2px solid var(--accent);padding:2px 0 2px 20px}
+.dialog-content .literary-passage p{font:400 clamp(20px,2vw,27px)/1.75 var(--serif);letter-spacing:.04em;color:#36261f;margin:0}
+.literary-passage cite{display:block;margin-top:10px;font:14px/1.6 var(--sans);color:var(--accent)}
+.dialog-content .reading-note{font:16px/1.8 var(--serif);color:#75402d}

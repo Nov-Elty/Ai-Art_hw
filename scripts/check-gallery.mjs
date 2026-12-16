@@ -215,7 +215,7 @@ try {
   const audit=await page.evaluate(async()=>{
     const {collection,displays}=await import('/src/frontend/data/collection.js');
     const copy=[...collection,...displays].flatMap(item=>[
-      item.title,item.year,item.description,item.text,item.author,...(item.lines??[]),
+      item.title,item.year,item.description,item.text,item.author,...(item.voice?.excerpt??[]),
       ...(item.media??[]).flatMap(m=>[m.label,m.credit,m.category,m.transcript])
     ]);
     const plates=new Set(collection.flatMap(item=>item.media.filter(m=>m.kind==='image').map(m=>m.url)));
@@ -229,6 +229,7 @@ try {
       missingMounts:collection.filter(item=>!displays.some(display=>
         display.id===item.id || display.panels?.includes(item))).map(item=>item.title),
       offList:displays.filter(display=>display.part && !collection.some(item=>item.id===display.id)).map(item=>item.title),
+      unillustrated:collection.filter(i=>!i.media.some(m=>m.kind==='image')).map(i=>i.number),
       plates:plates.size
     };
   });
@@ -242,6 +243,7 @@ try {
   ]);
   assert.deepEqual(audit.missingMounts,[]);
   assert.deepEqual(audit.offList,[]);
+  assert.deepEqual(audit.unillustrated,[]);
   assert(audit.plates>=32);
   console.log('PASS worksheet selection, order, display coverage and decoded plates');
   for(const [view,title] of [['portraits','查尔斯·达尔文《追忆安妮》'],['munch','《病孩》（The Sick Child）石版画']]){
@@ -253,6 +255,17 @@ try {
     await close();
   }
 
+  for(const [view,first] of [['blossom','《葬花吟》末段'],['hamlet','王后讲述奥菲莉娅之死'],
+    ['camellia','《茶花女遗事》扉页'],['manuscript','蒙克谈《病孩》']]){
+    await go('?debug&view='+view);
+    await e();
+    await dialog.locator('.literary-passage cite').waitFor();
+    const plate=dialog.locator('.image-button').first();
+    assert.equal(await plate.getAttribute('aria-label'),'放大查看 '+first);
+    await plate.click();
+    assert.equal(await dialog.locator('.zoom-image').getAttribute('alt'),first);
+    await close();
+  }
   await go('?debug&view=catalogue');
   await e();await heading('林黛玉焚稿剧照');
   await dialog.getByRole('link',{name:/央视网.*第33集/}).waitFor();
@@ -278,11 +291,26 @@ try {
   assert(!await page.locator('#resume').isVisible());
   console.log('PASS E, close button and Escape return control to the gallery');
   await go('?debug&view=media');
-  await e();await heading('CeeCee Lyles的机上语音留言');
-  assert.equal(await dialog.getByRole('link').count(),0);
-  await dialog.getByRole('button',{name:'继续查看'}).click();
-  await dialog.getByRole('link',{name:/语音留言英文转录/}).waitFor();await close();
-  console.log('PASS exhibit raycast, catalogue, zoom and opt-in media links');
+  await e();await heading('CeeCee Lyles 的机上语音留言');
+  async function revealVoice(){
+    assert.equal(await dialog.locator('audio,a').count(),0);
+    await dialog.getByRole('button',{name:'查看原声与译文'}).click();
+    await dialog.locator('.voice-original').waitFor();
+  }
+  for(const file of ['lyles.mp3','doi.mp3']){
+    await revealVoice();
+    const state=await dialog.locator('audio').evaluate(a=>[a.paused,a.autoplay,a.preload,a.src.split('/').pop()]);
+    assert.deepEqual(state,[true,false,'none',file]);
+    if(file==='lyles.mp3'){
+      await dialog.getByRole('link',{name:/语音留言英文转录/}).waitFor();
+      await dialog.getByRole('button',{name:/Melissa Doi/}).click();
+    }
+  }
+  await dialog.getByRole('button',{name:/Donald Low/}).click();
+  await revealVoice();
+  await dialog.getByRole('link',{name:/观看访谈原片/}).waitFor();
+  await close();
+  console.log('PASS exhibit raycast, catalogue, zoom and opt-in recordings');
 
   await go('?debug&view=wall-close');
   await e();

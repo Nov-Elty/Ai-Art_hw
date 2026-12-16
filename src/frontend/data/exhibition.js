@@ -2,7 +2,7 @@ export const units={
   entrance:{title:'入口与主视觉',cue:'从一封信、一张照片开始'},
   corridor:{title:'原建筑过道',cue:'可从展厅入口重新进入'},
   remembrance:{number:'第一单元',motif:'moon',title:'空梁落月',cue:'看见生命的终点'},
-  unit3:{number:'第二单元',motif:'lilies',title:'落红如雨',cue:'死亡背后的故事'},
+  unit3:{number:'第二单元',motif:'lilies',title:'落红如雨',cue:'谁在书写她？'},
   unit4:{number:'第三单元',motif:'butterfly',title:'芳草年年',cue:'一生的最后一行'}
 };
 export const exhibition={

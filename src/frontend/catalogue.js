@@ -134,6 +134,25 @@ export function createCatalogue(dialog, onClose) {
     }
     return gallery;
   }
+  function voicePanel(item,media,links) {
+    const panel=el('section','voice-panel');
+    const {excerpt,original,medium}=item.voice;
+    text(panel,'从书信到声音　/　'+medium,'voice-heading');
+    panel.append(el('blockquote','',excerpt.join('')));
+    const english=el('p','voice-original',original);
+    english.lang='en';panel.append(english);
+    const audio=media.filter(m=>m.kind==='audio');
+    if(audio.length){
+      panel.append(mediaBlock(item,audio));
+    }else{
+      const film=links.find(m=>m.film);
+      if(!film)return panel;
+      const link=el('a','primary','观看访谈原片 ↗');
+      link.href=film.url;link.target='_blank';link.rel='noopener noreferrer';
+      panel.append(link);
+    }
+    return panel;
+  }
   function sourceLinks(links) {
     const list=el('ul','source-links');
     for(const m of links) {
@@ -159,19 +178,29 @@ export function createCatalogue(dialog, onClose) {
       return;
     }
     text(container,[item.year,item.author].filter(Boolean).join(' / '),'byline');
+    if(item.reading){
+      const {excerpt,source,note}=item.reading;
+      const passage=el('blockquote','literary-passage');
+      passage.append(el('p','',excerpt),el('cite','',source));
+      container.append(passage);
+      if(note)text(container,note,'reading-note');
+    }
     text(container,item.description,'standfirst');
     const media=(item.media ?? []).filter(m=>['image','audio','video'].includes(m.kind));
     const links=(item.media ?? []).filter(m=>m.kind==='link');
     const mediaSlot=el('div'),linkSlot=el('div');
     function showMaterial(){
-      if(media.length)mediaSlot.replaceChildren(mediaBlock(item,media));
-      if(links.length)linkSlot.replaceChildren(el('h3','','延伸阅读'),sourceLinks(links));
+      if(item.voice){
+        mediaSlot.replaceChildren(voicePanel(item,media,links),mediaBlock(item,media.filter(m=>m.kind==='image')));
+      }else if(media.length)mediaSlot.replaceChildren(mediaBlock(item,media));
+      const sources=links.filter(m=>!m.film);
+      if(sources.length)linkSlot.replaceChildren(el('h3','','延伸阅读'),sourceLinks(sources));
     }
     if(item.warning && (media.length || links.length)){
       const notice=el('section','notice');
-      notice.append(el('strong','','内容提示'),el('p','',item.warning),button('继续查看','primary',()=>{
+      notice.append(el('strong','','内容提示'),el('p','',item.warning),button(item.voice?'查看原声与译文':'继续查看','primary',()=>{
         notice.remove();showMaterial();
-        (mediaSlot.querySelector('button,audio,video') || linkSlot.querySelector('a'))?.focus();
+        (mediaSlot.querySelector('button,audio,video,a') || linkSlot.querySelector('a'))?.focus();
       }));
       mediaSlot.append(notice);
     } else showMaterial();

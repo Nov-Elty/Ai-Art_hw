@@ -69,14 +69,17 @@
     "statusLabel": "主展",
     "media": [
       {
-        "kind": "link",
-        "url": "https://www.xinhuanet.com/politics/2021-03/13/c_1127207257.htm",
-        "label": "新华社｜赵云霄家属采访；原件藏中国人民革命军事博物馆"
+        "kind": "image",
+        "url": "assets/collection/zhao-letters.jpg",
+        "label": "赵云霄致女儿启明的遗书",
+        "credit": "红网资料图",
+        "source": "https://ldhn.rednet.cn/content/2019/08/07/5793739.html",
+        "attribution": "https://ldhn.rednet.cn/content/2019/08/07/5793739.html"
       },
       {
         "kind": "link",
-        "url": "https://p1.img.cctvpic.com/photoworkspace/contentimg/2019/08/22/2019082217084327982.jpg",
-        "label": "陈觉与赵云霄的遗书"
+        "url": "https://www.xinhuanet.com/politics/2021-03/13/c_1127207257.htm",
+        "label": "新华社｜赵云霄家属采访；原件藏中国人民革命军事博物馆"
       },
       {
         "kind": "link",
@@ -84,7 +87,7 @@
         "label": "共产党员网全文及图版"
       }
     ],
-    "photoNote": "有｜遗书合图中的下排",
+    "photoNote": "有｜赵云霄致女儿启明的遗书，五页合照",
     "related": "有｜共产党员网全文及图版",
     "archive": {
       "写信人": "赵云霄",
@@ -142,6 +145,14 @@
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/kawaguchi.jpg",
+        "label": "家属手中的河口博次遗书手帐",
+        "credit": "船が好きなんです.com · 日航機墜落事故から３０年",
+        "source": "https://funegasuki.exblog.jp/23555119/",
+        "attribution": "https://funegasuki.exblog.jp/23555119/"
+      },
+      {
         "kind": "link",
         "url": "https://pds.exblog.jp/pds/1/201908/16/25/e0158925_224289.jpg",
         "label": "遗书手帐照片（转载图）"
@@ -152,7 +163,7 @@
         "label": "日本经济新闻家属采访"
       }
     ],
-    "photoNote": "有｜遗书手帐照片（转载图）",
+    "photoNote": "有｜家属手中的河口博次遗书手帐",
     "related": "有｜日本经济新闻家属采访",
     "warning": "相关资料涉及真实灾难、临终经历或告别仪式。你可以选择继续查看来源。",
     "number": "1-04"
@@ -161,16 +172,31 @@
     "id": "part-1-05",
     "unit": "remembrance",
     "part": 1,
-    "title": "CeeCee Lyles的机上语音留言",
+    "title": "CeeCee Lyles 的机上语音留言",
     "year": "2001年9月11日，约9:47（当地时间）",
     "quantity": "1",
-    "format": "电话留言录音／文字转录；通话接通56秒",
+    "format": "语音留言节选约 45 秒／文字转录",
     "source": "美国国家公园管理局｜Phone Calls from Flight 93",
-    "description": "93号航班被劫持后，空乘人员 CeeCee Lyles 给丈夫留下语音。她说起机上的情况，几次把话转回家里，嘱咐丈夫把她的爱带给孩子们。",
+    "description": "有些话来不及写成信，便留在了声音里。93 号航班上，CeeCee 给丈夫打电话。她请他把爱带给孩子们，最后又把话说回了两个人之间。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/lyles.webp",
+        "label": "CeeCee Ross Lyles 档案照",
+        "credit": "美国国家公园管理局 · 93 号航班国家纪念馆",
+        "source": "https://www.nps.gov/people/ceeceerosslyles.htm",
+        "attribution": "https://www.nps.gov/people/ceeceerosslyles.htm"
+      },
+      {
+        "kind": "audio",
+        "url": "assets/collection/lyles.mp3",
+        "label": "机上语音留言 · 英语",
+        "credit": "Wikimedia Commons · Lyles.ogg",
+        "source": "https://commons.wikimedia.org/wiki/File:Lyles.ogg"
+      },
       {
         "kind": "link",
         "url": "https://www.nps.gov/people/ceeceerosslyles.htm",
@@ -180,27 +206,56 @@
         "kind": "link",
         "url": "https://www.nps.gov/flni/learn/historyculture/phone-calls-and-seating-chart.htm",
         "label": "美国国家公园管理局｜9:47 语音留言英文转录"
+      },
+      {
+        "kind": "link",
+        "url": "https://commons.wikimedia.org/wiki/File:Lyles.ogg",
+        "label": "留言录音出处"
       }
     ],
-    "photoNote": "有｜本人档案照片",
-    "related": "有｜WNYC节目收录留言原声",
-    "warning": "相关资料涉及真实灾难、临终经历或告别仪式。你可以选择继续查看来源。",
-    "number": "1-05"
+    "photoNote": "有｜CeeCee Ross Lyles 档案照",
+    "related": "有｜机上留言原声与美国国家公园管理局转录",
+    "warning": "这段留言录于航班遭劫持时。可只读文字，也可继续查看。录音或视频由你手动播放。",
+    "number": "1-05",
+    "voice": {
+      "speaker": "CeeCee Lyles",
+      "excerpt": [
+        "“真希望还能再",
+        "见你一面，亲爱的。”"
+      ],
+      "original": "“I hope to be able to see your face again, baby.”",
+      "medium": "留言原声　00:45"
+    }
   },
   {
     "id": "part-1-06",
     "unit": "remembrance",
     "part": 1,
-    "title": "Melissa Doi的求救通话",
+    "title": "Melissa Doi 的求救通话",
     "year": "2001年9月11日",
     "quantity": "1",
-    "format": "电话录音（MP3）／法院公开节选4分02秒",
+    "format": "石溪大学馆藏通话节选约 4 分 10 秒／文字转录",
     "source": "石溪大学图书馆｜Melissa Doi’s 911 Call，馆藏号11401/7819",
-    "description": "被困在世贸中心南塔的 Melissa Doi 拨通了求救电话。她向接线员描述周围的情形，等待有人找到她。电话的另一端，始终有一个人听着。",
+    "description": "在求救电话的文字记录里，Melissa 和接线员的话交替出现。她先报出自己在世贸中心南塔的楼层。后来，她只想让电话那头的人留下来。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/doi.png",
+        "label": "Melissa Doi 生前照片",
+        "credit": "The Rafu Shimpo · 2022",
+        "source": "https://rafu.com/2022/09/60-minutes-brings-personal-9-11-story-into-focus/",
+        "attribution": "https://rafu.com/2022/09/60-minutes-brings-personal-9-11-story-into-focus/"
+      },
+      {
+        "kind": "audio",
+        "url": "assets/collection/doi.mp3",
+        "label": "求救通话节选 · 英语",
+        "credit": "石溪大学图书馆 · 11401/7819",
+        "source": "https://repo.library.stonybrook.edu/xmlui/handle/11401/7819"
+      },
       {
         "kind": "link",
         "url": "https://coop.vaed.uscourts.gov/moussaoui/exhibits/prosecution.html",
@@ -210,12 +265,26 @@
         "kind": "link",
         "url": "https://repo.library.stonybrook.edu/xmlui/handle/11401/7819",
         "label": "馆藏音频入口"
+      },
+      {
+        "kind": "link",
+        "url": "https://en.wikisource.org/wiki/9/11_Dispatcher_transcript",
+        "label": "通话英文转录"
       }
     ],
-    "photoNote": "待补｜法院证据目录列有本人照片",
+    "photoNote": "有｜Melissa Doi 生前照片",
     "related": "有｜馆藏音频入口",
-    "warning": "相关资料涉及真实灾难、临终经历或告别仪式。你可以选择继续查看来源。",
-    "number": "1-06"
+    "warning": "这段真实求救录音包含呼救和急促的呼吸声，可能令人不适。可只读文字，也可继续查看。录音或视频由你手动播放。",
+    "number": "1-06",
+    "voice": {
+      "speaker": "Melissa Doi",
+      "excerpt": [
+        "“请别挂断，",
+        "陪着我……”"
+      ],
+      "original": "“Stay on the line with me please…”",
+      "medium": "通话节选　04:10"
+    }
   },
   {
     "id": "part-1-07",
@@ -224,20 +293,28 @@
     "title": "汉娜·威尔克《Intra-Venus》",
     "year": "1991—1993年",
     "quantity": "1",
-    "format": "摄影系列，拟选第4号／数字图版；单幅约182.9×121.9厘米",
+    "format": "摄影系列／展览图录内页",
     "source": "Ronald Feldman画廊｜1993年原始新闻稿",
-    "description": "接受淋巴瘤治疗期间，汉娜·威尔克与丈夫唐纳德·戈达德共同拍摄《Intra-Venus》。第 4 号作品属于这一系列。治疗带来的身体变化进入了画面，她也仍在决定怎样让人看见自己。",
+    "description": "接受淋巴瘤治疗期间，汉娜·威尔克与丈夫唐纳德·戈达德共同拍摄《Intra-Venus》。翻开的图录里，一双手被分成四个画面。把它们从左读到右，试着辨认手指每一次细小的动作。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/intra-venus.jpg",
+        "label": "《Intra-Venus》展览图录内页，手部图版",
+        "credit": "Zwiggelaar Auctions · 图录实拍",
+        "source": "https://www.zwiggelaarauctions.nl/Lot/55501",
+        "attribution": "https://www.zwiggelaarauctions.nl/Lot/55501"
+      },
       {
         "kind": "link",
         "url": "https://feldmangallery.com/exhibition/164-intra-venus-wilke-1-8-2-19-1994",
         "label": "画廊发布的作品局部图"
       }
     ],
-    "photoNote": "有｜画廊发布的作品局部图",
+    "photoNote": "有｜《Intra-Venus》展览图录内页，手部图版",
     "related": "有｜系列图片与首展资料",
     "number": "1-07"
   },
@@ -245,26 +322,49 @@
     "id": "part-1-08",
     "unit": "remembrance",
     "part": 1,
-    "title": "Donald Low的临终访谈",
+    "title": "Donald Low 的临终访谈",
     "year": "2013年9月录制；去世前8天",
     "quantity": "1",
     "format": "有声录像，英语，约7分钟",
     "source": "Canadian Partnership Against Cancer｜The Truth of It系列（2013）",
-    "description": "去世前八天，唐纳德·洛在镜头前谈起患病后逐渐失去的行动能力，以及他对最后几天的忧虑。他也谈到希望能自主选择如何面对生命的终点。",
+    "description": "去世前八天，唐纳德·洛在镜头前谈起自己的忧虑。读到访谈末尾才知道，他担心病情继续加重，连和家人说话这样的日常小事也会失去。",
     "category": "展品资料",
     "status": "main",
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/donald-low.jpg",
+        "label": "Donald Low 纪念照",
+        "credit": "多伦多大学",
+        "source": "https://www.utoronto.ca/news/remembering-dr-donald-low-international-leader-infectious-disease",
+        "attribution": "https://www.utoronto.ca/news/remembering-dr-donald-low-international-leader-infectious-disease"
+      },
+      {
         "kind": "link",
         "url": "https://www.youtube.com/watch?v=q3jgSkxV1rw",
-        "label": "唐纳德·洛访谈原片"
+        "label": "唐纳德·洛访谈原片",
+        "film": true
+      },
+      {
+        "kind": "link",
+        "url": "https://toronto.citynews.ca/2013/09/24/sars-doctor-donald-low-pleads-for-assisted-suicide-in-posthumous-video/",
+        "label": "CityNews 访谈文字摘录"
       }
     ],
-    "photoNote": "有｜原视频中的本人画面",
+    "photoNote": "有｜Donald Low 纪念照",
     "related": "有｜CPAC官方原视频",
-    "warning": "相关资料涉及真实灾难、临终经历或告别仪式。你可以选择继续查看来源。",
-    "number": "1-08"
+    "warning": "访谈涉及重病、死亡和临终选择。可只读文字，也可继续查看。录音或视频由你手动播放。",
+    "number": "1-08",
+    "voice": {
+      "speaker": "Donald Low",
+      "excerpt": [
+        "“……和家人说说话，",
+        "好好过完最后几天。”"
+      ],
+      "original": "“…talk with my family and enjoy the last few days of my life.”",
+      "medium": "访谈原片　约 7 分钟"
+    }
   },
   {
     "id": "part-1-11",
@@ -281,6 +381,14 @@
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/breath.jpg",
+        "label": "《呼吸》装置现场，2013 年版",
+        "credit": "张沐辰 · 艺术档案",
+        "source": "https://art.ruc.edu.cn/info/1019/1886.htm",
+        "attribution": "https://artda.cn/20162017nian-c-10286.html"
+      },
+      {
         "kind": "link",
         "url": "https://www.artda.cn/attachment/160907/9bd5035044.jpg",
         "label": "早期版本整体图与局部图"
@@ -291,7 +399,7 @@
         "label": "中国人民大学艺术学院个展报道"
       }
     ],
-    "photoNote": "有｜早期版本整体图与局部图",
+    "photoNote": "有｜《呼吸》装置现场，2013 年版",
     "related": "有｜中国人民大学艺术学院个展报道",
     "reference": "《将死亡带回生活》（MACA，2025）",
     "number": "1-11"
@@ -350,9 +458,12 @@
     "statusLabel": "主展",
     "media": [
       {
-        "kind": "link",
-        "url": "https://x0.ifengimg.com/res/2021/9AC223A9F364B901F065DE9254F7194E376929C6_size594_w1080_h605.png",
-        "label": "体验入殓过程的现场照片"
+        "kind": "image",
+        "url": "assets/collection/lu-guijun.png",
+        "label": "路桂军在生前告别仪式上体验入殓",
+        "credit": "凤凰卫视，2021 年",
+        "source": "https://x0.ifengimg.com/res/2021/9AC223A9F364B901F065DE9254F7194E376929C6_size594_w1080_h605.png",
+        "attribution": "https://x0.ifengimg.com/res/2021/9AC223A9F364B901F065DE9254F7194E376929C6_size594_w1080_h605.png"
       },
       {
         "kind": "link",
@@ -360,7 +471,7 @@
         "label": "本人署名文章《给自己办一场葬礼》"
       }
     ],
-    "photoNote": "有｜体验入殓过程的现场照片",
+    "photoNote": "有｜路桂军在生前告别仪式上体验入殓",
     "related": "有｜本人署名文章《给自己办一场葬礼》",
     "reference": "《将死亡带回生活》（MACA，2025）",
     "warning": "相关资料涉及真实灾难、临终经历或告别仪式。你可以选择继续查看来源。",
@@ -434,6 +545,22 @@
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/ji-mei-wen.jpg",
+        "label": "《祭妹文》篇首，载《抒情文选》第二卷第 41 页",
+        "credit": "中国国家图书馆藏 · Wikimedia Commons",
+        "source": "https://upload.wikimedia.org/wikipedia/commons/6/68/NLC416-09jh004318-40168_%E6%8A%92%E6%83%85%E6%96%87%E9%81%B8_%E7%AC%AC2%E5%8D%B7.pdf#page=46",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/6/68/NLC416-09jh004318-40168_%E6%8A%92%E6%83%85%E6%96%87%E9%81%B8_%E7%AC%AC2%E5%8D%B7.pdf#page=46"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/yuan-mei.jpg",
+        "label": "袁枚笔迹对照 · 《致槐堂函》",
+        "credit": "清袁枚致槐堂函。國立故宮博物院，台北，CC BY 4.0 @ www.npm.gov.tw",
+        "source": "https://digitalarchive.npm.gov.tw/Collection/Detail/28552?dep=P",
+        "attribution": "https://digitalarchive.npm.gov.tw/Collection/Detail/28552?dep=P"
+      },
+      {
         "kind": "link",
         "url": "https://zh.wikisource.org/zh-hans/%E7%A5%AD%E5%A6%B9%E6%96%87",
         "label": "维基文库｜《小仓山房文集》卷十四"
@@ -449,9 +576,10 @@
         "label": "网页朗读"
       }
     ],
-    "photoNote": "有｜《抒情文选》书影",
+    "photoNote": "有｜《祭妹文》篇首，载《抒情文选》第二卷第 41 页",
     "related": "有｜网页朗读",
-    "number": "2-03"
+    "number": "2-03",
+    "text": "余捉蟋蟀，汝奋臂出其间。"
   },
   {
     "id": "part-2-05",
@@ -460,13 +588,21 @@
     "title": "朱自清《给亡妇》",
     "year": "1932年10月写成",
     "quantity": "1",
-    "format": "散文／数字文本与课程书影",
+    "format": "散文／《你我》书影",
     "source": "维基文库｜《给亡妇》",
     "description": "「谦」，朱自清仍这样叫妻子武钟谦。她曾用金镯换来学费，逃难时也没落下他的一箱箱书。这封迟到的信里，有许多当面没能说出口的谢谢。",
     "category": "仍想对你说",
     "status": "main",
     "statusLabel": "主展",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/zhu-letter.jpg",
+        "label": "《给亡妇》篇首，载朱自清《你我》第 68 页",
+        "credit": "中国国家图书馆藏 · Wikimedia Commons",
+        "source": "https://upload.wikimedia.org/wikipedia/commons/2/26/NLC416-05jh001216-772_%E4%BD%A0%E6%88%91.pdf#page=79",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/2/26/NLC416-05jh001216-772_%E4%BD%A0%E6%88%91.pdf#page=79"
+      },
       {
         "kind": "link",
         "url": "https://zh.wikisource.org/zh-hant/%E7%B5%A6%E4%BA%A1%E5%A9%A6",
@@ -483,7 +619,7 @@
         "label": "《给亡妇》课程用书影"
       }
     ],
-    "photoNote": "有｜清华故居图，作地点旁证",
+    "photoNote": "有｜《给亡妇》篇首，载朱自清《你我》第 68 页",
     "related": "有｜《给亡妇》课程用书影",
     "number": "2-05"
   },
@@ -502,6 +638,14 @@
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/yuan-zhen-elegy.jpg",
+        "label": "元稹《遣悲怀三首》其二",
+        "credit": "積塵硬笔抄录，2018年",
+        "source": "https://medium.com/%E5%93%81%E5%91%B3%E8%A9%A9%E8%A9%9E/%E7%B7%B4%E5%AD%97%E5%93%81%E8%A9%A9-%E5%85%83%E7%A8%B9-%E9%81%A3%E6%82%B2%E6%87%B7%E4%B8%89%E9%A6%96-%E5%85%B6%E4%BA%8C-%E6%82%BC%E4%BA%A1%E8%A9%A9%E4%B9%8B%E7%B5%95%E5%94%B1-a2b1fd3ac303",
+        "attribution": "https://medium.com/%E5%93%81%E5%91%B3%E8%A9%A9%E8%A9%9E/%E7%B7%B4%E5%AD%97%E5%93%81%E8%A9%A9-%E5%85%83%E7%A8%B9-%E9%81%A3%E6%82%B2%E6%87%B7%E4%B8%89%E9%A6%96-%E5%85%B6%E4%BA%8C-%E6%82%BC%E4%BA%A1%E8%A9%A9%E4%B9%8B%E7%B5%95%E5%94%B1-a2b1fd3ac303"
+      },
+      {
         "kind": "link",
         "url": "https://zh.wikisource.org/zh/%E9%81%A3%E6%82%B2%E6%87%B7%E4%B8%89%E9%A6%96",
         "label": "维基文库｜《全唐诗》所收《遣悲怀三首》"
@@ -514,7 +658,8 @@
     ],
     "photoNote": "有｜《开明文言读本》书影",
     "related": "有｜选本书影",
-    "number": "2-08"
+    "number": "2-08",
+    "text": "衣裳已施行看尽，针线犹存未忍开。"
   },
   {
     "id": "part-2-10",
@@ -523,7 +668,7 @@
     "title": "归有光《项脊轩志》悼妻段",
     "year": "明，16世纪",
     "quantity": "1",
-    "format": "散文节选／数字文本",
+    "format": "散文节选／绘画对读",
     "source": "维基文库｜《项脊轩志》（《震川文集》）",
     "description": "妻子曾到项脊轩来，问起旧事，伏在桌边学写字。多年后，归有光补记这间小屋，末尾只写庭院里的一棵枇杷树。树冠已经像伞一样张开了。",
     "category": "日常里还看得见你",
@@ -531,13 +676,21 @@
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/loquat.jpg",
+        "label": "与文末枇杷树对读 · 明佚名《枇杷》扇页",
+        "credit": "大都会艺术博物馆藏 · CC0",
+        "source": "https://commons.wikimedia.org/wiki/File:%E6%98%8E_%E4%BD%9A%E5%90%8D_%EF%BC%88%E8%88%8A%E5%82%B3%EF%BC%89%E5%90%B3%E7%82%B3_%E6%9E%87%E6%9D%B7_%E6%89%87-Bird_on_a_Loquat_Tree_MET_DP153519.jpg",
+        "attribution": "https://commons.wikimedia.org/wiki/File:%E6%98%8E_%E4%BD%9A%E5%90%8D_%EF%BC%88%E8%88%8A%E5%82%B3%EF%BC%89%E5%90%B3%E7%82%B3_%E6%9E%87%E6%9D%B7_%E6%89%87-Bird_on_a_Loquat_Tree_MET_DP153519.jpg"
+      },
+      {
         "kind": "link",
         "url": "https://zh.wikisource.org/wiki/%E9%A0%85%E8%84%8A%E8%BB%92%E5%BF%97",
         "label": "维基文库｜《项脊轩志》（《震川文集》）"
       }
     ],
-    "photoNote": "文字展项｜未附照片",
-    "related": "拟制｜原创书案、窗、枇杷叶静帧",
+    "photoNote": "有｜与文末枇杷树对读 · 明佚名《枇杷》扇页",
+    "related": "有｜《枇杷》扇页",
     "number": "2-10",
     "text": "庭有枇杷树，吾妻死之年所手植也，今已亭亭如盖矣。"
   },
@@ -548,7 +701,7 @@
     "title": "李梦阳《封宜人亡妻左氏墓志铭》",
     "year": "明，16世纪前期，左氏1516年卒",
     "quantity": "1",
-    "format": "墓志文字／《空同集》数字影印",
+    "format": "墓志文字／《空同子集》数字影印",
     "source": "重庆市文物考古研究院｜《封宜人亡妻左氏墓志铭》原文及解读",
     "description": "「妻亡，而予然后知吾妻也。」左氏去世以后，衣食、家务和日常谈话都变了。李梦阳逐件写下这些变化，也才看清从前是谁一直在操持。",
     "category": "日常里还看得见你",
@@ -556,18 +709,34 @@
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/li-mengyang.jpg",
+        "label": "《封宜人亡妻左氏墓志铭》篇首 · 《空同子集》卷四十五",
+        "credit": "哈佛大学图书馆藏 · Wikimedia Commons",
+        "source": "https://upload.wikimedia.org/wikipedia/commons/9/99/Harvard_drs_51494773_%E7%A9%BA%E5%90%8C%E5%AD%90%E9%9B%86_v.17.pdf#page=28",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/9/99/Harvard_drs_51494773_%E7%A9%BA%E5%90%8C%E5%AD%90%E9%9B%86_v.17.pdf#page=28"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/li-mengyang-30.jpg",
+        "label": "右页可见「妻亡而予然后知吾妻也」",
+        "credit": "哈佛大学图书馆藏 · Wikimedia Commons",
+        "source": "https://upload.wikimedia.org/wikipedia/commons/9/99/Harvard_drs_51494773_%E7%A9%BA%E5%90%8C%E5%AD%90%E9%9B%86_v.17.pdf#page=30",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/9/99/Harvard_drs_51494773_%E7%A9%BA%E5%90%8C%E5%AD%90%E9%9B%86_v.17.pdf#page=30"
+      },
+      {
         "kind": "link",
         "url": "https://www.cqkaogu.cn/web/article/1438197288133283840/web/content_1438197288133283840.html",
         "label": "重庆市文物考古研究院｜《封宜人亡妻左氏墓志铭》原文及解读"
       },
       {
         "kind": "link",
-        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/NLC892-412000001889-154330_%E7%A9%BA%E5%90%8C%E9%9B%86_%E7%AC%AC11%E5%86%8A.pdf",
-        "label": "国图藏《空同集》扫描"
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/Harvard_drs_51494773_%E7%A9%BA%E5%90%8C%E5%AD%90%E9%9B%86_v.17.pdf#page=28",
+        "label": "哈佛大学图书馆藏《空同子集》卷四十五"
       }
     ],
-    "photoNote": "有｜《空同集》第11册书影",
-    "related": "有｜国图藏《空同集》扫描",
+    "photoNote": "有｜《封宜人亡妻左氏墓志铭》篇首 · 《空同子集》卷四十五",
+    "related": "有｜哈佛大学图书馆藏本",
     "number": "2-11"
   },
   {
@@ -584,6 +753,14 @@
     "status": "main",
     "statusLabel": "主展",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/xiao-shan-letter.jpg",
+        "label": "萧珊致女儿小林的家书，上方有巴金的补笔",
+        "credit": "澎湃新闻记者罗昕摄",
+        "source": "https://www.tsinghua.org.cn/info/1014/12399.htm",
+        "attribution": "https://www.tsinghua.org.cn/info/1014/12399.htm"
+      },
       {
         "kind": "link",
         "url": "https://www.chinawriter.com.cn/2013/2013-08-08/170159.html",
@@ -608,11 +785,19 @@
     "quantity": "1",
     "format": "回忆录／文字导读与纪念本资料",
     "source": "中国作家网｜纪念本书影、家书与家庭照片",
-    "description": "女儿钱瑗和丈夫钱钟书相继离世后，杨绛独自写起一家三口。从海外求学到安家过日子，书里又响起三个人彼此打趣的声音。",
+    "description": "女儿钱瑗和丈夫钱锺书相继离世后，杨绛独自写起一家三口。从海外求学到安家过日子，书里又响起三个人彼此打趣的声音。",
     "category": "日常里还看得见你",
     "status": "main",
     "statusLabel": "主展",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/yang-jiang-letter.jpg",
+        "label": "杨绛代女儿钱瑗写给钱锺书的信",
+        "credit": "京报读书",
+        "source": "https://xinwen.bjd.com.cn/content/s64a7c71de4b090861a267997.html",
+        "attribution": "https://xinwen.bjd.com.cn/content/s64a7c71de4b090861a267997.html"
+      },
       {
         "kind": "link",
         "url": "https://www.chinawriter.com.cn/n1/2023/0626/c404063-40021136.html",
@@ -674,6 +859,14 @@
     "status": "main",
     "statusLabel": "主展",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/jiangchengzi.jpg",
+        "label": "苏轼《江城子·乙卯正月二十日夜记梦》",
+        "credit": "胡维平草书",
+        "source": "https://k.sina.cn/article_6487051972_p182a88ec400100ogue.html",
+        "attribution": "https://k.sina.cn/article_6487051972_p182a88ec400100ogue.html"
+      },
       {
         "kind": "link",
         "url": "https://app.xinhuanet.com/news/article.html?articleId=4dbd1490-8808-46a7-b1de-195b1593b1b8",
@@ -782,6 +975,14 @@
     "statusLabel": "主展",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/xu-yale.jpg",
+        "label": "2009年暮春，耶鲁大学楼顶的徐晓宏",
+        "credit": "陈朗摄",
+        "source": "https://www.aboluowang.com/2024/0124/2008707.html",
+        "attribution": "https://www.aboluowang.com/2024/0124/2008707.html"
+      },
+      {
         "kind": "link",
         "url": "https://mp.weixin.qq.com/s/kxiwQAlTpZ2JRaoYO3F6sQ",
         "label": "原刊入口"
@@ -805,6 +1006,14 @@
     "status": "main",
     "statusLabel": "主展",
     "media": [
+      {
+        "kind": "image",
+        "url": "assets/collection/xu-michigan.jpg",
+        "label": "徐晓宏纪念肖像",
+        "credit": "密歇根大学社会学系",
+        "source": "https://lsa.umich.edu/soc/people/in-memoriam/xiaohong-xu.html",
+        "attribution": "https://lsa.umich.edu/soc/people/in-memoriam/xiaohong-xu.html"
+      },
       {
         "kind": "link",
         "url": "https://lsa.umich.edu/soc/people/in-memoriam/xiaohong-xu.html",
@@ -852,7 +1061,12 @@
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "有，关联《奥菲莉娅》",
     "author": "约翰·威廉·沃特豪斯",
-    "number": "3-01"
+    "number": "3-01",
+    "reading": {
+      "excerpt": "况是青春日将暮，桃花乱落如红雨。",
+      "source": "李贺《将进酒》",
+      "note": "诗里落下的是桃花。画里的玫瑰还在枝头，离她的脸只有一息。"
+    }
   },
   {
     "id": "part-3-02",
@@ -888,6 +1102,13 @@
         "kind": "link",
         "url": "https://www.tate.org.uk/art/artworks/millais-ophelia-n01506",
         "label": "泰特美术馆｜《奥菲莉娅》馆藏"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/hamlet-willow.jpg",
+        "label": "王后讲述奥菲莉娅之死",
+        "credit": "Hamlet，第四幕第七场，第 111 页",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Hamlet%2C_Prince_of_Denmark%3B_%28IA_hamletprinceofde01shak%29.pdf#page=123"
       }
     ],
     "reviewMedia": {
@@ -899,7 +1120,12 @@
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "有，关联《哈姆雷特》《玫瑰之魂》",
     "author": "约翰·埃弗里特·米莱",
-    "number": "3-02"
+    "number": "3-02",
+    "reading": {
+      "excerpt": "她的衣裙铺展开来，托着她浮了一会儿。……衣裳吸饱了水，把她从歌声里拖进泥淖。",
+      "source": "莎士比亚《哈姆雷特》第四幕第七场，王后台词节译",
+      "note": "我们听见王后说她在唱歌，却听不见她唱的那几句。再看画中微张的嘴。"
+    }
   },
   {
     "id": "part-3-08",
@@ -916,21 +1142,33 @@
     "statusLabel": "",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/daiyu-flowers.jpg",
+        "label": "林黛玉葬花剧照",
+        "credit": "1987年版电视剧《红楼梦》"
+      },
+      {
         "kind": "link",
         "label": "央视网｜《红楼梦》第12集《埋香冢飞燕泣残红》",
         "url": "https://tv.cctv.com/2009/12/15/VIDE1355708045674372.shtml"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/honglou-27.jpg",
+        "label": "《葬花吟》末段",
+        "credit": "《红楼梦》第七册，第二十七回",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/b/bf/NLC892-411999030736-222952_%E7%B4%85%E6%A8%93%E5%A4%A2_%E7%AC%AC7%E5%86%8A.pdf#page=44"
       }
     ],
-    "reviewMedia": {
-      "kind": "image",
-      "url": "exhibit-review/part-3-08.png",
-      "label": "《红楼梦》林黛玉葬花剧照",
-      "category": "表内图版"
-    },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "有，关联《葬花吟》及林黛玉焚稿剧照",
     "author": "电视剧《红楼梦》",
-    "number": "3-03"
+    "number": "3-03",
+    "reading": {
+      "excerpt": "侬今葬花人笑痴，他年葬侬知是谁？",
+      "source": "《红楼梦》第二十七回《葬花吟》",
+      "note": "甲戌本的批者读到这里，几次提笔，却说自己「举笔再四，不能下批」。"
+    }
   },
   {
     "id": "part-3-09",
@@ -947,21 +1185,33 @@
     "statusLabel": "",
     "media": [
       {
+        "kind": "image",
+        "url": "assets/collection/daiyu-manuscript.jpg",
+        "label": "林黛玉焚稿剧照",
+        "credit": "1987年版电视剧《红楼梦》"
+      },
+      {
         "kind": "link",
         "label": "央视网｜《红楼梦》第33集《惊噩耗黛玉魂归》",
         "url": "https://tv.cctv.com/2009/12/18/VIDE1355623813221795.shtml"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/honglou-27.jpg",
+        "label": "《葬花吟》末段",
+        "credit": "《红楼梦》第七册，第二十七回",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/b/bf/NLC892-411999030736-222952_%E7%B4%85%E6%A8%93%E5%A4%A2_%E7%AC%AC7%E5%86%8A.pdf#page=44"
       }
     ],
-    "reviewMedia": {
-      "kind": "image",
-      "url": "exhibit-review/part-3-09.png",
-      "label": "《红楼梦》林黛玉焚稿剧照",
-      "category": "表内图版"
-    },
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "有，关联林黛玉葬花剧照",
     "author": "电视剧《红楼梦》",
-    "number": "3-04"
+    "number": "3-04",
+    "reading": {
+      "excerpt": "一朝春尽红颜老，花落人亡两不知！",
+      "source": "《红楼梦》第二十七回《葬花吟》末句",
+      "note": "把葬花时的自问带到焚稿这一幕。当她亲手烧去诗稿，谁还能读到她写过的话？"
+    }
   },
   {
     "id": "part-3-07",
@@ -984,6 +1234,20 @@
         "credit": "埃杜阿尔·维耶诺，法国国家图书馆",
         "source": "https://commons.wikimedia.org/wiki/File:%C3%89douard_Vi%C3%A9not_-_Portrait_de_Marie_Duplessis,_dite_la_dame_aux_cam%C3%A9lias.jpg",
         "license": "Public Domain"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/camellia-title.jpg",
+        "label": "《茶花女遗事》扉页",
+        "credit": "林纾、王寿昌合译",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/9/90/NLC416-08jh005594-97346_%E8%8C%B6%E8%8A%B1%E5%A5%B3%E9%81%BA%E4%BA%8B.pdf#page=2"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/camellia-letter.jpg",
+        "label": "十二月十五日，病中手记",
+        "credit": "《茶花女遗事》小说内页",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/9/90/NLC416-08jh005594-97346_%E8%8C%B6%E8%8A%B1%E5%A5%B3%E9%81%BA%E4%BA%8B.pdf#page=107"
       }
     ],
     "reviewMedia": {
@@ -995,7 +1259,12 @@
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "有，关联小仲马《茶花女》及林黛玉剧照",
     "author": "埃杜阿尔·维耶诺",
-    "number": "3-05"
+    "number": "3-05",
+    "reading": {
+      "excerpt": "今日为十二月十五日。余已病三四日矣。",
+      "source": "小仲马《茶花女遗事》，林纾、王寿昌合译，标点今加",
+      "note": "这段病中记述属于小说人物玛格丽特。回头看肖像，画中人的名字是玛丽·杜普莱西。"
+    }
   },
   {
     "id": "part-3-05",
@@ -1034,7 +1303,11 @@
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "有，关联《腐尸》法文原文",
     "author": "夏尔·波德莱尔",
-    "number": "3-06"
+    "number": "3-06",
+    "reading": {
+      "excerpt": "爱人，记得我们看见的东西吗？那是个美好的夏日清晨。",
+      "source": "波德莱尔《恶之花》之《腐尸》，开篇节译"
+    }
   },
   {
     "id": "part-3-06",
@@ -1074,7 +1347,12 @@
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "有，关联《恶之花》",
     "author": "夏尔·波德莱尔",
-    "number": "3-07"
+    "number": "3-07",
+    "reading": {
+      "excerpt": "我留住了我那已分解的爱情的形状和神髓。",
+      "source": "波德莱尔《腐尸》，结尾节译",
+      "note": "把开头的「记得」与末尾的「留住」连起来读。诗里被保留下来的，究竟是什么？"
+    }
   },
   {
     "id": "part-3-11",
@@ -1102,12 +1380,25 @@
         "kind": "link",
         "url": "https://www.munch.no/en/our-collection/the-sick-child/",
         "label": "蒙克博物馆｜作品与版本说明"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/munch-notes.jpg",
+        "label": "蒙克谈《病孩》",
+        "credit": "MUNCH / eMunch，MM N 415，6v",
+        "attribution": "https://www.emunch.no/TRANS_HYBRIDMM_N0415.xhtml",
+        "preview": "assets/collection/munch-preview.jpg"
       }
     ],
     "license": "嵌图仅供本地核对，公开展示许可待核。",
     "related": "有，关联历史肺结核病房照片",
     "author": "爱德华·蒙克",
-    "number": "3-08"
+    "number": "3-08",
+    "reading": {
+      "excerpt": "我想重新找回最初的印象。",
+      "source": "爱德华·蒙克，手稿 MM N 415，第 6 叶背面，节译",
+      "note": "沿着女孩的红发，找到她身后的白枕。看过三次之后，再回到手稿里读这句话。"
+    }
   },
   {
     "id": "part-3-17",
@@ -1130,9 +1421,22 @@
         "source": "https://commons.wikimedia.org/wiki/File:Edvard_Munch._The_Sick_Child_I_%28Det_syke_barn_I%29._1896_%E2%80%94_Lithograph_%2825075586795%29.jpg",
         "license": "CC BY-SA 2.0",
         "attribution": "https://commons.wikimedia.org/wiki/File:Edvard_Munch._The_Sick_Child_I_%28Det_syke_barn_I%29._1896_%E2%80%94_Lithograph_%2825075586795%29.jpg"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/munch-notes.jpg",
+        "label": "蒙克谈《病孩》",
+        "credit": "MUNCH / eMunch，MM N 415，6v",
+        "attribution": "https://www.emunch.no/TRANS_HYBRIDMM_N0415.xhtml",
+        "preview": "assets/collection/munch-preview.jpg"
       }
     ],
-    "number": "3-09"
+    "number": "3-09",
+    "reading": {
+      "excerpt": "我想重新找回最初的印象。",
+      "source": "爱德华·蒙克，手稿 MM N 415，第 6 叶背面，节译",
+      "note": "石版画里，红发失去了颜色。蒙克用什么让我们依然认得这个女孩？"
+    }
   },
   {
     "id": "part-3-18",
@@ -1155,6 +1459,14 @@
         "source": "https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_The_Sick_Child_-_MM.M.00052_-_Munch_Museum.jpg",
         "license": "CC BY-SA 4.0",
         "attribution": "https://commons.wikimedia.org/wiki/File:Edvard_Munch_-_The_Sick_Child_-_MM.M.00052_-_Munch_Museum.jpg"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/munch-notes.jpg",
+        "label": "蒙克谈《病孩》",
+        "credit": "MUNCH / eMunch，MM N 415，6v",
+        "attribution": "https://www.emunch.no/TRANS_HYBRIDMM_N0415.xhtml",
+        "preview": "assets/collection/munch-preview.jpg"
       }
     ],
     "number": "3-10",
@@ -1163,6 +1475,11 @@
       "url": "exhibit-review/part-3-11.png",
       "label": "《病孩》晚期油画",
       "category": "表内图版"
+    },
+    "reading": {
+      "excerpt": "我想重新找回最初的印象。",
+      "source": "爱德华·蒙克，手稿 MM N 415，第 6 叶背面，节译",
+      "note": "四十多年后，蒙克回到白枕旁。试着把这一幅和第一幅画里的两双手放在一起看。"
     }
   },
   {
@@ -1172,8 +1489,8 @@
     "title": "庭院与枇杷树意象照片",
     "year": "",
     "quantity": "1",
-    "source": "原文档所收集的网络图片；具体出处待核实",
-    "description": "归有光说，妻子去世那年种下的枇杷树，如今已亭亭如盖。树独自在庭院里长了许多年，树冠铺开的样子替他记着时间。",
+    "source": "JMK 摄，开花的枇杷树，意象配图",
+    "description": "归有光在文章末尾补上这棵树。树冠铺开的样子替他记着时间。挂轴上的照片取意于这段文字。",
     "category": "第三章",
     "status": "listed",
     "media": [
@@ -1185,9 +1502,21 @@
         "license": "CC BY-SA 4.0",
         "source": "https://commons.wikimedia.org/wiki/File:Eriobotrya_japonica,_habitus,_Wingatepark-buiteklub,_a.jpg",
         "attribution": "https://commons.wikimedia.org/wiki/File:Eriobotrya_japonica,_habitus,_Wingatepark-buiteklub,_a.jpg"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/xiangji-end.jpg",
+        "label": "《项脊轩志》末段",
+        "credit": "《归有光文精选》",
+        "attribution": "https://upload.wikimedia.org/wikipedia/commons/e/e7/NLC416-09jh001294-30267_%E6%AD%B8%E6%9C%89%E5%85%89%E6%96%87%E7%B2%BE%E9%81%B8.pdf#page=18"
       }
     ],
-    "number": "3-11"
+    "number": "3-11",
+    "reading": {
+      "excerpt": "庭有枇杷树，吾妻死之年所手植也，今已亭亭如盖矣。",
+      "source": "归有光《项脊轩志》",
+      "note": "回到「空梁落月」里的原文，再读一遍「今已」。从栽下树到写下这两个字，中间隔了多少年？"
+    }
   },
   {
     "id": "part-3-20",
@@ -1197,8 +1526,8 @@
     "year": "南宋",
     "author": "佚名，仿马远",
     "quantity": "1",
-    "source": "原文档所收集的中国水墨画；作者及出处待核实",
-    "description": "「料得年年肠断处，明月夜，短松冈。」苏轼写到梦醒，词里的人影消失了。松枝伸向月下的远山。图版选用仿马远的《松阴玩月图》，回应词中的月与松。",
+    "source": "仿马远《松阴玩月图》，大都会艺术博物馆藏",
+    "description": "苏轼写到梦醒，词里的人影消失了。松枝伸向月下的远山。图版选用仿马远的《松阴玩月图》，回应词中的月与松。",
     "category": "第三章",
     "status": "listed",
     "media": [
@@ -1209,9 +1538,22 @@
         "credit": "大都会艺术博物馆藏",
         "source": "https://commons.wikimedia.org/wiki/File:%E5%8D%97%E5%AE%8B_%E4%BD%9A%E5%90%8D_%E5%80%A3%E9%A6%AC%E9%81%A0_%E6%9D%BE%E9%99%B0%E7%8E%A9%E6%9C%88%E5%9C%96_%E5%86%8A%E9%A0%81-Viewing_the_Moon_under_a_Pine_Tree_MET_DP153498.jpg",
         "license": "CC0 1.0"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/jiangchengzi.jpg",
+        "label": "苏轼《江城子·乙卯正月二十日夜记梦》",
+        "credit": "胡维平草书",
+        "source": "https://k.sina.cn/article_6487051972_p182a88ec400100ogue.html",
+        "attribution": "https://k.sina.cn/article_6487051972_p182a88ec400100ogue.html"
       }
     ],
-    "number": "3-12"
+    "number": "3-12",
+    "reading": {
+      "excerpt": "料得年年肠断处，明月夜，短松冈。",
+      "source": "苏轼《江城子·乙卯正月二十日夜记梦》",
+      "note": "循着「年年」回到词的开头。十年过去，梦里的人还坐在小窗前。"
+    }
   },
   {
     "id": "part-3-21",
@@ -1233,9 +1575,28 @@
         "credit": "瓦妮莎·贝尔设计，霍加斯出版社",
         "source": "https://commons.wikimedia.org/wiki/File:Al_faro._Virginia_Woolf,_1927.jpg",
         "license": "Public Domain"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/lighthouse-1.jpg",
+        "label": "「时光流逝」页末",
+        "credit": "To the Lighthouse，第 199 页",
+        "attribution": "https://web.english.upenn.edu/~cavitch/pdf-library/Woolf_To-the_Lighthouse.pdf#page=195"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/lighthouse-2.jpg",
+        "label": "「时光流逝」续页",
+        "credit": "To the Lighthouse，第 200 页",
+        "attribution": "https://web.english.upenn.edu/~cavitch/pdf-library/Woolf_To-the_Lighthouse.pdf#page=196"
       }
     ],
-    "number": "3-13"
+    "number": "3-13",
+    "reading": {
+      "excerpt": "［拉姆齐先生伸出双臂。妻子已在前一夜突然离世。他的双臂依然空着。］",
+      "source": "弗吉尼亚·伍尔夫《到灯塔去》第二部，节译",
+      "note": "打开书页，从第 199 页的最后一行读到下一页，找到合上的方括号。"
+    }
   },
   {
     "id": "part-3-22",
@@ -1257,9 +1618,28 @@
         "credit": "奥德罗普高美术馆藏",
         "source": "https://commons.wikimedia.org/wiki/File:Hammersh%C3%B8i_Dust_motes_dancing.jpg",
         "license": "Public Domain"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/lighthouse-1.jpg",
+        "label": "「时光流逝」页末",
+        "credit": "To the Lighthouse，第 199 页",
+        "attribution": "https://web.english.upenn.edu/~cavitch/pdf-library/Woolf_To-the_Lighthouse.pdf#page=195"
+      },
+      {
+        "kind": "image",
+        "url": "assets/collection/lighthouse-2.jpg",
+        "label": "「时光流逝」续页",
+        "credit": "To the Lighthouse，第 200 页",
+        "attribution": "https://web.english.upenn.edu/~cavitch/pdf-library/Woolf_To-the_Lighthouse.pdf#page=196"
       }
     ],
-    "number": "3-14"
+    "number": "3-14",
+    "reading": {
+      "excerpt": "［拉姆齐先生伸出双臂。妻子已在前一夜突然离世。他的双臂依然空着。］",
+      "source": "弗吉尼亚·伍尔夫《到灯塔去》第二部，节译",
+      "note": "画与小说在这里相遇。读完方括号里的几行字，再看窗前空着的那块地方。"
+    }
   },
   {
     "id": "part-4-01",

@@ -414,7 +414,7 @@ async function start() {
   const requested=layout.views.find(v=>v.id===params.get('view'));
   if(requested)setView(world.camera,requested);
   if(debugControls || worldOnly){enter();setTop(params.has('plan')); if(worldOnly)$('debug').hidden=true;}
-  const tourViews=['yan','moonlight','chair','loquat','sunset','morning','keats','workshop','ophelia','blossom','skylight','promo'];
+  const tourViews=['media','xu','elegy','zhao','jiangchengzi','xiaoshan','yangjiang','catalogue','yan','moonlight','chair','loquat','sunset','morning','keats','workshop','third','hamlet','camellia','fleurs','munch','manuscript','scrolls','woolf','ophelia','blossom','skylight','promo'];
   if(tourViews.includes(requested?.id) && !params.has('white') && !worldOnly && !params.has('plan') && !params.has('debug')){
     $('debug').hidden=true;
     resume(true);
@@ -493,7 +493,7 @@ async function start() {
         action=top||catalogue.isOpen||!$('chat').hidden||walker.freeCursor?null:world.gaze();
         wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
-        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface' || action?.item?.id==='part-2-01');
+        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface' || action?.item?.id==='part-2-01' || action?.item?.part===3 || !!action?.item?.voice);
         if(action){
           const prompt=(walker.isTouch?'点击  ·  ':'E  ·  ')+action.title;
           if($('interaction').textContent!==prompt)$('interaction').textContent=prompt;

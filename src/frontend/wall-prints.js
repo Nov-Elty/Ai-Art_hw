@@ -32,52 +32,65 @@ export function addWallPrint(world,item,image,action,{canvasMap,serif,sans}){
     ctx.fillStyle='#f4eada';ctx.fillRect(13,13,w-26,h-26);
     ctx.fillStyle=tone;ctx.textBaseline='middle';
     const number=item.number.replace('-', ' / ');
-    if(item.lines){
-      const pad=w*.094;
-      const ruled=['upper-west','upper-arc-a'].includes(item.display.wall)||item.unit==='unit3';
-      if(ruled){
-        // Paper, walnut and a short vermilion rule echo the central handscroll.
-        ctx.fillStyle='#392b25';ctx.fillRect(0,0,w,h);
-        ctx.fillStyle='#bda178';ctx.fillRect(14,14,w-28,h-28);
-        ctx.fillStyle='#f6eddb';ctx.fillRect(18,18,w-36,h-36);
-        ctx.fillStyle='#982e20';ctx.fillRect(pad,h*.095,6,h*.047);
-        ctx.font='24px '+sans;ctx.fillText(number,pad+24,h*.119);
-        ctx.textAlign='right';ctx.fillStyle=tone;ctx.font='30px '+serif;
-        ctx.fillText(item.printTitle,w-pad,h*.119,w-2*pad-140);
-        ctx.textAlign='left';ctx.fillStyle='#bda178';ctx.fillRect(pad,h*.186,w-2*pad,2);
-      }else{
-        ctx.fillStyle=tone;ctx.fillRect(13,13,w-26,h*.135);
-        ctx.fillStyle='#faf6ec';ctx.font='24px '+sans;
-        ctx.fillText(number+'     '+item.printTitle,pad,h*.084,w-2*pad);
+    if(item.voice){
+      // All three portraits share a baseline. Keep the quotation above the vitrine.
+      const {speaker,excerpt,medium}=item.voice;
+      const side=item.sidePortrait;
+      const x=w*.49,right=w-56,span=right-x;
+      ctx.fillStyle='#253735';ctx.fillRect(13,13,w-26,h-26);
+      ctx.fillStyle='#dfbd85';ctx.font='26px '+sans;
+      ctx.fillText(number+'    /    '+item.printTitle,x,h*.135,span);
+      ctx.fillRect(x,h*.21,span,2);
+      ctx.fillStyle='#fff1d8';ctx.font=Math.round(w*.048)+'px '+serif;
+      excerpt.forEach((line,i)=>ctx.fillText(line,x,h*((side ? .39 : .34)+.125*i),span));
+      if(side){
+        ctx.fillStyle='#b6a27a';ctx.fillRect(56,h*.745,w-112,2);
+        ctx.fillStyle='#fff1d8';ctx.font='44px '+serif;
+        ctx.fillText(speaker,56,h*.858,x-70);
+        ctx.fillStyle='#dfbd85';ctx.font='28px '+sans;
+        ctx.fillText(medium,x,h*.858,span);
+        return;
       }
-      ctx.fillStyle='#2b2421';
-      const longest=Math.max(...item.lines.map(line=>line.length));
-      const fit=item.lines.length>2 ? (w-2*pad)/longest : w*.093;
-      ctx.font=Math.round(Math.min(fit,w*.093,h*.095))+'px '+serif;
-      const start=.4525-.0725*(item.lines.length-1);
-      item.lines.forEach((line,i)=>ctx.fillText(line,pad,h*(start+.145*i),w-2*pad));
-      ctx.fillStyle=ruled?'#982e20':tone;ctx.fillRect(pad,h*.717,48,ruled?5:2);
-      ctx.font='26px '+sans;
-      ctx.fillText(item.credit,pad,h*.798,w-2*pad);
-      if(item.year&&!item.credit.includes(item.year)){
-        ctx.font='21px '+sans;ctx.fillText(item.year,pad,h*.876,w-2*pad);
-      }
-    }else{
-      ctx.fillRect(43,h-116,w-86,1);
-      ctx.font='21px '+sans;ctx.fillText(image?.category==='AI 意象画'?'AI 意象画':number,43,h-68);
-      ctx.textAlign='right';ctx.font='32px '+serif;
-      ctx.fillText(item.printTitle,w-43,h-68,w-176);
+      ctx.fillStyle='#dfbd85';ctx.fillRect(x,h*.60,45,4);
+      ctx.font='40px '+serif;ctx.fillStyle='#fff1d8';
+      ctx.fillText(speaker,x,h*.69,span);
+      ctx.font='28px '+sans;ctx.fillStyle='#dfbd85';
+      ctx.fillText(medium,x,h*.86,span);
+      return;
     }
+    if(item.darkMat){
+      ctx.fillStyle='#513831';ctx.fillRect(13,13,w-26,h-26);
+      ctx.fillStyle='#faead2';
+    }
+    if(item.printCaption){
+      ctx.textAlign='center';ctx.font='36px '+serif;
+      ctx.fillText(item.printCaption,w/2,h-177,w-96);
+      ctx.textAlign='left';
+    }
+    ctx.fillRect(43,h-116,w-86,1);
+    ctx.font='21px '+sans;ctx.fillText(image?.category==='AI 意象画'?'AI 意象画':number,43,h-68);
+    ctx.textAlign='right';ctx.font='32px '+serif;
+    ctx.fillText(item.printTitle,w-43,h-68,w-176);
   });
-  if(image && !item.lines){
+  if(image){
     const picture=new Image();
     picture.onload=()=>{
       const {width:w,height:h}=map.image;
-      const inset=landscape?48:43;
-      const available=h-inset-143;
-      const scale=Math.min((w-2*inset)/picture.width,available/picture.height);
-      const pw=picture.width*scale,ph=picture.height*scale;
-      map.image.getContext('2d').drawImage(picture,(w-pw)/2,inset+(available-ph)/2,pw,ph);
+      const ctx=map.image.getContext('2d');
+      if(item.voice){
+        const left=item.sidePortrait?56:13,top=item.sidePortrait?Math.round(h*.11):13;
+        const pw=Math.round(w*(item.sidePortrait ? .38 : .43)),ph=item.sidePortrait?Math.round(h*.55):h-26;
+        const scale=Math.max(pw/picture.width,ph/picture.height);
+        const sw=pw/scale,sh=ph/scale;
+        ctx.drawImage(picture,(picture.width-sw)/2,(picture.height-sh)/2,sw,sh,left,top,pw,ph);
+        if(!item.sidePortrait){ctx.fillStyle='#b6a27a';ctx.fillRect(pw+13,13,3,ph);}
+      }else{
+        const inset=landscape?48:43;
+        const available=h-inset-143-(item.printCaption?88:0);
+        const scale=Math.min((w-2*inset)/picture.width,available/picture.height);
+        const pw=picture.width*scale,ph=picture.height*scale;
+        ctx.drawImage(picture,(w-pw)/2,inset+(available-ph)/2,pw,ph);
+      }
       map.needsUpdate=true;
     };
     picture.src=asset(image.url);
