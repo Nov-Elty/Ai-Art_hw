@@ -146,17 +146,17 @@
     "author": "沈从文",
     "status": "original",
     "category": "单元引言",
-    "description": "在听涛山，一句话从「我」写到「人」。转过身，墙上有一碗炒饭、一句玩笑、一朵手绘的小花。你希望别人记住自己的哪件小事？",
+    "description": "在听涛山，一句话从「我」写到「人」。看向旁边的展墙，有一碗炒饭、一句玩笑、一朵手绘的小花。你希望别人记住自己的哪件小事？",
     "text": "墨绿台灯下摊开着一本留言簿。你也可以在这里留下一句话。",
     "source": "《在生命有限的地方》单元四策展撰文",
     "license": "项目原创文字",
     "display": {
-      "wall": "restrooms",
-      "along": 0.566,
-      "side": -1,
-      "y": 1.53,
-      "width": 2.24,
-      "height": 1.36
+      "wall": "butterfly-partition",
+      "along": 0.57,
+      "side": 1,
+      "y": 1.66,
+      "width": 2.92,
+      "height": 1.60
     }
   },
   {
@@ -333,11 +333,13 @@
     ],
     "display": {
       "wall": "restrooms",
-      "along": 0.7,
+      "along": 0.69,
       "side": -1,
-      "y": 1.58,
-      "width": 1.86,
-      "height": 1.2
+      "y": 1.79,
+      "width": 3.15,
+      "height": 0.95,
+      "gap": 0.15,
+      "scanWindows": [[89, 97, 544, 599], [134, 97, 453, 599], [65, 105, 591, 582]]
     },
     "related": [
       "4-08",
@@ -384,12 +386,14 @@
     ],
     "display": {
       "wall": "east-display",
-      "along": 0.5,
+      "along": 0.455,
       "side": -1,
-      "offset": 0.23,
-      "y": 1.58,
-      "width": 1.65,
-      "height": 1.15
+      "followCurve": true,
+      "y": 1.72,
+      "width": 3.49,
+      "height": 0.95,
+      "gap": 0.32,
+      "scanWindows": [[65, 105, 590, 583], [65, 212, 590, 368], [65, 139, 590, 515]]
     },
     "related": [
       "4-11",

@@ -69,3 +69,39 @@ export function addWallPrint(world,item,image,action,{canvasMap,serif,sans}){
   world.scene.add(print);
   world.targets.push(print);
 }
+
+// Bend the whole installation, including rails, glass and captions. Measure
+// along the face of the wall so that each square retains its physical width.
+export function wrapFrames(group,{wall,along,side=1}) {
+  const {points,thickness}=layout.walls.find(w=>w.id===wall);
+  const centre=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)));
+  const samples=160;
+  const face=new T.CatmullRomCurve3(Array.from({length:samples+1},(_,i)=>{
+    const t=i/samples, normal=centre.getTangentAt(t).applyAxisAngle(new T.Vector3(0,1,0),-Math.PI/2);
+    return centre.getPointAt(t).addScaledVector(normal,side*(thickness/2+.014));
+  }));
+  const length=face.getLength();
+  group.updateMatrix();
+  const toLocal=group.matrix.clone().invert();
+  const up=new T.Vector3(0,1,0);
+  for(const mesh of group.children){
+    const old=mesh.geometry, {width,height,depth}=old.parameters;
+    const segments=Math.ceil(width/.022);
+    const geo=depth===undefined ? new T.PlaneGeometry(width,height,segments) :
+      new T.BoxGeometry(width,height,depth,segments);
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=mesh.position.x+pos.getX(i);
+      const t=along+side*x/length;
+      const normal=face.getTangentAt(t).applyAxisAngle(up,-Math.PI/2);
+      const pt=face.getPointAt(t).addScaledVector(normal,side*(mesh.position.z+pos.getZ(i)));
+      pt.y=group.position.y+mesh.position.y+pos.getY(i);
+      pt.applyMatrix4(toLocal);
+      pos.setXYZ(i,pt.x,pt.y,pt.z);
+    }
+    geo.computeVertexNormals();
+    mesh.position.set(0,0,0);
+    mesh.geometry=geo;
+    old.dispose();
+  }
+}

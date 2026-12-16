@@ -15,6 +15,7 @@ export const pixel = ([x, z]) => [
 
 const wall = (id, points, settings = {}) => ({ id, points: points.map(point), thickness: .18, height: 3.65, ...settings });
 const display = { height: 2.86, thickness: .13 };
+const chapterBoundary = 840;
 const annex = { thickness: .22 };
 const curve = (id, start, segments, settings = display) => {
   const points = [start];
@@ -78,6 +79,8 @@ export const layout = {
     wall('third-south-return', [[540,267],[620,267],[620,264],[638,264],[638,235]], display),
     wall('utility', [[679,270],[679,233],[724,233]], annex),
     wall('restrooms', [[724,271],[724,202],[954,202],[954,271]], annex),
+    // The north end leaves a passage beside the existing structural column.
+    wall('butterfly-partition', [[chapterBoundary,202],[chapterBoundary,126]], {...display,thickness:.16}),
     wall('restrooms-inner-a', [[793,202],[793,271]], annex),
     wall('restrooms-inner-b', [[835,202],[835,271]], annex),
     curve('east-display', [955,247], [[[963,270],[976,270],[995,270]], [[1026,270],[1040,261],[1040,237]]])
@@ -105,8 +108,8 @@ export const layout = {
   areas: [
     area('entrance',[5,62],[160,271],[58,117]),
     area('remembrance',[160,62],[539,271],[333,142]),
-    area('unit3',[539,62],[845,271],[718,155]),
-    area('unit4',[845,62],[1042,271],[965,145])
+    area('unit3',[539,62],[chapterBoundary,271],[718,155]),
+    area('unit4',[chapterBoundary,62],[1042,271],[965,145])
   ],
   views: [
     view('entrance','入口与主视觉',[39,169],[79,219.5],-.065),
@@ -127,8 +130,12 @@ export const layout = {
     view('portraits','弧墙 · 安妮与父母',[458,137],[456,65]),
     view('letters','弧墙 · 手迹与家书',[210,185],[222,263]),
     view('munch','落红如雨 · 病孩三联画',[781,134],[781,202]),
+    view('butterfly','芳草年年 · 入口幕墙',[766,144],[840,164],-.045),
     view('ophelia','落红如雨 · 奥菲莉娅',[601,206],[595,267]),
-    view('workshop','芳草年年 · 写作台',[898,152],[881,183],-.29),
+    view('inscription','芳草年年 · 碑文与手写便签',[949,109],[885,174],.01),
+    view('workshop','芳草年年 · 写作台',[887,150],[866,185],-.29),
+    view('arc-notes','芳草年年 · 弧墙手写便签',[997,206],[997,270],-.013),
+    view('arc-side','芳草年年 · 弧墙侧面',[963,217],[1001,267],-.018),
     view('meadow','芳草年年 · 花径',[890,151],[980,167],-.29),
     view('first-note','留言墙首张便签',[878,118],[878,62],.2)
   ],

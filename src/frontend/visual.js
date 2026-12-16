@@ -32,10 +32,22 @@ export async function chapterTitle(map,id,x,y,width,light=false){
   const ctx=map.image.getContext('2d');
   const height=width*.3;
   ctx.save();
-  ctx.fillStyle=light?'#f7e9d5':'#211c19';
+  ctx.fillStyle=light?'#fff':'#211c19';
   if(img){
-    if(light)ctx.filter='brightness(0) invert(1) sepia(.25)';
-    ctx.drawImage(img,x,y,width,height);
+    // Canvas filters vary across WebKit versions. Recolour only the glyph
+    // alpha mask, never the already opaque mural underneath it.
+    let lettering=img;
+    if(light){
+      lettering=document.createElement('canvas');
+      lettering.width=img.naturalWidth;
+      lettering.height=img.naturalHeight;
+      const mask=lettering.getContext('2d');
+      mask.drawImage(img,0,0);
+      mask.globalCompositeOperation='source-in';
+      mask.fillStyle='#fff';
+      mask.fillRect(0,0,lettering.width,lettering.height);
+    }
+    ctx.drawImage(lettering,x,y,width,height);
   }else{
     ctx.font=width/4+'px serif';
     ctx.fillText(units[id].title,x,y+height*.8,width);

@@ -102,7 +102,7 @@ export function createUnit4Installations(world, { onToast }) {
   // 1. Prominent «文字 → Prompt → 意象海报» Interactive Creation Station
   // =========================================================================
   const kiosk = new T.Group();
-  kiosk.position.set(37.55, 0, 4.92);
+  kiosk.position.set(36.91, 0, 5.03);
   kiosk.rotation.y = 2.74; // Local +Z faces north-northeast directly toward visitors in Unit 4
 
   const walnutMat = new T.MeshStandardMaterial({ color: '#47342a', roughness: 0.72 });
@@ -561,7 +561,7 @@ export function createUnit4Installations(world, { onToast }) {
       for (let i=0;i<12;i++) {
         const a = angle+i*Math.PI/6;
         const cx=x+Math.sin(a)*1.12, cz=z+Math.cos(a)*1.12;
-        if (!canStand(cx,cz) || (Math.abs(cx-37.55)<.85 && Math.abs(cz-4.92)<.78)) continue;
+        if (!canStand(cx,cz) || (Math.abs(cx-kiosk.position.x)<.85 && Math.abs(cz-kiosk.position.z)<.78)) continue;
         camera.position.set(cx,camera.position.y,cz);
         camera.lookAt(x,flower.head.position.y,z);
         break;

@@ -3,7 +3,7 @@ import {layout} from './data/layout.js';
 import {exhibition,units} from './data/exhibition.js';
 import {displays} from './data/collection.js';
 import {asset,wallMount} from './spatial.js';
-import {addWallPrint,sheetGeometry} from './wall-prints.js';
+import {addWallPrint,sheetGeometry,wrapFrames} from './wall-prints.js';
 import {illustrate,chapterTitle} from './visual.js';
 import {entranceArtwork,drawEntrancePrint,printSerif} from './entrance-print.js';
 import {posterKey,draftKey,printWidth,printHeight,readLayout} from './entrance-layout.js';
@@ -267,32 +267,56 @@ function entrancePoster(){
 
 export function addDisplays(world) {
   const loader=new T.TextureLoader();
-  function mapped(path,target,fit=false) {
+  function mapped(path,target,fit=false,scanWindow) {
     loader.load(asset(path),map=>{
       map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
       target.material.map?.dispose();target.material.map=map;target.material.needsUpdate=true;
       if(fit){
+        // On the wall, show the original note without the surrounding archive sheet.
+        // The catalogue still opens the complete, unmodified scan.
         const ratio=map.image.width/map.image.height;
+        if(scanWindow){
+          const [x,y,w,h]=scanWindow;
+          map.repeat.set(w/map.image.width,h/map.image.height);
+          map.offset.set(x/map.image.width,1-(y+h)/map.image.height);
+          return; // Scans are fitted before bending the frame and glazing.
+        }
         const {width,height}=target.geometry.parameters;
         target.scale.set(Math.min(1,height*ratio/width),Math.min(1,width/ratio/height),1);
       }
     },undefined,()=>{ target.userData.failedAsset=path; });
   }
   function addInscription(item,group,w,h) {
-    const isKeats=item.id==='part-4-01';
-    const map=canvasMap(1320,Math.round(1320*h/w),(ctx,cw,ch)=>{
+    const shen=item.id==='wall-guide';
+    function draw(ctx,cw,ch,face=serif){
+      ctx.clearRect(0,0,cw,ch);
       ctx.textAlign='center';ctx.textBaseline='middle';
+      if(shen){
+        ctx.fillStyle=ink;ctx.font='115px '+face;
+        const lines=item.inscription.split('\n');
+        lines.forEach((line,i)=>ctx.fillText(line,cw/2,ch*.43+(i-(lines.length-1)/2)*165,cw*.92));
+        ctx.fillStyle=rust;ctx.fillRect(cw/2-39,ch*.71,78,4);
+        ctx.fillStyle=umber;ctx.font='36px '+sans;
+        ctx.fillText('沈从文　／　听涛山墓碑',cw/2,ch*.82);
+        return;
+      }
       ctx.fillStyle=umber;ctx.font='40px '+sans;
-      const topLine=item.inscriptionHeader || (isKeats?'约翰·济慈　/　临终拟定的碑文':'沈从文　/　听涛山墓碑');
-      ctx.fillText(topLine,cw/2,ch*.17);
-      ctx.fillStyle=ink;
-      ctx.font=isKeats?'italic 72px Georgia,serif':'82px '+serif;
-      const lines=item.inscription.split('\n');
-      lines.forEach((line,index)=>ctx.fillText(line,cw/2,ch*.52+(index-(lines.length-1)/2)*112,cw*.92));
+      ctx.fillText(item.inscriptionHeader,cw/2,ch*.17);
+      ctx.fillStyle=ink;ctx.font='italic 72px Georgia,serif';
+      ctx.fillText(item.inscription,cw/2,ch*.52,cw*.92);
       ctx.fillStyle=umber;ctx.font='36px '+sans;
-      const footLine=item.inscriptionFooter || (isKeats?'此地长眠者，声名水上书':'转身到留言墙，留下一句话');
-      ctx.fillText(footLine,cw/2,ch*.88);
-    });
+      ctx.fillText(item.inscriptionFooter,cw/2,ch*.88);
+    }
+    const map=canvasMap(1320,Math.round(1320*h/w),draw);
+    if(shen && document.fonts && typeof FontFace!=='undefined'){
+      const font=new FontFace('ShenInscription','url("'+asset('assets/fonts/shen-mashan.woff2')+'")');
+      font.load().then(face=>{
+        document.fonts.add(face);
+        const c=map.image;
+        draw(c.getContext('2d'),c.width,c.height,'"ShenInscription", KaiTi, serif');
+        map.needsUpdate=true;
+      }).catch(()=>console.warn('碑文字体加载失败，保留宋体'));
+    }
     const letters=printPlane(w,h,map,{transparent:true,depthWrite:false});
     letters.position.z=.022;group.add(letters);
     world.scene.add(group);world.targets.push(group);
@@ -359,27 +383,43 @@ export function addDisplays(world) {
     });
     const images=preview.slice(0,item.part?1:3);
     if(images.length) {
-      const gap=.075,pw=(w-gap*(images.length-1))/images.length;
+      const gap=data.gap??.075,pw=(w-gap*(images.length-1))/images.length;
       images.forEach((img,i)=>{
         const x=(i-(images.length-1)/2)*(pw+gap);
         addProfiledFrame(group,pw,h,x,0,frame);
-        const picture=printPlane(pw-.20,h-.22,canvasMap(64,64,(ctx)=>{ctx.fillStyle='#c4baa6';ctx.fillRect(0,0,64,64);}));
-        picture.position.set(x,0,.040);group.add(picture);mapped(img.url,picture,true);
+        const scan=data.scanWindows?.[i];
+        const scale=scan ? Math.min((pw-.16)/scan[2],(h-.16)/scan[3]) : 1;
+        const picture=printPlane(scan ? scan[2]*scale : pw-.20,scan ? scan[3]*scale : h-.22,canvasMap(64,64,(ctx)=>{ctx.fillStyle='#c4baa6';ctx.fillRect(0,0,64,64);}));
+        picture.position.set(x,0,.040);group.add(picture);mapped(img.url,picture,true,scan);
         const panel=item.panels?.[i];
         if(panel)picture.userData.action={kind:'exhibit',item:panel,title:panel.title};
+        if(scan){
+          const caption=printPlane(pw,.135,canvasMap(760,108,(ctx,cw)=>{
+            ctx.fillStyle='#f4eada';ctx.fillRect(0,0,cw,108);
+            ctx.fillStyle=rust;ctx.fillRect(0,0,7,108);
+            ctx.fillStyle=ink;ctx.font='38px '+serif;ctx.textAlign='center';
+            ctx.fillText(img.label,cw/2,68,cw-54);
+          }));
+          caption.position.set(x,-h/2-.135,.025);
+          caption.userData.action=picture.userData.action;
+          group.add(caption);
+        }
       });
-      const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,cw,ch)=>{
-        ctx.fillStyle='#f4eada';ctx.fillRect(0,0,cw,ch);ctx.fillStyle=rust;ctx.fillRect(0,0,8,ch);
-        const tag=images[0].category==='AI 意象画'?'AI 意象画':item.part?item.number:item.type==='video'?'无声影像':item.year || '';
-        ctx.font='22px '+sans;ctx.textAlign='right';ctx.fillStyle='#744337';ctx.fillText(tag,cw-26,64);
-        const tagW=ctx.measureText(tag).width;
-        const maxTitleW=cw-26-tagW-28-28;
-        ctx.textAlign='left';ctx.fillStyle=ink;
-        const title=item.title.split('（')[0];
-        ctx.font=(title.length>14?'30px ':'35px ')+serif;
-        ctx.fillText(title,28,65,maxTitleW);
-      }));
-      label.position.set(0,-h/2-.14,.025);group.add(label);
+      if(data.followCurve)wrapFrames(group,data);
+      if(!data.scanWindows){
+        const label=printPlane(Math.min(w,1.45),.22,canvasMap(740,108,(ctx,cw,ch)=>{
+          ctx.fillStyle='#f4eada';ctx.fillRect(0,0,cw,ch);ctx.fillStyle=rust;ctx.fillRect(0,0,8,ch);
+          const tag=images[0].category==='AI 意象画'?'AI 意象画':item.part?item.number:item.type==='video'?'无声影像':item.year || '';
+          ctx.font='22px '+sans;ctx.textAlign='right';ctx.fillStyle='#744337';ctx.fillText(tag,cw-26,64);
+          const tagW=ctx.measureText(tag).width;
+          const maxTitleW=cw-26-tagW-28-28;
+          ctx.textAlign='left';ctx.fillStyle=ink;
+          const title=item.title.split('（')[0];
+          ctx.font=(title.length>14?'30px ':'35px ')+serif;
+          ctx.fillText(title,28,65,maxTitleW);
+        }));
+        label.position.set(0,-h/2-.14,.025);group.add(label);
+      }
       world.scene.add(group);world.targets.push(group); trackSpot(world.scene,group,'#ffebd2',17,item.type==='comparison');
     } else {
       attachPanel(world,group,w,h,catalogueMap(item),item.type==='video'?frame:paper);
@@ -392,7 +432,7 @@ export function addDisplays(world) {
     ['remembrance',{wall:'north',along:.258,y:2.69},'生者的追忆'],
     ['remembrance',{wall:'north',along:.533,y:2.69},'生者的追忆'],
     ['unit3',{wall:'north',along:.638,y:2.96}],
-    ['unit4',{wall:'restrooms',along:.70,side:-1,y:2.57},'手写便签']
+    ['unit4',{...displays.find(item=>item.id==='modern-scans-a').display,y:2.63},'手写便签']
   ];
   for(const [id,data,section=units[id].number] of signs) {
     const group=mounted(data);
@@ -412,7 +452,8 @@ export function addDisplays(world) {
 function addChapterMurals(scene){
   const panels=[
     ['remembrance','portal-return',.50,-1,2.55],
-    ['unit3','third-diagonal-south',.64,-1,3.12]
+    ['unit3','third-diagonal-south',.64,-1,3.12],
+    ['unit4','butterfly-partition',.515,-1,3.12]
   ];
   for(const [id,wall,along,side,width] of panels){
     const unit=units[id], height=2.78, w=Math.round(1040*width/height);
@@ -421,13 +462,12 @@ function addChapterMurals(scene){
     const print=canvasMap(w,1040,(ctx)=>{
       ctx.fillStyle='#282422';ctx.fillRect(0,0,w,1040);
       ctx.fillStyle='#a63525';ctx.fillRect(0,0,17,1040);
-      ctx.fillStyle='#d8b89a';ctx.font='32px '+sans;ctx.fillText(unit.number,74,99);
+      ctx.fillStyle='#fff';ctx.font='32px '+sans;ctx.fillText(unit.number,74,99);
       ctx.fillRect(74,139,105,2);
-      ctx.fillStyle='#f7e9d5';
       ctx.font='30px '+serif;ctx.fillText(unit.cue,76,355);
     });
     chapterTitle(print,id,52,155,540,true);
-    const size=id==='remembrance'?598:925;
+    const size=id==='remembrance'?598:id==='unit4'?790:925;
     illustrate(print,unit.motif,w-size-25,388,size);
     panel.add(printPlane(width,height,print));
     scene.add(panel);
@@ -450,21 +490,6 @@ function addWallArt(scene){
   });
   promo.add(printPlane(4.8,2.7,outline,{transparent:true,depthWrite:false}));
   scene.add(promo);
-
-  // The three Munch prints occupy the former banner wall. Put the chapter
-  // heading in the clear space above the Shen Congwen inscription instead.
-  const heading=mounted({wall:'restrooms',along:.566,side:-1,y:2.92});
-  const banner=canvasMap(1080,370,(ctx,w,h)=>{
-    ctx.fillStyle='#282422';ctx.fillRect(0,0,w,h);
-    ctx.fillStyle=rust;ctx.fillRect(0,0,14,h);
-    ctx.fillStyle='#d8b89a';ctx.font='33px '+sans;ctx.fillText(units.unit4.number,70,84);
-    ctx.fillStyle='#f7e9d5';
-    ctx.font='31px '+serif;ctx.fillText(units.unit4.cue,70,300);
-  });
-  chapterTitle(banner,'unit4',47,96,479,true);
-  illustrate(banner,units.unit4.motif,571,5,462);
-  heading.add(printPlane(2.30,.788,banner));
-  scene.add(heading);
 
   // Reuse the curved exhibit backing, keeping the ornament below the prints.
   const decals=[
