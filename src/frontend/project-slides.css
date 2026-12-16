@@ -67,7 +67,7 @@
 .ps-figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:12px}
 .ps-figure>img{display:block;width:100%;height:auto;min-height:0;object-fit:contain;border:1px solid #baa38a}
 .ps-figure figcaption{font-size:20px;line-height:1.5;color:var(--muted)}
-.ps-plan .ps-composition{display:grid;grid-template-columns:minmax(0,39fr) minmax(0,57fr);align-items:center;gap:4%}
+.ps-plan .ps-composition{display:grid;grid-template-columns:minmax(0,33fr) minmax(0,63fr);align-items:center;gap:4%}
 .ps-plan-copy{display:flex;flex-direction:column;gap:22px;min-width:0}
 .ps-plan-copy h3{font-size:clamp(28px,2.5vw,38px)}
 .ps-plan-copy .ps-body-copy{font-size:clamp(20px,1.55vw,22px);line-height:1.85}

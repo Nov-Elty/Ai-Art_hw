@@ -18,7 +18,7 @@ export const projectSlides = [
     { title:'落红如雨', art:'unit3', text:'文学中的死亡书写', motif:'lilies' },
     { title:'芳草年年', art:'unit4', text:'把讲述的权利交给观众', motif:'butterfly' }
   ]},
-  { id:'space', group:'空间方案', layout:'plan', title:'让阅读成为一段行走', image:'assets/project/exhibition-plan.png', alt:'三单元布展图：原单元1与2合并为单元1，原单元3改为单元2，原单元4改为单元3', caption:'布展图 · 单元1 空梁落月 / 单元2 落红如雨 / 单元3 芳草年年', text:'从入口进入「空梁落月」，沿通道阅读自述与追忆；\n穿过斜墙开口走进「落红如雨」，最后抵达「芳草年年」。', note:'阅读 → 观看 → 参与 → 回望自身' },
+  { id:'space', group:'空间方案', layout:'plan', title:'让阅读成为一段行走', image:'assets/project/exhibition-plan.png', alt:'展厅平面图：从入口依次进入空梁落月、落红如雨、芳草年年，下方为原建筑过道', caption:'布展图 · 单元1 空梁落月 / 单元2 落红如雨 / 单元3 芳草年年', text:'从入口进入「空梁落月」，沿通道阅读自述与追忆；\n穿过斜墙开口走进「落红如雨」，最后抵达「芳草年年」。', note:'阅读 → 观看 → 参与 → 回望自身' },
   { id:'remembrance', group:'单元一 · 空梁落月', layout:'unit', title:'在自述与追忆之间', art:'remembrance', image:'assets/project/unit-one.png', alt:'空梁落月单元的虚拟展厅画面', caption:'虚拟展厅 · 空梁落月', lead:'一边，是本人留下的话。\n另一边，是生者继续的讲述。', text:'将家书、手记与悼文并置，\n从具体的关系与生活细节中理解一个人。' },
   { id:'literature', group:'单元二 · 落红如雨', layout:'unit', title:'当死亡进入文学', art:'unit3', image:'assets/project/unit-two.png', alt:'落红如雨单元的虚拟展厅画面', caption:'虚拟展厅 · 落红如雨', lead:'从文学的意象与叙事中，\n看见死亡被赋予的美感与意义。', text:'在阅读与观看之间，\n思考谁在讲述，又如何讲述一段生命。' },
   { id:'participation', group:'单元三 · 芳草年年', layout:'unit', title:'把最后一行，交给自己', art:'unit4', image:'assets/project/unit-three.png', alt:'芳草年年单元的虚拟展厅画面', caption:'虚拟展厅 · 芳草年年', lead:'读过他人的生命，\n也试着为自己写下墓志铭。', text:'从一种习惯、一段经历或一个愿望出发，\n借助 AI 将文字转译为意象海报，\n把对他人的理解，转化为对自身的思考。' },
