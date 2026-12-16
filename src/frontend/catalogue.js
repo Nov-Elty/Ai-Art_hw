@@ -1,3 +1,4 @@
+import {mountYanReader} from './yan-reader.js';
 import {asset} from './spatial.js';
 import {el,button,formField} from './dom.js';
 import {exhibition,units} from './data/exhibition.js';
@@ -15,7 +16,13 @@ import {
 export function createCatalogue(dialog, onClose) {
   const inner=dialog.querySelector('.dialog-content');
 
+  let disposeReader;
   function pauseMedia() {
+    if(disposeReader){
+      disposeReader();
+      disposeReader=null;
+      dialog.classList.remove('yan-open');
+    }
     inner.querySelectorAll('audio,video').forEach(player => player.pause());
   }
   function close(resumeWalk=true) {
@@ -146,6 +153,11 @@ export function createCatalogue(dialog, onClose) {
   }
   function exhibit(item) {
     const container=open([units[item.unit].title,item.number].filter(Boolean).join(' / '),item.title);
+    if(item.id==='part-2-01'){
+      dialog.classList.add('yan-open');
+      disposeReader=mountYanReader(container,item);
+      return;
+    }
     text(container,[item.year,item.author].filter(Boolean).join(' / '),'byline');
     text(container,item.description,'standfirst');
     const media=(item.media ?? []).filter(m=>['image','audio','video'].includes(m.kind));

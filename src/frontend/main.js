@@ -364,7 +364,7 @@ canvas.addEventListener('click',e=>{
   if(walker.active && !walker.dragMode && !walker.freeCursor)return activate();
   if(tapStart){
     const hit=world.gaze(4.8,pointerPoint(e));
-    if(hit && (walker.freeCursor || hit.kind==='preface' || hit.kind==='guide'))return activate(hit);
+    if(hit && (walker.freeCursor || hit.kind==='preface' || hit.kind==='guide' || hit.item?.id==='part-2-01'))return activate(hit);
   }
   if(!walker.active && action)activate();
 });
@@ -412,6 +412,11 @@ async function start() {
   const requested=layout.views.find(v=>v.id===params.get('view'));
   if(requested)setView(world.camera,requested);
   if(debugControls || worldOnly){enter();setTop(params.has('plan')); if(worldOnly)$('debug').hidden=true;}
+  if(requested?.id==='yan' && !params.has('white') && !worldOnly){
+    $('debug').hidden=true;
+    resume(true);
+    if(params.has('read'))activate(world.scene.getObjectByName('part-2-01').userData.action);
+  }
   if(requested?.id==='guide-desk' && params.has('brochure')){
     const desk=world.targets.find(item=>item.userData.action?.kind==='guide');
     if(desk)activate({...desk.userData.action,brochure:true});
@@ -468,14 +473,14 @@ async function start() {
         action=top||catalogue.isOpen||!$('chat').hidden||walker.freeCursor?null:world.gaze();
         wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
-        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface');
+        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface' || action?.item?.id==='part-2-01');
         if(action)$('interaction').textContent=(walker.isTouch?'点击  ·  ':'E  ·  ')+action.title;
         if(mapVisible)drawMap(world.camera);
       }
       if(walker.active && now-poseAt>100) {
         poseAt=now;multiplayer.publishPose({x:world.camera.position.x,z:world.camera.position.z,yaw:world.camera.rotation.y,walking:walker.moving});
       }
-      if (!catalogue.isOpen || zone!=='unit4') world.render();
+      if (!catalogue.isOpen || (zone!=='unit4' && !$('dialog').classList.contains('yan-open'))) world.render();
     }
     requestAnimationFrame(frame);
   }

@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {bodyRect,scrollWidth,bodyImage,bodyCrop} from './data/yan.js';
 import {layout} from './data/layout.js';
 import {exhibition,units} from './data/exhibition.js';
 import {displays} from './data/collection.js';
@@ -375,6 +376,16 @@ export function addDisplays(world) {
     }
     const group=mounted(data);group.name=item.id;group.userData.action=action;
     const w=data.width ?? 1.6,h=data.height ?? 1.1;
+    if(item.id==='part-2-01'){
+      action.title='展卷细读《祭侄文稿》';
+      addYanWall(group,item.media[0].url,w,h,mapped,world.architecture.materials.lacquer);
+      // One broad pool of light reaches the plaster and both returns.
+      const lamp=new T.SpotLight('#fff0d9',8,6,1.05,.9,1.6);
+      lamp.position.set(0,1.60,1.40);lamp.target.position.set(0,.22,0);
+      group.add(lamp,lamp.target);
+      world.scene.add(group);world.targets.push(group);
+      continue;
+    }
     if(item.inscription){addInscription(item,group,w,h);continue;}
     const preview=item.warning ? [] : item.wallMedia ?? (item.media ?? []).flatMap(media=>{
       if(media.kind==='image')return [media];
@@ -429,7 +440,6 @@ export function addDisplays(world) {
   const signs=[
     ['remembrance',{wall:'lower-first',along:.53,side:-1,y:2.64},'逝者的自述'],
     ['remembrance',{wall:'lower-second',along:.51,side:-1,y:2.64},'逝者的自述'],
-    ['remembrance',{wall:'north',along:.258,y:2.69},'生者的追忆'],
     ['remembrance',{wall:'north',along:.533,y:2.69},'生者的追忆'],
     ['unit3',{wall:'north',along:.638,y:2.96}],
     ['unit4',{...displays.find(item=>item.id==='modern-scans-a').display,y:2.63},'手写便签']
@@ -512,4 +522,64 @@ function addWallArt(scene){
     const geo=sheetGeometry({wall,side,along,width,height,y,offset:-.02});
     scene.add(new T.Mesh(geo,mat));
   }
+}
+
+// Match the high-resolution body to its location on the full handscroll.
+function addYanWall(group,path,w,h,mapped,lacquer){
+  const [left,,width]=bodyRect;
+  // Keep the room's plaster visible. The two return walls meet the north
+  // wall here, at the same height as the vermilion partition coping.
+  const rail=layout.walls.find(wall=>wall.id==='upper-west');
+  const other=layout.walls.find(wall=>wall.id==='upper-arc-a');
+  const span=other.points[0][0]-rail.points[0][0];
+  group.add(box(span+.02,.026,.018,lacquer,0,rail.height-.004+.013-group.position.y,.003));
+  const lettering=canvasMap(2224,1384,ctx=>{
+    ctx.textAlign='center';ctx.fillStyle=umber;ctx.font='37px '+serif;
+    ctx.fillText('空梁落月　 /　 生者的追忆',886,205);
+    ctx.fillStyle='#ad8c67';ctx.fillRect(1150,172,2,36);
+    ctx.font='28px '+serif;ctx.fillText('乾元元年　七五八年',1320,201);
+    ctx.fillStyle=umber;ctx.font='44px '+serif;
+    [...'唐·颜真卿'].forEach((c,i)=>ctx.fillText(c,1920,551+i*61));
+    ctx.fillStyle=rust;ctx.fillRect(2015,987,94,5);
+    ctx.fillStyle=ink;ctx.font='33px '+serif;ctx.fillText('原 卷 全 貌',2017,1157);
+    ctx.fillStyle=umber;ctx.font='23px '+sans;ctx.fillText('朱框标示本幅',2017,1207);
+  });
+  // Centre the brush marks, including the long descending stroke of 祭.
+  function paintTitle(face){
+    const ctx=lettering.image.getContext('2d');
+    ctx.clearRect(1970,356,184,618);
+    ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    ctx.fillStyle='#2c211b';ctx.font='154px '+face;
+    [...'祭侄文稿'].forEach((char,i)=>{
+      const m=ctx.measureText(char);
+      const x=2062+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2;
+      const y=436+i*151+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+      ctx.fillText(char,x,y);
+    });
+    lettering.needsUpdate=true;
+  }
+  paintTitle('KaiTi,"Kaiti SC",'+serif);
+  if(document.fonts && typeof FontFace!=='undefined'){
+    const font=new FontFace('YanTitle','url("'+asset('assets/fonts/yan-zhimangxing.woff2')+'")');
+    font.load().then(face=>{
+      document.fonts.add(face);
+      paintTitle('"YanTitle",KaiTi,serif');
+    }).catch(()=>console.warn('祭侄文稿题字加载失败，保留系统字体'));
+  }
+  group.add(printPlane(w,h,lettering,{transparent:true,depthWrite:false}));
+  const x=-.395,y=-.02,pw=4.18,ph=pw*bodyCrop[3]/bodyCrop[2];
+  addProfiledFrame(group,pw+.20,ph+.20,x,y);
+  const body=printPlane(pw,ph,null);
+  body.position.set(x,y,.040);group.add(body);mapped(bodyImage,body,true,bodyCrop);
+  const stripW=4.30,stripH=stripW*400/scrollWidth,stripY=-1.22;
+  group.add(box(stripW+.08,stripH+.082,.024,frame,x,stripY,.014));
+  group.add(box(stripW+.056,stripH+.058,.009,matBoard,x,stripY,.03));
+  const strip=printPlane(stripW,stripH,null);
+  strip.position.set(x,stripY,.036);group.add(strip);mapped(path,strip);
+  const mark=printPlane(stripW,stripH+.05,canvasMap(3472,240,(ctx,cw,ch)=>{
+    const start=left/scrollWidth*cw,end=(left+width)/scrollWidth*cw;
+    ctx.fillStyle='#30221740';ctx.fillRect(0,20,start,200);ctx.fillRect(end,20,cw-end,200);
+    ctx.strokeStyle=rust;ctx.lineWidth=10;ctx.strokeRect(start,10,end-start,ch-20);
+  }),{transparent:true,depthWrite:false});
+  mark.position.set(x,stripY,.040);group.add(mark);
 }

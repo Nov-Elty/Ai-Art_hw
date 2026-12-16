@@ -57,8 +57,7 @@ export const displays=originalDisplays.map(original=>{
 });
 
 const scroll=exhibit('2-01');
-displays.push({...scroll,wallMedia:scroll.media.filter(m=>m.kind==='image'),
-  display:{wall:'north',along:.326,y:1.68,width:2.14,height:.54}});
+displays.push({...scroll,display:{wall:'north',along:(307.5-5)/1037,y:1.8,width:5.56,height:3.46}});
 
 // A print follows its host wall. Width is measured along the wall in metres.
 function hang(key,wall,side,along,width,height,printTitle,{offset=0,...options}={}){
@@ -84,7 +83,9 @@ hang('1-11','lower-second',1,.162,1.82,1.45,'张沐辰《呼吸》',
   {lines:['呼吸','靠近时，节律会改变'],credit:'张沐辰　互动装置'});
 
 // Portraits, books and paired literary landscapes along the curved aisle.
-hang('2-25','upper-west',-1,.315,1.7,1.62,'纪念徐晓宏',
+hang('2-24','upper-west',-1,.17,1.27,1.50,'请君重作醉歌行',
+  {lines:['一起读书','陈朗笔下的徐晓宏'],credit:'陈朗　《请君重作醉歌行》'});
+hang('2-25','upper-west',-1,.44,1.27,1.50,'纪念徐晓宏',
   {lines:['课堂与研究','同事们记得的徐晓宏'],credit:'密歇根大学社会学系'});
 hang('2-03','upper-west',-1,.79,1.46,1.52,'袁枚《祭妹文》',
   {lines:['余捉蟋蟀，','汝奋臂出其间。'],credit:'袁枚　《祭妹文》'});

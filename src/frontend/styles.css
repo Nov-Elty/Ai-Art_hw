@@ -11,6 +11,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent)}
 a{color:var(--accent)}
 p,h1,h2,figure{margin:0}
 #world{display:block;width:100vw;height:100dvh;position:fixed;inset:0;touch-action:none;background:#d9d5ca}
+#world:focus{outline:none}
 #world.mouse-look{cursor:none}
 #world.over-exhibit{cursor:pointer}
 @media(max-width:760px){#cursor-mode{display:none}}
@@ -301,3 +302,96 @@ input[type=checkbox],input[type=range]{accent-color:var(--accent)}
 .touch-joy::before{content:"▲  ▼";position:absolute;inset:8px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-size:9px;color:#788071;pointer-events:none;opacity:.65}
 .touch-knob{width:42px;height:42px;border-radius:50%;background:var(--accent);border:2px solid #f7f4eb;box-shadow:0 2px 10px #272d2544;pointer-events:none;transition:transform .04s linear}
 .minimal .touch-joy{display:none}
+
+/* 祭侄文稿 · 原卷与释文 */
+.catalogue.yan-open{width:100%;height:100dvh;max-width:none;max-height:none;border:0}
+.yan-open .dialog-bar{position:absolute;top:0;right:0;height:76px;align-items:center;z-index:2;background:none;border:0}
+.yan-open .dialog-bar .close,.yan-open .collection-back{margin:0;background:none;color:var(--ink);border:1px solid var(--line);padding:8px 12px;font-size:14px}
+.yan-open .dialog-bar .close:hover,.yan-open .collection-back:hover{background:#e7d9c6}
+.yan-open .dialog-content{height:100%;padding:0;overflow:hidden}
+.yan-open .collection-back{position:absolute;left:20px;top:19px;z-index:2}
+.collection-back+.yan-reader header{padding-left:158px}
+.yan-reader{height:100%;display:grid;grid-template-rows:76px minmax(0,1fr) 68px;--gutter:clamp(16px,2.3vw,46px)}
+.yan-reader button{background:none;border:0;color:inherit;font:inherit;padding:9px 12px}
+.yan-reader button:hover,.yan-reader nav [aria-pressed=true]{color:var(--accent)}
+.yan-reader header,.yan-reader footer,.yan-reader nav,.yan-tools,.yan-locator,.yan-steps{display:flex;align-items:center}
+.yan-reader header{padding:0 120px 0 var(--gutter);gap:24px;border-bottom:1px solid var(--line)}
+.yan-reader h2{font:normal 32px var(--serif);letter-spacing:.1em}
+.yan-reader header>span,.yan-clock,.yan-tools,.yan-locator,.yan-credit{font-size:13px;color:var(--muted)}
+.yan-reader nav{height:100%;margin-left:auto;gap:1vw;font-size:15px}
+.yan-reader nav button{height:100%;border-bottom:3px solid transparent}
+.yan-reader nav [aria-pressed=true]{border-color:currentColor}
+.yan-work{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,28vw,510px);min-height:0}
+.yan-view{display:grid;grid-template-rows:58px minmax(0,1fr) clamp(60px,7vw,108px);background:radial-gradient(ellipse at center,#584636,#2a241f 80%);padding:0 var(--gutter);min-width:0;min-height:0}
+.yan-tools,.yan-locator{color:#dac6a9;gap:8px}
+.yan-tools span{margin-right:auto}
+.yan-tools output{min-width:50px;text-align:center;font-variant-numeric:tabular-nums}
+.yan-tools button{font-size:17px;padding:7px 11px}
+.yan-tools button:last-child{font-size:14px;border-left:1px solid #ecdac944}
+.yan-tools button:hover{background:#ffffff12;color:white}
+.yan-stage{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;outline-offset:-3px}
+.yan-stage:active{cursor:grabbing}
+.yan-paper{position:absolute;transform-origin:0 0;overflow:hidden;box-shadow:0 4px 18px #140d0666;pointer-events:none}
+.yan-paper img{position:absolute;max-width:none}
+.yan-focus{position:absolute;inset:0;width:100%;height:100%}
+.yan-stage .yan-pin{position:absolute;transform:translate(-50%,-50%);background:#852e20;border:1px solid #efd2a0;color:#fff1ce;font:15px Georgia,serif;border-radius:50%;width:31px;height:31px;padding:0}
+.yan-stage .yan-pin:hover{background:#f3e2c7;color:#712216}
+.yan-locator{gap:16px;white-space:nowrap;font-size:12px}
+.yan-locator div{position:relative;flex:1;cursor:crosshair;touch-action:none;overflow:hidden}
+.yan-locator img{display:block;width:100%;min-height:24px;max-height:78px;pointer-events:none}
+.yan-locator i{position:absolute;top:0;height:100%;border:2px solid #ed8b62;box-shadow:0 0 0 100vw #21180fac}
+.yan-notes{min-height:0;display:flex;flex-direction:column;border-left:1px solid #44352744}
+.yan-copy{overflow:auto;padding:clamp(20px,4vh,65px) var(--gutter) 24px;flex:1;overscroll-behavior:contain}
+.yan-copy h3{font:400 clamp(24px,1.85vw,36px)/1.5 var(--serif);margin:12px 0 16px}
+.yan-copy small{color:var(--accent);font-size:13px;letter-spacing:.05em}
+.yan-copy p,.yan-copy blockquote{font:17px/1.95 var(--serif);margin:0 0 20px}
+.yan-copy blockquote{font-size:19px;margin:20px 0 24px;border-left:2px solid var(--accent);padding-left:16px;color:#7d3628}
+.yan-copy .yan-row{display:flex;align-items:center;gap:16px;font:17px var(--serif);width:100%;padding:16px 0;border-top:1px solid var(--line);text-align:left}
+.yan-row>span{font:italic 16px Georgia;color:var(--accent)}
+.yan-row:after{content:'›';color:#865942;margin-left:auto}
+.yan-copy .yan-link{display:inline;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.yan-credit{margin-top:26px;line-height:2;font-size:12px}
+.yan-credit a{display:block;width:fit-content;text-underline-offset:3px}
+.yan-steps:not(:empty){margin:0 var(--gutter);padding:14px 0;justify-content:space-between;border-top:1px solid var(--line);font-size:15px}
+.yan-steps button:last-child,.yan-reader .yan-play{background:var(--accent);color:var(--paper);padding:12px 18px}
+.yan-steps button:last-child:hover,.yan-reader .yan-play:hover{background:#702315;color:white}
+.yan-reader footer{padding:0 var(--gutter);gap:18px;border-top:1px solid var(--line);font-size:14px}
+.yan-play{min-width:162px}
+.yan-clock{font-variant-numeric:tabular-nums}
+.yan-reader progress{flex:1;min-width:25px;height:4px;accent-color:var(--accent)}
+@media(max-width:1000px){
+  .yan-reader header>span{display:none}
+  .yan-tools span{font-size:0}
+  .yan-tools span:before{content:'从右向左读';font-size:12px}
+}
+@media(max-width:760px){
+  .yan-reader{grid-template-rows:86px minmax(0,1fr) 54px}
+  .yan-reader header,.collection-back+.yan-reader header{padding:0;display:grid;grid-template-rows:46px 40px;gap:0;justify-content:center}
+  .yan-reader h2{text-align:center;font-size:22px}
+  .yan-open .dialog-bar{height:46px;padding:4px 8px}
+  .yan-open .collection-back{top:6px;left:6px}
+  .yan-open .dialog-bar .close,.yan-open .collection-back{padding:6px;font-size:12px}
+  .yan-reader nav{font-size:14px;gap:2vw}
+  .yan-work{grid-template-rows:51% 49%;grid-template-columns:100%}
+  .yan-view{grid-template-rows:38px minmax(0,1fr) 40px;padding:0 8px}
+  .yan-copy{padding:12px 18px}
+  .yan-copy h3{font-size:22px;margin:4px 0 8px}
+  .yan-copy p,.yan-copy blockquote{font-size:16px;line-height:1.7;margin:8px 0}
+  .yan-steps:not(:empty){padding:4px 0}
+  .yan-reader footer{padding:0 8px;gap:6px;font-size:12px}
+  .yan-reader footer button,.yan-steps button:last-child{min-width:auto;padding:8px 6px}
+  .yan-clock{font-size:11px}
+  .yan-locator{gap:6px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .yan-reader{grid-template-rows:44px minmax(0,1fr) 46px}
+  .yan-work{grid-template-rows:100%;grid-template-columns:64% 36%}
+  .yan-reader header,.collection-back+.yan-reader header{display:flex;justify-content:flex-start;padding:0 90px 0 12px}
+  .collection-back+.yan-reader header h2{visibility:hidden}
+  .yan-reader h2{font-size:20px}
+  .yan-view{grid-template-rows:34px minmax(0,1fr) 40px}
+  .yan-open .dialog-bar{height:44px}
+  .yan-open .collection-back{top:4px}
+  .yan-steps:not(:empty){padding:2px 0}
+  .yan-reader button,.yan-reader .yan-play,.yan-steps button:last-child{font-size:13px;padding:6px}
+}
