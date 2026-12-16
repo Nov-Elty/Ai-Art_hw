@@ -2,6 +2,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as T from 'three';
 import { canvasMap, printPlane, sans, serif } from './displays.js';
+import {layout} from './data/layout.js';
 import { canStand } from './spatial.js';
 
 // Subtle Web Audio pentatonic chime for star ignition & flower bloom
@@ -102,8 +103,9 @@ export function createUnit4Installations(world, { onToast }) {
   // 1. Prominent «文字 → Prompt → 意象海报» Interactive Creation Station
   // =========================================================================
   const kiosk = new T.Group();
-  kiosk.position.set(36.91, 0, 5.03);
-  kiosk.rotation.y = 2.74; // Local +Z faces north-northeast directly toward visitors in Unit 4
+  const desk=layout.fixtures.find(f=>f.id==='writing-desk');
+  kiosk.rotation.y=desk.angle;
+  kiosk.position.set(desk.at[0],0,desk.at[1]);kiosk.translateZ(-.09);
 
   const walnutMat = new T.MeshStandardMaterial({ color: '#47342a', roughness: 0.72 });
   const brassMat = new T.MeshStandardMaterial({ color: '#b59d6f', roughness: 0.42, metalness: 0.48 });
@@ -113,9 +115,9 @@ export function createUnit4Installations(world, { onToast }) {
   function slab(w, h, d, radius, mat, y, z) {
     const part = new T.Mesh(new RoundedBoxGeometry(w, h, d, 3, radius), mat);
     part.position.set(0, y, z);
-    kiosk.add(part);
+    part.castShadow=true;kiosk.add(part);
   }
-  slab(1.42, .08, .88, .035, stoneMat, .04, .09);
+  slab(desk.dimensions[0], .08, desk.dimensions[2], .035, stoneMat, .04, .09);
   slab(.94, .82, .39, .065, walnutMat, .49, .14);
   const flutes = new T.InstancedMesh(new T.CylinderGeometry(.016,.016,.79,10), walnutMat, 25);
   for (let i=0; i<25; i++) flutes.setMatrixAt(i,new T.Matrix4().makeTranslation((i-12)*.034,.49,.331));
@@ -200,9 +202,10 @@ export function createUnit4Installations(world, { onToast }) {
     page.geometry = new T.PlaneGeometry(.44,.49,36,1);
     const pos = page.geometry.attributes.position;
     for(let i=0;i<pos.count;i++) {
-      const t = .5+side*pos.getX(i)/.44;
+      const t = T.MathUtils.clamp(.5+side*pos.getX(i)/.44,0,1);
       pos.setZ(i,.024*Math.sin(Math.PI*Math.pow(t,.58)));
     }
+    page.name='writing-page';
     page.rotation.x=-Math.PI/2;
     page.position.set(side*.22,.05,0);
     stand.add(page);
@@ -236,7 +239,7 @@ export function createUnit4Installations(world, { onToast }) {
     kiosk.add(cap);
   }
   rod(kiosk,new T.MeshBasicMaterial({color:'#fff2cc'}),[-.37,1.528,.104],[.28,1.528,.104],.018);
-  const lamp = new T.SpotLight('#ffe7bc',.64,1.5,1.01,.88);
+  const lamp = new T.SpotLight('#ffca77',1.42,1.38,.92,.86,1.55);
   lamp.position.set(0,1.515,.104);
   lamp.target.position.set(0,1,.145);
   kiosk.add(lamp,lamp.target);
@@ -320,6 +323,7 @@ export function createUnit4Installations(world, { onToast }) {
   bed.rotation.x=-Math.PI/2;
   bed.position.set(40.8,-.004,4.2);
   bed.renderOrder=-1;
+  bed.name='meadow-ground';
   meadowGroup.add(bed);
 
   // Tapered blades with a shaded root and a sunlit tip, one draw call for the meadow.
@@ -357,6 +361,7 @@ export function createUnit4Installations(world, { onToast }) {
       grasses.setColorAt(i*72+j,new T.Color('#687752').lerp(new T.Color('#c4b978'),random()*.76));
     }
   });
+  grasses.name='meadow-grass';
   meadowGroup.add(grasses);
   // Fine, nodding seed heads break up the gaps between broad leaves.
   const stalk = new T.CatmullRomCurve3([
@@ -591,7 +596,8 @@ export function createUnit4Installations(world, { onToast }) {
 
   for (let i = 0; i < 24; i++) {
     const sx = 37.2 + ((i * 37 + 11) % 100) / 100 * 6.4;
-    const sz = 0.5 + ((i * 53 + 19) % 100) / 100 * 5.6;
+    // Keep the suspension anchors clear of the new glazed roof.
+    const sz = .52 + ((i * 53 + 19) % 100) / 100 * (sx>39.22 ? 2.8 : 5.6);
     const sy = 2.72 + ((i * 29) % 100) / 100 * 0.62;
 
     const sg = new T.Group();
@@ -618,18 +624,10 @@ export function createUnit4Installations(world, { onToast }) {
     halo.scale.set(0.28, 0.28, 1);
     sg.add(halo);
 
-    // Ephemeral vertical thread of light down toward the flower meadow (shown when lit)
-    const beamGeo = new T.CylinderGeometry(0.002, 0.012, sy - 0.55, 6);
-    const beamMat = new T.MeshBasicMaterial({
-      color: '#f4d998',
-      transparent: true,
-      opacity: 0,
-      blending: T.AdditiveBlending,
-      depthWrite: false
-    });
-    const beam = new T.Mesh(beamGeo, beamMat);
-    beam.position.y = -(sy - 0.55) / 2;
-    sg.add(beam);
+    // The star is a suspended LED pendant. The suspension stays fixed.
+    rod(sg,brassMat,[0,.019,0],[0,.059,0],.012);
+    rod(sg,walnutMat,[0,.059,0],[0,layout.ceiling-sy,0],.0024);
+    rod(sg,brassMat,[0,layout.ceiling-.02-sy,0],[0,layout.ceiling-sy,0],.022);
 
     // Hit sphere for comfortable upward gazing
     const hit = new T.Mesh(
@@ -638,7 +636,7 @@ export function createUnit4Installations(world, { onToast }) {
     );
     sg.add(hit);
 
-    const starRec = { id: i, group: sg, core, mat, halo, haloMat, beamMat, baseY: sy, lit: false, litAt: 0 };
+    const starRec = { id: i, group: sg, core, mat, halo, haloMat, lit: false };
     sg.userData.action = {
       kind: 'star',
       star: starRec,
@@ -653,7 +651,6 @@ export function createUnit4Installations(world, { onToast }) {
     if (!starRec) return;
     if (!starRec.lit) {
       starRec.lit = true;
-      starRec.litAt = performance.now();
       litCount++;
       starRec.mat.color.set('#fff5d4');
       starRec.mat.emissive.set('#f5c96a');
@@ -719,14 +716,10 @@ export function createUnit4Installations(world, { onToast }) {
 
       // Animate starlight canopy
       for (const s of stars) {
-        s.group.position.y = s.baseY + Math.sin(t * 0.85 + s.id * 1.3) * 0.055;
-        s.core.rotation.y = t * 0.45 + s.id;
         if (s.lit) {
           const pulse = 0.78 + Math.sin(t * 2.4 + s.id) * 0.16;
           s.haloMat.opacity = pulse;
           s.halo.scale.setScalar(0.25 + Math.sin(t * 2.4 + s.id) * 0.02);
-          const age = (now - s.litAt) / 1000;
-          s.beamMat.opacity = age < 3.2 ? 0.30 * Math.pow(1 - age / 3.2, 2) : 0;
         } else {
           s.haloMat.opacity = 0.18 + Math.sin(t * 1.4 + s.id) * 0.08;
         }

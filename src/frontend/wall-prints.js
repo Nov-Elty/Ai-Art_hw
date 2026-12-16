@@ -34,8 +34,8 @@ export function addWallPrint(world,item,image,action,{canvasMap,serif,sans}){
     const number=item.number.replace('-', ' / ');
     if(item.lines){
       const pad=w*.094;
-      const inYanBay=['upper-west','upper-arc-a'].includes(item.display.wall);
-      if(inYanBay){
+      const ruled=['upper-west','upper-arc-a'].includes(item.display.wall)||item.unit==='unit3';
+      if(ruled){
         // Paper, walnut and a short vermilion rule echo the central handscroll.
         ctx.fillStyle='#392b25';ctx.fillRect(0,0,w,h);
         ctx.fillStyle='#bda178';ctx.fillRect(14,14,w-28,h-28);
@@ -50,12 +50,18 @@ export function addWallPrint(world,item,image,action,{canvasMap,serif,sans}){
         ctx.fillStyle='#faf6ec';ctx.font='24px '+sans;
         ctx.fillText(number+'     '+item.printTitle,pad,h*.084,w-2*pad);
       }
-      ctx.fillStyle='#2b2421';ctx.font=Math.round(Math.min(w*.093,h*.095))+'px '+serif;
-      item.lines.forEach((line,i)=>ctx.fillText(line,pad,h*(.38+.145*i),w-2*pad));
-      ctx.fillStyle=inYanBay?'#982e20':tone;ctx.fillRect(pad,h*.717,48,inYanBay?5:2);
+      ctx.fillStyle='#2b2421';
+      const longest=Math.max(...item.lines.map(line=>line.length));
+      const fit=item.lines.length>2 ? (w-2*pad)/longest : w*.093;
+      ctx.font=Math.round(Math.min(fit,w*.093,h*.095))+'px '+serif;
+      const start=.4525-.0725*(item.lines.length-1);
+      item.lines.forEach((line,i)=>ctx.fillText(line,pad,h*(start+.145*i),w-2*pad));
+      ctx.fillStyle=ruled?'#982e20':tone;ctx.fillRect(pad,h*.717,48,ruled?5:2);
       ctx.font='26px '+sans;
       ctx.fillText(item.credit,pad,h*.798,w-2*pad);
-      ctx.font='21px '+sans;ctx.fillText(item.year,pad,h*.876,w-2*pad);
+      if(item.year&&!item.credit.includes(item.year)){
+        ctx.font='21px '+sans;ctx.fillText(item.year,pad,h*.876,w-2*pad);
+      }
     }else{
       ctx.fillRect(43,h-116,w-86,1);
       ctx.font='21px '+sans;ctx.fillText(image?.category==='AI 意象画'?'AI 意象画':number,43,h-68);
@@ -76,7 +82,7 @@ export function addWallPrint(world,item,image,action,{canvasMap,serif,sans}){
     };
     picture.src=asset(image.url);
   }
-  const print=new T.Mesh(sheetGeometry(item.display),new T.MeshBasicMaterial({map,toneMapped:false}));
+  const print=new T.Mesh(sheetGeometry(item.display),new T.MeshLambertMaterial({map,emissiveMap:map,emissive:0x868686}));
   print.name=item.id;
   print.userData.action=action;
   world.scene.add(print);

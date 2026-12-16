@@ -31,7 +31,7 @@ export function setView(camera,view) {
 
 export function makeWorld(canvas,white=false) {
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.55));
+
   renderer.shadowMap.enabled=!white;
   renderer.shadowMap.type=T.PCFShadowMap;
   renderer.shadowMap.autoUpdate=false;
@@ -42,6 +42,7 @@ export function makeWorld(canvas,white=false) {
   scene.background=new T.Color(white?'#cfcfc9':'#d2cbbd');
   if(!white) {
     scene.environment=createMuseumEnvironment(renderer);
+    scene.environmentIntensity=.39;
     scene.fog=new T.FogExp2('#d4cebf',0.0105);
   }
   const camera=new T.PerspectiveCamera(normalFov,1,.055,76);
@@ -50,9 +51,37 @@ export function makeWorld(canvas,white=false) {
   const look=new T.Vector3(), ray=new T.Raycaster(), center=new T.Vector2();
   let top=false, width=0,height=0, valid=layout.views[0].at;
   setView(camera,layout.views[0]);
+  // Cap total pixels on high-DPI desktops. During sustained slow motion
+  // lower the 3D buffer only. HUD, catalogue and reading UI stay native.
+  let fullScale=1,movingScale=1,lastMotion=-Infinity,lastFrame=-Infinity;
+  let samples=0,slow=0,fast=0;
+  function resolution(now,moving){
+    if(moving)lastMotion=now;
+    const walking=now-lastMotion<350;
+    const elapsed=now-lastFrame;
+    lastFrame=now;
+    // Count slow frames, not average time. A single shader compile or
+    // texture upload should not lower quality for an entire walk.
+    if(!walking || elapsed>500){
+      samples=slow=fast=0;
+    }else{
+      if(elapsed>34)slow++;
+      if(elapsed<21)fast++;
+      if(++samples===20){
+        const floor=Math.min(fullScale,Math.sqrt(640000/(width*height)));
+        if(slow>=10)movingScale=Math.max(floor,movingScale*.8);
+        else if(fast>=17)movingScale=Math.min(fullScale,movingScale*1.1);
+        samples=slow=fast=0;
+      }
+    }
+    const scale=walking?movingScale:fullScale;
+    if(scale!==renderer.getPixelRatio())renderer.setDrawingBufferSize(width,height,scale);
+  }
   function resize() {
     width=canvas.clientWidth || innerWidth; height=canvas.clientHeight || innerHeight;
-    renderer.setSize(width,height,false);
+    fullScale=Math.min(window.devicePixelRatio,1.55,Math.sqrt(2400000/(width*height)));
+    movingScale=fullScale;lastFrame=-Infinity;
+    renderer.setDrawingBufferSize(width,height,fullScale);
     camera.aspect=width/height; camera.updateProjectionMatrix();
     const [x,z]=point([calibration.imageWidth/2,calibration.imageHeight/2]);
     const w=calibration.imageWidth/calibration.pixelsPerX, d=calibration.imageHeight/calibration.pixelsPerZ;
@@ -62,6 +91,7 @@ export function makeWorld(canvas,white=false) {
   }
   function gaze(max=4.8,point=center) {
     if(top) return null;
+    camera.updateMatrixWorld();
     ray.setFromCamera(point,camera); ray.far=max;
     const hits=ray.intersectObjects([architecture.arch,architecture.fittings,...targets],true);
     for(const hit of hits) {
@@ -75,9 +105,10 @@ export function makeWorld(canvas,white=false) {
   }
   const targets=[];
   return {renderer,scene,camera,architecture,targets,resize,gaze,look,
-    setTop(value){top=value; architecture.setPlan(value);},
-    render(){
+    setTop(value){top=value; architecture.setPlan(value);renderer.shadowMap.needsUpdate=true;},
+    render(now=performance.now(),moving=false){
       if(width!==canvas.clientWidth || height!==canvas.clientHeight) resize();
+      resolution(now,moving);
       if(canStand(camera.position.x,camera.position.z)) valid=[camera.position.x,camera.position.z];
       else if(!top) camera.position.set(valid[0],layout.eye,valid[1]);
       fitOpeningView(camera);

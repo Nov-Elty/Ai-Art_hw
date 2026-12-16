@@ -1,5 +1,8 @@
+import {botanicals} from './botanicals.js';
 import * as T from 'three';
+import {buildDaylight,focusLight} from './daylight.js';
 import { layout } from './data/layout.js';
+import { furnishReadingCorner } from './reading-corner.js';
 import { structures } from './spatial.js';
 import { createTerrazzoPBR, createPlasterPBR, createWoodPBR } from './gallery-pbr.js';
 
@@ -275,8 +278,12 @@ export function makeArchitecture(scene, white = false) {
   arch.add(floor);
 
   // 2. Smooth Architectural Walls + Recessed Shadow Baseboards + Partition Coping Trim
+  // Cool mineral paint on the freestanding partitions in the letter galleries.
+  const mist=materials.chalk.clone();
+  if(!white)mist.color.set('#c0d5e7');
+  const letters=new Set(['upper-west','upper-arc-a','upper-arc-b','lower-first','lower-return','lower-arc','lower-brace','lower-second']);
   for (const wall of layout.walls) {
-    const face = materials[wall.finish] ?? materials.chalk;
+    const face = materials[wall.finish] ?? (letters.has(wall.id)?mist:materials.chalk);
     const mesh = ribbon(wall, face, face);
     caps.push(mesh);
     mesh.castShadow = true;
@@ -385,13 +392,23 @@ export function makeArchitecture(scene, white = false) {
         arm.rotation.z = Math.PI / 2;
         arm.position.set(fw * 0.42 - 0.09, fh + 0.325, -fd * 0.30);
         group.add(arm);
-        const shade = new T.Mesh(new T.CylinderGeometry(0.025, 0.028, 0.24, 16, 1, false, 0, Math.PI), materials.bronze);
-        shade.rotation.z = Math.PI / 2;
-        shade.rotation.y = Math.PI / 2;
+        const enamel = new T.MeshStandardMaterial({color:'#364c42',roughness:.32,side:T.DoubleSide});
+        const shade = new T.Mesh(new T.CylinderGeometry(.042,.042,.32,24,1,true,-Math.PI/2,Math.PI),enamel);
+        shade.rotation.set(0,Math.PI/2,Math.PI/2,'ZYX');
         shade.position.set(fw * 0.42 - 0.18, fh + 0.318, -fd * 0.30);
         group.add(shade);
-        const bulb = box(0.20, 0.006, 0.022, materials.skylight, fw * 0.42 - 0.18, fh + 0.302, -fd * 0.30);
+        for(const side of [-1,1]){
+          const cap=new T.Mesh(new T.CircleGeometry(.042,24,0,Math.PI),materials.brass);
+          cap.rotation.y=side*Math.PI/2;
+          cap.position.copy(shade.position);cap.position.x+=.16*side;
+          group.add(cap);
+        }
+        const bulb = box(.28,.012,.022,new T.MeshBasicMaterial({color:'#ffdfa4'}),fw*.42-.18,fh+.313,-fd*.30);
         group.add(bulb);
+        const pool = new T.SpotLight('#ffb560',.95,1.24,1.02,.91,1.45);
+        pool.position.copy(bulb.position);pool.position.y-=.012;
+        pool.target.position.set(.19,fh,.03);
+        group.add(pool,pool.target);
       }
     }
 
@@ -438,6 +455,16 @@ export function makeArchitecture(scene, white = false) {
           group.add(head);
         }
       }
+    }
+
+    if(item.style==='loquat'||item.style==='blossom'){
+      if(white)solid(fw,fh,fd,materials.chalk,0,fh/2,0);
+      else botanicals(group,item.style,materials,solid,item.dimensions);
+    }
+    if(white && ['chair','book','writing'].includes(item.style))solid(fw,fh,fd,materials.chalk,0,fh/2,0);
+
+    if (!white && (item.style==='chair' || item.style==='book')) {
+      furnishReadingCorner(group,item.style,materials);
     }
 
     if (item.style === 'bench') {
@@ -518,6 +545,15 @@ export function makeArchitecture(scene, white = false) {
       }
     }
 
+    if(!white && ['chair','book','bench'].includes(item.style)){
+      for(const foot of group.children.slice()){
+        if(foot.position.y>=.02 || !foot.isMesh)continue;
+        const close=new T.Mesh(new T.PlaneGeometry(.26,item.style==='bench' ? fd*1.52 : .26),contact);
+        close.rotation.x=-Math.PI/2;
+        close.position.set(foot.position.x,.003,foot.position.z);
+        group.add(close);
+      }
+    }
     if (!white && item.style !== 'column') {
       const shadow = new T.Mesh(new T.PlaneGeometry(fw * 1.48, fd * 1.72), contact);
       shadow.rotation.x = -Math.PI / 2;
@@ -529,8 +565,8 @@ export function makeArchitecture(scene, white = false) {
     fixtures.set(item.id, { item, group });
   }
 
-  // 5. Architectural Coffered Ceiling + Skylight Light-Coves + Articulated Track Spotlights (inside `lid`)
-  lid.add(box(w, 0.06, d, materials.ceiling, (a[0] + b[0]) / 2, layout.ceiling + 0.02, (a[1] + b[1]) / 2));
+  // Roof, light wells and track heads are hidden together in the plan view.
+  if(white)lid.add(box(w, 0.06, d, materials.ceiling, (a[0] + b[0]) / 2, layout.ceiling + 0.02, (a[1] + b[1]) / 2));
 
   if (!white) {
     // Structural cross-beams aligned to the museum's exact column bay grid (`layout.gridAxes`)
@@ -540,77 +576,40 @@ export function makeArchitecture(scene, white = false) {
       lid.add(box(0.14, 0.018, d - 0.4, materials.walnut, gx, layout.ceiling - 0.162, (a[1] + b[1]) / 2));
     }
 
-    // Recessed architectural frosted-daylight skylight bays centered between structural beams
-    for (let i = 0; i < layout.gridAxes.length - 1; i++) {
-      const xMid = (layout.gridAxes[i] + layout.gridAxes[i + 1]) / 2;
-      const zMid = 3.1; // centered along main gallery hall (north of corridor)
-      const bayW = 4.6, bayD = 2.4;
-      // Dark architectural recess reveal frame
-      lid.add(box(bayW + 0.18, 0.04, bayD + 0.18, materials.edge, xMid, layout.ceiling - 0.02, zMid));
-      // Warm luminous museum daylight diffuser panel
-      const panel = new T.Mesh(new T.PlaneGeometry(bayW, bayD), materials.skylight);
-      panel.rotation.x = Math.PI / 2;
-      panel.position.set(xMid, layout.ceiling - 0.042, zMid);
-      lid.add(panel);
-      // Subtle acoustic baffle slats across the skylight for luxury gallery depth
-      for (let s = -2; s <= 2; s++) {
-        lid.add(box(0.045, 0.055, bayD, materials.chalk, xMid + s * 0.85, layout.ceiling - 0.05, zMid));
-      }
+    buildDaylight(scene,lid,materials,box);
+    for(const row of layout.trackRows){
+      lid.add(box(w-.8,.03,.038,materials.bronze,(a[0]+b[0])/2,layout.ceiling-.095,row));
     }
-
-    // Articulated cylindrical track spotlights along museum light rails
-    const canGeo = new T.CylinderGeometry(0.036, 0.042, 0.135, 14);
-    const lensGeo = new T.CircleGeometry(0.032, 14);
-    const stemGeo = new T.CylinderGeometry(0.008, 0.008, 0.07, 8);
-    for (const row of layout.trackRows) {
-      lid.add(box(w - 0.8, 0.03, 0.038, materials.bronze, (a[0] + b[0]) / 2, layout.ceiling - 0.095, row));
-      for (let x = 1.65; x < b[0] - 0.7; x += 2.6) {
-        const stem = new T.Mesh(stemGeo, materials.bronze);
-        stem.position.set(x, layout.ceiling - 0.14, row);
-        lid.add(stem);
-        const fixtureHead = new T.Group();
-        fixtureHead.position.set(x, layout.ceiling - 0.19, row);
-        fixtureHead.rotation.x = 0.34;
-        const can = new T.Mesh(canGeo, materials.bronze);
-        fixtureHead.add(can);
-        const collar = new T.Mesh(new T.CylinderGeometry(0.043, 0.043, 0.014, 14), materials.brass);
-        collar.position.y = -0.062;
-        fixtureHead.add(collar);
-        const lens = new T.Mesh(lensGeo, materials.skylight);
-        lens.rotation.x = Math.PI / 2;
-        lens.position.y = -0.07;
-        fixtureHead.add(lens);
-        lid.add(fixtureHead);
-      }
+    const [north,south,corridor]=layout.trackRows;
+    function light(x,z,aim,color,power,angle=.78,shadow=false){
+      focusLight(lid,materials,[x,layout.ceiling-.21,z],aim,color,power,angle,shadow);
     }
+    for(const x of [11.22,12.95,14.68])light(x,north,[x,1.58,-.67],'#ffebd3',8.2,.86);
+    light(9.38,north,[9.13,1.36,.02],'#fff1dc',7);
+    light(16.05,north,[16.55,1.45,-.38],'#fff2de',6);
+    lid.add(box(.038,.03,1.20,materials.bronze,16.13,layout.ceiling-.095,2.36));
+    lid.add(box(3.55,.03,.038,materials.bronze,33.38,layout.ceiling-.095,4.38));
+    light(16.13,2.36,[17.5,1.58,1.56],'#ffedcc',10,.49,true);
+    light(19.84,north,[19.84,1.52,-.54],'#fff2dc',7);
+    light(21.5,north,[21.64,1.4,1.86],'#ffe9d1',6);
+    light(13.97,north,[13.05,1.25,4.38],'#d6e7ff',9,.72);
+    light(7.08,south,[7.12,1.46,8.59],'#fff1db',6);
+    light(10.36,south,[10.64,1.47,8.58],'#fff1df',6);
+    light(20.12,south,[20.16,1.5,8.47],'#fff1e2',7);
+    light(25.25,south,[25.52,1.46,8.72],'#ffe4c1',8);
+    for(const x of [27.51,30.08,32.74,34.33]){
+      light(x,north,[x+.35,1.36,-.67],'#ffdfb5',8.1,.83,x===27.51);
+    }
+    for(const x of [31.86,33.34,34.89]){
+      light(x,4.38,[x,1.53,5.73],'#ffeddb',6.4);
+    }
+    for(let x=3.6;x<44;x+=7.4)light(x,corridor,[x,0,10.2],'#fff1db',7,1.14);
   }
-
-  // 6. Sculpted, Balanced Museum Lighting (contrast + warmth + zone atmosphere instead of flat washed-out beige!)
-  const hemi = new T.HemisphereLight('#fff4e0', '#6d6253', white ? 2.3 : 0.72);
+  const hemi=new T.HemisphereLight('#dfecff','#988678',white?2.3:.45);
   scene.add(hemi);
-
-  const keyLight = new T.DirectionalLight('#ffefd4', white ? 1.0 : 0.52);
-  keyLight.position.set(12, 16, -6);
-  scene.add(keyLight);
-
-  const coolFill = new T.DirectionalLight('#d8e2f0', white ? 0.3 : 0.22);
-  coolFill.position.set(-14, 10, 10);
-  scene.add(coolFill);
-
-  if (!white) {
-    // Gentle zone-tailored architectural light pools down the 45m museum
-    const pools = [
-      [3.5, 3.3, 3.2, '#ffecd0', 4.5, 11],    // Entrance warm welcome pool
-      [12.5, 3.3, 3.4, '#e6eef9', 4.2, 13],   // Unit 1/2 subtle moonlit silver wash («空梁落月»)
-      [21.0, 3.3, 3.0, '#ffeed4', 4.5, 13],   // Unit 2 curved archive warm pool
-      [30.5, 3.3, 3.2, '#ffe5d0', 4.8, 13],   // Unit 3 dramatic gallery contrast («落红如雨»)
-      [40.2, 3.3, 3.2, '#ffefd0', 5.5, 14]    // Unit 4 warm golden spring daylight («芳草年年»)
-    ];
-    for (const [px, py, pz, col, inten, dist] of pools) {
-      const pt = new T.PointLight(col, inten, dist, 1.6);
-      pt.position.set(px, py, pz);
-      scene.add(pt);
-    }
+  if(white){
+    const key=new T.DirectionalLight('#ffefd4',1.0);
+    key.position.set(12,16,-6);scene.add(key);
   }
 
   scene.add(arch, fittings, lid);

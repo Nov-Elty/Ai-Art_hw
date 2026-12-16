@@ -4,6 +4,7 @@ import {createLivingCover} from './living-cover.js';
 import {layout} from './data/layout.js';
 import {exhibition,units} from './data/exhibition.js';
 import {areaAt,asset} from './spatial.js';
+import {prepareGallery} from './daylight.js';
 import {makeWorld,setView} from './world.js';
 import {addDisplays} from './displays.js';
 import {openGuide,chapters} from './visitor-guide.js';
@@ -407,15 +408,17 @@ async function start() {
     await notes.ready;
     unit4.populateMeadow(notes.getNotes());
   } else notes={wall(){},read(){},editor(){},getNotes:()=>[]};
+  const daylight=params.has('white')?null:prepareGallery(world);
   visitorLayer=createVisitorLayer(world.scene,multiplayer);
   multiplayer.connect();
   const requested=layout.views.find(v=>v.id===params.get('view'));
   if(requested)setView(world.camera,requested);
   if(debugControls || worldOnly){enter();setTop(params.has('plan')); if(worldOnly)$('debug').hidden=true;}
-  if(requested?.id==='yan' && !params.has('white') && !worldOnly){
+  const tourViews=['yan','moonlight','chair','loquat','sunset','morning','keats','workshop','ophelia','blossom','skylight','promo'];
+  if(tourViews.includes(requested?.id) && !params.has('white') && !worldOnly && !params.has('plan') && !params.has('debug')){
     $('debug').hidden=true;
     resume(true);
-    if(params.has('read'))activate(world.scene.getObjectByName('part-2-01').userData.action);
+    if(requested.id==='yan' && params.has('read'))activate(world.scene.getObjectByName('part-2-01').userData.action);
   }
   if(requested?.id==='guide-desk' && params.has('brochure')){
     const desk=world.targets.find(item=>item.userData.action?.kind==='guide');
@@ -427,12 +430,28 @@ async function start() {
   $('enter').disabled=false;$('enter').firstChild.textContent='进入展览 ';
   $('project-enter').disabled=false;
   if(!entered && location.hash==='#project')$('project').scrollIntoView();
-  let last=performance.now(),lastGaze=0,poseAt=0;
+  let last=performance.now(),lastGaze=0,poseAt=0,lastDraw=-Infinity,lastChange=-Infinity;
+  const previous=world.camera.clone();
+  let previousTop=top,lastMap=-Infinity;
+  const refresh=()=>{lastDraw=-Infinity;last=performance.now();};
+  window.addEventListener('resize',refresh);
+  document.addEventListener('visibilitychange',refresh);
   function frame(now){
-    const dt=Math.min(.045,(now-last)/1000);last=now;
-    if(cover && !catalogue.isOpen && !document.hidden)cover.update(dt);
+    if(document.hidden && !worldOnly){requestAnimationFrame(frame);return;}
+    const dt=Math.max(0,Math.min(.08,(now-last)/1000));last=now;
+    if(cover && !catalogue.isOpen)cover.update(dt);
     if(entered){
-      walker.update(dt);visitorLayer.update(dt,now);wall?.tick(now,dt);unit4?.tick(now,dt,world.camera.position);
+      walker.update(dt);
+      const cam=world.camera;
+      const moved=previous.position.distanceToSquared(cam.position)>1e-8 ||
+        previous.quaternion.angleTo(cam.quaternion)>1e-5 || top!==previousTop;
+      if(moved){
+        previous.position.copy(cam.position);previous.quaternion.copy(cam.quaternion);
+        previousTop=top;lastChange=now;
+      }
+      visitorLayer.update(dt,now);wall?.tick(now,dt);
+      const nearMeadow=top || cam.position.x>30;
+      if(nearMeadow)unit4?.tick(now,dt,cam.position);
       if(wall){
         const prog=wall.getAwakenProgress();
         const ring=$('gaze-ring');
@@ -452,7 +471,8 @@ async function start() {
       const showTouch=walker.isTouch && walker.active && !top && !catalogue.isOpen && $('chat').hidden && !worldOnly;
       touchJoy.hidden=!showTouch;
       $('drag-hint').hidden=!(looking && walker.dragMode) || walker.isTouch;
-      if(now-lastGaze>65){
+      const tracking=now-lastChange<450 || walker.freeCursor || nearMeadow;
+      if(now-lastGaze>(tracking?65:160)){
         lastGaze=now;
         if(!walker.freeCursor || !walker.active)mousePosition=null;
         canvas.classList.toggle('over-exhibit',!!mousePosition && !!world.gaze(4.8,mousePosition));
@@ -474,13 +494,26 @@ async function start() {
         wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
         $('interaction').classList.toggle('preface-prompt',action?.kind==='preface' || action?.item?.id==='part-2-01');
-        if(action)$('interaction').textContent=(walker.isTouch?'点击  ·  ':'E  ·  ')+action.title;
-        if(mapVisible)drawMap(world.camera);
+        if(action){
+          const prompt=(walker.isTouch?'点击  ·  ':'E  ·  ')+action.title;
+          if($('interaction').textContent!==prompt)$('interaction').textContent=prompt;
+        }
+        if(mapVisible && !hideHud && !worldOnly && lastMap<=lastChange){
+          drawMap(cam);lastMap=now;
+        }
       }
       if(walker.active && now-poseAt>100) {
         poseAt=now;multiplayer.publishPose({x:world.camera.position.x,z:world.camera.position.z,yaw:world.camera.rotation.y,walking:walker.moving});
       }
-      if (!catalogue.isOpen || (zone!=='unit4' && !$('dialog').classList.contains('yan-open'))) world.render();
+      // Keep input live at every frame. Static rooms only need occasional
+      // redraws for asynchronously loaded prints when the camera is at rest.
+      const animated=nearMeadow || multiplayer.status!=='offline';
+      const interval=catalogue.isOpen?250:now-lastChange<450?0:animated?30:160;
+      if(now-lastDraw>=interval && (!catalogue.isOpen || (zone!=='unit4' && !$('dialog').classList.contains('yan-open')))){
+        daylight?.(now);
+        world.render(now,moved);
+        lastDraw=now;
+      }
     }
     requestAnimationFrame(frame);
   }

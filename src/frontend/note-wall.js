@@ -1,3 +1,4 @@
+import {focusLight} from './daylight.js';
 import * as T from 'three';
 import { illustrate } from './visual.js';
 import { box } from './architecture.js';
@@ -63,10 +64,9 @@ export function createNoteWall(world) {
   group.add(backing);
   // 2 warm grazing museum wall-washer spotlights illuminating the 6.5m memory wall
   for (const offset of [-1.85, 1.85]) {
-    const wash = new T.SpotLight('#ffebd0', 11, 6.2, 0.72, 0.75, 1.55);
-    wash.position.set(position[0] + offset, layout.ceiling - 0.19, position[2] + 1.45);
-    wash.target.position.set(position[0] + offset, position[1] - 0.1, position[2] + 0.1);
-    world.scene.add(wash, wash.target);
+    const {lid,materials}=world.architecture;
+    focusLight(lid,materials,[position[0]+offset,layout.ceiling-.21,layout.trackRows[0]],
+      [position[0]+offset,position[1]-.1,position[2]+.1],'#ffebd0',11,.77);
   }
 
   const header = printPlane(

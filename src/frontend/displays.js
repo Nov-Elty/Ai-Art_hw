@@ -1,11 +1,12 @@
 import * as T from 'three';
 import {bodyRect,scrollWidth,bodyImage,bodyCrop} from './data/yan.js';
+import {focusLight} from './daylight.js';
 import {layout} from './data/layout.js';
 import {exhibition,units} from './data/exhibition.js';
 import {displays} from './data/collection.js';
 import {asset,wallMount} from './spatial.js';
-import {addWallPrint,sheetGeometry,wrapFrames} from './wall-prints.js';
-import {illustrate,chapterTitle} from './visual.js';
+import {addWallPrint,wrapFrames} from './wall-prints.js';
+import {illustrate,chapterTitle,loadImage} from './visual.js';
 import {entranceArtwork,drawEntrancePrint,printSerif} from './entrance-print.js';
 import {posterKey,draftKey,printWidth,printHeight,readLayout} from './entrance-layout.js';
 import {box} from './architecture.js';
@@ -209,20 +210,13 @@ function attachPanel(world,group,w,h,map,material=frame) {
   return board;
 }
 
-function trackSpot(scene,group,color='#ffe7c5',intensity=14,shadows=false) {
+function trackSpot(world,group,color='#ffe7c5',intensity=14,shadows=false) {
   const facing=new T.Vector3(Math.sin(group.rotation.y),0,Math.cos(group.rotation.y));
-  const lamp=new T.SpotLight(color,intensity*1.12,7.5,.62,.68,1.52);
-  lamp.position.copy(group.position).addScaledVector(facing,1.25);
-  lamp.position.y=layout.ceiling-.19;
-  lamp.target.position.copy(group.position).addScaledVector(facing,.08);
-  if(shadows){
-    lamp.castShadow=true;
-    lamp.shadow.mapSize.set(512,512);
-    lamp.shadow.bias=-.0004;
-    lamp.shadow.normalBias=.026;
-    lamp.shadow.camera.near=.2;
-  }
-  scene.add(lamp,lamp.target);
+  const at=group.position.clone().addScaledVector(facing,1.25);
+  at.y=layout.ceiling-.21;
+  const aim=group.position.clone().addScaledVector(facing,.08);
+  const {lid,materials}=world.architecture;
+  focusLight(lid,materials,at.toArray(),aim.toArray(),color,intensity*.75,.73,shadows);
 }
 
 function entrancePoster(){
@@ -321,7 +315,7 @@ export function addDisplays(world) {
     const letters=printPlane(w,h,map,{transparent:true,depthWrite:false});
     letters.position.z=.022;group.add(letters);
     world.scene.add(group);world.targets.push(group);
-    trackSpot(world.scene,group,'#fff4dd',16);
+    trackSpot(world,group,'#fff4dd',16);
   }
   const hero=mounted(layout.poster);
   hero.name='entrance-poster';
@@ -329,7 +323,7 @@ export function addDisplays(world) {
   // A wall print, with just 2 mm of clearance to avoid depth flicker.
   hero.add(printPlane(layout.poster.width,layout.poster.height,entrancePoster()));
   world.scene.add(hero);world.targets.push(hero);
-  trackSpot(world.scene,hero);
+  trackSpot(world,hero);
   addChapterMurals(world.scene);
   addVisitorGuide(world,{canvasMap,printPlane,mounted,serif,sans});
   addWallArt(world.scene);
@@ -355,6 +349,7 @@ export function addDisplays(world) {
         // Leather blotter folio mat + archival reading sheet + brushed-brass paperweight & pen
         const blotter=box(1.30,.008,.66,leather,0,top+.004,.025);visible.add(blotter);
         const sheet=printPlane(1.22,.61,catalogueMap(item,true));
+        sheet.name='reading-page';
         sheet.rotation.x=-Math.PI/2;sheet.rotateZ(Math.PI);sheet.position.set(0,top+.013,.025);
         visible.add(sheet);
         const weight=new T.Mesh(new T.CylinderGeometry(.024,.026,.024,18),brass);
@@ -363,9 +358,6 @@ export function addDisplays(world) {
         pen.rotation.z=Math.PI/2;pen.rotation.y=.22;pen.position.set(-.34,top+.014,-.21);visible.add(pen);
         const image=(item.media ?? []).find(m=>m.kind==='image');
         if(image && !item.warning)mapped(image.url,sheet,true);
-        const focus=new T.Group();
-        group.getWorldPosition(focus.position);focus.position.y+=top;
-        trackSpot(world.scene,focus,'#fff4dd',12);
       } else {
         addVitrineArtifacts(visible,top,data.fixture==='memory-case',item.pages);
         const target=new T.Mesh(new T.BoxGeometry(...fixture.dimensions),new T.MeshBasicMaterial({visible:false}));
@@ -379,10 +371,6 @@ export function addDisplays(world) {
     if(item.id==='part-2-01'){
       action.title='展卷细读《祭侄文稿》';
       addYanWall(group,item.media[0].url,w,h,mapped,world.architecture.materials.lacquer);
-      // One broad pool of light reaches the plaster and both returns.
-      const lamp=new T.SpotLight('#fff0d9',8,6,1.05,.9,1.6);
-      lamp.position.set(0,1.60,1.40);lamp.target.position.set(0,.22,0);
-      group.add(lamp,lamp.target);
       world.scene.add(group);world.targets.push(group);
       continue;
     }
@@ -431,17 +419,17 @@ export function addDisplays(world) {
         }));
         label.position.set(0,-h/2-.14,.025);group.add(label);
       }
-      world.scene.add(group);world.targets.push(group); trackSpot(world.scene,group,'#ffebd2',17,item.type==='comparison');
+      world.scene.add(group);world.targets.push(group); trackSpot(world,group,'#ffebd2',17,item.type==='comparison');
     } else {
       attachPanel(world,group,w,h,catalogueMap(item),item.type==='video'?frame:paper);
-      trackSpot(world.scene,group,item.unit==='unit3'?'#ffe0bd':'#fff0d7',item.unit==='remembrance'?9:15);
+      trackSpot(world,group,item.unit==='unit3'?'#ffe0bd':'#fff0d7',item.unit==='remembrance'?9:15);
     }
   }
   const signs=[
     ['remembrance',{wall:'lower-first',along:.53,side:-1,y:2.64},'逝者的自述'],
     ['remembrance',{wall:'lower-second',along:.51,side:-1,y:2.64},'逝者的自述'],
     ['remembrance',{wall:'north',along:.533,y:2.69},'生者的追忆'],
-    ['unit3',{wall:'north',along:.638,y:2.96}],
+    ['unit3',{wall:'north',along:.64358,y:2.92}],
     ['unit4',{...displays.find(item=>item.id==='modern-scans-a').display,y:2.63},'手写便签']
   ];
   for(const [id,data,section=units[id].number] of signs) {
@@ -490,38 +478,23 @@ function addWallArt(scene){
   const [start,end]=layout.walls.find(wall=>wall.id==='north').points;
   const along=((left.at[0]+right.at[0])/2-start[0])/(end[0]-start[0]);
   const promo=mounted({wall:'north',along,y:1.78,offset:-.01});
-  promo.name='entrance-promo-placeholder';
-  const outline=canvasMap(1600,900,(ctx,w,h)=>{
-    ctx.strokeStyle=rust;ctx.lineWidth=5;
-    ctx.strokeRect(3,3,w-6,h-6);
-    ctx.fillStyle=ink;ctx.font='62px '+serif;
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText('此墙用来放宣传视频',w/2,h/2);
+  // The 16:9 video wall displays the existing key art in standby.
+  promo.name='entrance-promo';
+  const screen=canvasMap(1920,1080,(ctx,w,h)=>{
+    ctx.fillStyle='#eee4d3';ctx.fillRect(0,0,w,h);
+    ctx.fillStyle=rust;ctx.fillRect(1280,755,48,4);
+    ctx.font='33px '+serif;ctx.fillStyle=umber;
+    ctx.fillText(exhibition.subtitle,1280,830,552);
   });
-  promo.add(printPlane(4.8,2.7,outline,{transparent:true,depthWrite:false}));
+  Promise.all([loadImage(exhibition.cover),loadImage('assets/visual/title.png')]).then(([art,title])=>{
+    const ctx=screen.image.getContext('2d');
+    if(art)ctx.drawImage(art,0,0,art.width*.82,art.height,0,0,1180,1080);
+    if(title)ctx.drawImage(title,1260,376,579,265);
+    screen.needsUpdate=true;
+  });
+  promo.add(box(4.875,2.775,.085,bronze,0,0,.045));
+  const face=printPlane(4.8,2.7,screen);face.position.z=.092;promo.add(face);
   scene.add(promo);
-
-  // Reuse the curved exhibit backing, keeping the ornament below the prints.
-  const decals=[
-    ['upper-arc-a',1,.49,'threads',1.04,.42,.45],
-    ['upper-arc-a',1,.43,'moon',.68,.40,.85],
-    ['upper-arc-a',1,.69,'butterfly',.54,.47,.78],
-    ['lower-first',-1,.71,'threads',.99,.42,.6],
-    ['lower-first',-1,.72,'butterfly',.53,.39,.78],
-    ['lower-first',-1,.33,'sprig',.98,.42,.85]
-  ];
-  const loader=new T.TextureLoader(),maps=new Map();
-  for(const [wall,side,along,name,width,y,opacity] of decals){
-    if(!maps.has(name)){
-      const map=loader.load(asset('assets/visual/'+name+'.webp'));
-      map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
-      maps.set(name,map);
-    }
-    const mat=new T.MeshBasicMaterial({map:maps.get(name),transparent:true,opacity,depthWrite:false,toneMapped:false});
-    const height=name==='moon'?width:width*10/13;
-    const geo=sheetGeometry({wall,side,along,width,height,y,offset:-.02});
-    scene.add(new T.Mesh(geo,mat));
-  }
 }
 
 // Match the high-resolution body to its location on the full handscroll.
