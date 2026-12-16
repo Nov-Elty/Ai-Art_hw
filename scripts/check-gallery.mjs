@@ -44,9 +44,11 @@ try {
   await page.screenshot({path:path('02-landing')});
   await page.getByRole('link',{name:'项目介绍'}).click();
   await page.waitForFunction(()=>Math.abs(document.querySelector('#project').getBoundingClientRect().top)<1);
-  const sections=await page.locator('#project .project-unit').evaluateAll(rows=>rows.map(r=>r.getBoundingClientRect().toJSON()));
-  assert.equal(sections.length,3);
-  assert(sections.every((row,i)=>!i || row.top>=sections[i-1].bottom-1));
+  assert.equal(await page.locator('#project .ps-slide:not([hidden])').count(),1);
+  await page.locator('.ps-next').click();
+  await page.locator('.ps-deck').focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await page.locator('.ps-status').textContent(),'01 / 15');
   await page.getByRole('link',{name:'返回顶部'}).click();
   await page.waitForFunction(()=>document.getElementById('landing').scrollTop===0);
   await page.locator('#nickname').fill('展厅访客');

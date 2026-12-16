@@ -7,7 +7,8 @@ import {areaAt,asset} from './spatial.js';
 import {prepareGallery} from './daylight.js';
 import {makeWorld,setView} from './world.js';
 import {addDisplays} from './displays.js';
-import {openGuide,chapters} from './visitor-guide.js';
+import {openGuide} from './visitor-guide.js';
+import {projectSlidesMarkup,initProjectSlides} from './project-slides.js';
 import {createWalker} from './walker.js';
 import {makeMap} from './minimap.js';
 import {createNoteService,createMultiplayerService,createChatService} from './services.js';
@@ -54,29 +55,7 @@ $('app').innerHTML=`
       <a href="#project" class="project-link">项目介绍 <span aria-hidden="true">↓</span></a>
     </div>
     </div>
-    <section id="project" class="project" aria-labelledby="project-label" tabindex="-1">
-      <header class="project-intro">
-        <div>
-          <h2 id="project-label">项目介绍</h2>
-          <p>${exhibition.projectQuestion.split(/(?<=、)/).map(phrase=>`<span>${phrase}</span>`).join('')}</p>
-        </div>
-        <div class="project-copy">${exhibition.projectIntro.map(p=>`<p>${p}</p>`).join('')}</div>
-      </header>
-      ${chapters.map(({id,copy},i)=>`
-        <section class="project-unit">
-          <header>
-            <span class="unit-number" aria-hidden="true">0${i+1}</span>
-            <h3><img src="${asset('assets/visual/'+id+'.png')}" alt="${units[id].title}"></h3>
-            <p>${units[id].cue}</p>
-            <img class="unit-motif" src="${asset('assets/visual/'+units[id].motif+'.webp')}" alt="">
-          </header>
-          <div class="project-copy">${copy.map(p=>`<p>${p}</p>`).join('')}</div>
-        </section>`).join('')}
-      <footer class="project-footer">
-        <a href="#home">返回顶部 <span aria-hidden="true">↑</span></a>
-        <button id="project-enter" class="primary" form="entrance-form" disabled>进入展厅 <span aria-hidden="true">⟶</span></button>
-      </footer>
-    </section>
+    ${projectSlidesMarkup()}
   </section>
   <div id="hud" hidden>
     <header class="hud-top">
@@ -111,6 +90,7 @@ $('app').innerHTML=`
   </div>
   <dialog id="dialog" class="catalogue" aria-labelledby="dialog-title"><div class="dialog-bar"><button class="close quiet" aria-label="关闭窗口">关闭 <span aria-hidden="true">×</span></button></div><div class="dialog-content"></div></dialog>
 `;
+initProjectSlides($('project'));
 const canvas=$('world'),hud=$('hud'), landing=$('landing');
 const reportProgress=(pct,label)=>{$('progress').value=pct;$('load-label').textContent=label;};
 let world,walker,notes,wall,unit4,visitorLayer,drawMap,cover;
