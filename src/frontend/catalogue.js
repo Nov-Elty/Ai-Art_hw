@@ -24,6 +24,11 @@ export function createCatalogue(dialog, onClose) {
       dialog.classList.remove('yan-open');
     }
     inner.querySelectorAll('audio,video').forEach(player => player.pause());
+    inner.querySelectorAll('.promo-film video').forEach(player=>{
+      player.removeAttribute('src');
+      player.load();
+      player.remove();
+    });
   }
   function close(resumeWalk=true) {
     if (!dialog.open) return;
@@ -104,7 +109,11 @@ export function createCatalogue(dialog, onClose) {
           })
         );
         player.addEventListener('error', () => figure.append(el('p', 'notice', '媒体暂不可用。')));
-        if (m.kind === 'video' && m.poster) player.poster = asset(m.poster);
+        if (m.kind === 'video') {
+          player.playsInline = true;
+          player.setAttribute('aria-label', item.title);
+          if (m.poster) player.poster = asset(m.poster);
+        }
         if (m.captions) {
           const track = el('track');
           track.src = asset(m.captions);
@@ -259,7 +268,13 @@ export function createCatalogue(dialog, onClose) {
     const content=open(null,'展览前言');
     for(const copy of exhibition.preface)text(content,copy,'preface-copy');
   }
-  return {open,exhibit,index,preface,close,get isOpen(){return dialog.open;}};
+  function promo() {
+    const content=open(null,'《'+exhibition.title+'》展览宣传片');
+    const film=mediaBlock(exhibition,[exhibition.film]);
+    film.classList.add('promo-film');
+    content.append(film);
+  }
+  return {open,exhibit,index,preface,promo,close,get isOpen(){return dialog.open;}};
 }
 
 function noteThumbCard(note) {

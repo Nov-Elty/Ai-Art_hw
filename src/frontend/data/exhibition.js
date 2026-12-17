@@ -8,6 +8,7 @@ export const units={
 export const exhibition={
   title:'在生命有限的地方',
   subtitle:'在告别与追忆间书写生命',
+  film:{kind:'video',url:'assets/promo/film.mp4',poster:'assets/promo/cover.jpg',duration:'03:00'},
   institution:'北京大学《视觉艺术与计算美学》',
   projectQuestion:'死亡如何被讲述、看见与记住？',
   projectIntro:[

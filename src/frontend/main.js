@@ -146,6 +146,7 @@ function activate(picked) {
   interactionMode=walker.dragMode?'drag':'lock';
   block();
   if(target.kind==='preface')catalogue.preface();
+  if(target.kind==='promo')catalogue.promo();
   if(target.kind==='guide')openGuide(catalogue,target.plan,target.brochure);
   if(target.kind==='exhibit')catalogue.exhibit(target.item);
   if(target.kind==='wall')notes.wall(nickname,onNotePublished);
@@ -347,7 +348,7 @@ canvas.addEventListener('click',e=>{
   if(walker.active && !walker.dragMode && !walker.freeCursor)return activate();
   if(tapStart){
     const hit=world.gaze(4.8,pointerPoint(e));
-    if(hit && (walker.freeCursor || hit.kind==='preface' || hit.kind==='guide' || hit.item?.id==='part-2-01'))return activate(hit);
+    if(hit && (walker.freeCursor || hit.kind==='preface' || hit.kind==='promo' || hit.kind==='guide' || hit.item?.id==='part-2-01'))return activate(hit);
   }
   if(!walker.active && action)activate();
 });
@@ -475,7 +476,7 @@ async function start() {
         action=top||catalogue.isOpen||!$('chat').hidden||walker.freeCursor?null:world.gaze();
         wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
-        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface' || action?.item?.part===3 || action?.item?.unit==='remembrance');
+        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface' || action?.kind==='promo' || action?.item?.part===3 || action?.item?.unit==='remembrance');
         $('interaction').classList.toggle('moon-prompt',action?.item?.unit==='remembrance' && action.item.id!=='part-2-01');
         if(action){
           const prompt=(walker.isTouch?'点击  ·  ':'E  ·  ')+action.title;

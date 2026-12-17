@@ -92,12 +92,16 @@ export function makeWorld(canvas,white=false) {
   function gaze(max=4.8,point=center) {
     if(top) return null;
     camera.updateMatrixWorld();
-    ray.setFromCamera(point,camera); ray.far=max;
+    // The entrance screen can be viewed from across the foyer.
+    ray.setFromCamera(point,camera); ray.far=Math.max(max,10);
     const hits=ray.intersectObjects([architecture.arch,architecture.fittings,...targets],true);
     for(const hit of hits) {
       let mesh=hit.object;
       while(mesh && !mesh.userData.action) mesh=mesh.parent;
-      if(mesh) return mesh.userData.action;
+      if(mesh) {
+        const action=mesh.userData.action;
+        return hit.distance<=max || action.kind==='promo' ? action : null;
+      }
       if(hit.object.material?.transparent) continue;
       return null;
     }

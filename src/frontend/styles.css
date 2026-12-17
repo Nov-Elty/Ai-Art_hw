@@ -144,6 +144,16 @@ p,h1,h2,figure{margin:0}
 .voice-panel .primary{background:#f1ddbc;color:#334450}
 .voice-panel .primary:hover{background:#fff1d8}
 .media-item audio,.media-item video{display:block;width:100%}
+.catalogue:has(.promo-film){width:min(1080px,94vw,calc((96dvh - 60px) * 16 / 9));max-height:96dvh;background:#191715}
+.catalogue:has(.promo-film) .dialog-bar{height:56px;align-items:center}
+.dialog-content:has(.promo-film){padding:0;color:var(--paper)}
+.dialog-content:has(.promo-film) .dialog-title{position:absolute;inset:0 94px auto;height:56px;display:grid;place-items:center;margin:0;font:400 19px/1.4 var(--serif)}
+.media-grid.promo-film{display:block;margin:0}
+.promo-film video{aspect-ratio:16/9;object-fit:contain;background:#111}
+@media(max-width:650px),(max-height:445px){
+  .catalogue:has(.promo-film) .dialog-bar{background-image:none;padding-inline:8px}
+  .dialog-content:has(.promo-film) .dialog-title{left:8px;justify-items:start;font-size:clamp(13px,4vw,17px)}
+}
 .media-item .caption{margin-top:8px;overflow-wrap:anywhere}
 .image-button{border:0;padding:0;display:block;margin-inline:auto;max-width:100%;background:transparent}
 .image-button img{display:block;max-width:100%;height:auto;max-height:55dvh;object-fit:contain}

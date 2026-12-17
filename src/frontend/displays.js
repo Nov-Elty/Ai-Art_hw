@@ -329,7 +329,7 @@ export function addDisplays(world) {
   addChapterMurals(world.scene);
   addMoonRoom(world.scene,{canvasMap,serif,sans});
   addVisitorGuide(world,{canvasMap,printPlane,mounted,serif,sans});
-  addWallArt(world.scene);
+  addPromoScreen(world);
   const blossom=mounted({wall:'third-diagonal-north',side:-1,y:1.58});
   const branch=canvasMap(720,555,()=>{});
   illustrate(branch,'sprig',0,0,720);
@@ -488,29 +488,31 @@ function addChapterMurals(scene){
   }
 }
 
-function addWallArt(scene){
+function addPromoScreen(world){
   // Centre the 16:9 outline between the first two columns on the north wall.
   const [left,right]=layout.columns.filter(column=>column.id==='north-0' || column.id==='north-1');
   const [start,end]=layout.walls.find(wall=>wall.id==='north').points;
   const along=((left.at[0]+right.at[0])/2-start[0])/(end[0]-start[0]);
   const promo=mounted({wall:'north',along,y:1.78,offset:-.01});
-  // The 16:9 video wall displays the existing key art in standby.
   promo.name='entrance-promo';
-  const screen=canvasMap(1920,1080,(ctx,w,h)=>{
-    ctx.fillStyle='#eee4d3';ctx.fillRect(0,0,w,h);
-    ctx.fillStyle=rust;ctx.fillRect(1280,755,48,4);
-    ctx.font='33px '+serif;ctx.fillStyle=umber;
-    ctx.fillText(exhibition.subtitle,1280,830,552);
+  promo.userData.action={kind:'promo',title:'观看展览宣传片'};
+  // Keep the gallery static. Only the detail dialog creates a video player.
+  const screen=canvasMap(1600,900,(ctx,w,h)=>{
+    ctx.fillStyle='#1d201f';ctx.fillRect(0,0,w,h);
   });
-  Promise.all([loadImage(exhibition.cover),loadImage('assets/visual/title.png')]).then(([art,title])=>{
+  loadImage(exhibition.film.poster).then(still=>{
     const ctx=screen.image.getContext('2d');
-    if(art)ctx.drawImage(art,0,0,art.width*.82,art.height,0,0,1180,1080);
-    if(title)ctx.drawImage(title,1260,376,579,265);
+    if(still)ctx.drawImage(still,0,0,1600,900);
+    ctx.fillStyle='#201b19e6';ctx.fillRect(1188,783,376,81);
+    ctx.fillStyle='#f7ecd6';
+    ctx.beginPath();ctx.moveTo(1218,807);ctx.lineTo(1245,823);ctx.lineTo(1218,839);ctx.fill();
+    ctx.font='35px '+serif;ctx.fillText('展览宣传片',1265,836);
+    ctx.font='31px Georgia,serif';ctx.fillText(exhibition.film.duration,1464,834);
     screen.needsUpdate=true;
   });
   promo.add(box(4.875,2.775,.085,bronze,0,0,.045));
   const face=printPlane(4.8,2.7,screen);face.position.z=.092;promo.add(face);
-  scene.add(promo);
+  world.scene.add(promo);world.targets.push(promo);
 }
 
 // Match the high-resolution body to its location on the full handscroll.
