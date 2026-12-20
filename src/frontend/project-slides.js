@@ -91,4 +91,23 @@ export function initProjectSlides(root) {
   // Focus follows the home-page anchor, so arrows work without a second click.
   document.querySelector('a.project-link').addEventListener('click',()=>requestAnimationFrame(()=>deck.focus({preventScroll:true})));
   if(location.hash==='#project')deck.focus({preventScroll:true});
+
+  // Borrow the live deck so the two entrances share content, keyboard and touch controls.
+  return container=>{
+    const homePage=current;
+    const placeholder=document.createComment('project slides');
+    deck.replaceWith(placeholder);
+    const frame=document.createElement('div');
+    frame.className='project project-presentation gallery-presentation';
+    frame.append(deck);
+    container.append(frame);
+    show(0);
+    slides[0].scrollTop=0;
+    deck.focus({preventScroll:true});
+    return ()=>{
+      if(document.fullscreenElement===deck)document.exitFullscreen().catch(()=>{});
+      placeholder.replaceWith(deck);
+      show(homePage);
+    };
+  };
 }

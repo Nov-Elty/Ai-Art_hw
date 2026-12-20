@@ -426,3 +426,40 @@ input[type=checkbox],input[type=range]{accent-color:var(--accent)}
 
 .collection-part .reading-section{color:#674d36;font:400 24px/1.4 MoonBrush,"Kaiti SC",KaiTi,var(--serif);margin:6px 0 8px}
 .collection-part .reading-section.part-1{color:#354855}
+
+/* Exhibition introduction inside the gallery */
+.preface-slides{margin-top:1.5em}
+.catalogue.slides-open{width:min(1400px,96vw);height:min(960px,96dvh);max-height:none;max-width:none}
+.slides-open .dialog-bar{align-items:center;height:54px}
+.slides-open .dialog-title{position:absolute;top:0;left:105px;right:100px;line-height:54px;text-align:center;color:var(--paper);font-size:20px}
+.slides-open .dialog-content{padding:0;flex:1;overflow:hidden}
+.slides-open .project.gallery-presentation{height:100%;min-height:0;padding:0;border:0}
+.gallery-presentation .ps-deck:not(:fullscreen){height:100%;max-width:none;display:flex;flex-direction:column;border:0;box-shadow:none}
+.gallery-presentation .ps-stage{flex:1;min-height:0;height:auto;overflow:auto;overscroll-behavior:contain}
+.gallery-presentation .ps-toolbar,.gallery-presentation .ps-controls,.gallery-presentation .ps-progress{flex:none}
+@media(max-width:860px){
+  .toolbar .status-pill{display:none}
+  .toolbar{flex-wrap:wrap;justify-content:flex-end;gap:4px}
+  .toolbar button{white-space:nowrap;padding:6px 9px}
+}
+@media(max-width:530px){
+  .toolbar{display:grid;grid-template-columns:repeat(2,1fr)}
+  .toolbar button{min-height:34px;padding:5px 10px}
+  .catalogue.slides-open{width:100vw;height:100dvh;border:none}
+  .slides-open .dialog-bar{background-image:none}
+  .slides-open .dialog-title{left:16px;text-align:left}
+  .gallery-presentation .ps-toolbar button,.gallery-presentation .ps-toolbar select,
+  .gallery-presentation .ps-controls button,.gallery-presentation .ps-status{font-size:16px}
+}
+
+/* The quotation is kept separate from the curators' closing words. */
+.catalogue:has(.epilogue){width:min(760px,96vw);max-height:94dvh}
+.dialog-content:has(.epilogue){text-align:center;padding-block:clamp(18px,3vh,40px)}
+.dialog-content:has(.epilogue) .dialog-title{font:400 19px/1.5 var(--serif);color:var(--accent);letter-spacing:.42em;text-indent:.42em}
+.epilogue{font:400 clamp(17px,1.48vw,21px)/1.85 var(--serif);text-wrap:pretty}
+.epilogue-quote{margin:0 0 .85em;white-space:pre-line;font:400 clamp(24px,3.3vw,38px)/1.45 ShenInscription,KaiTi,var(--serif)}
+.epilogue-quote cite{display:block;font:400 13px/1.8 var(--sans);letter-spacing:.12em;color:var(--muted);margin-top:10px}
+.epilogue-quote::after{content:"";display:block;width:36px;height:2px;background:var(--accent);margin:16px auto 0}
+.epilogue p{text-wrap:balance}
+.epilogue-pair{margin:.82em 0;white-space:pre-line}
+.epilogue-ending{font-size:1.16em;letter-spacing:.08em;color:var(--accent)}

@@ -71,6 +71,25 @@ try {
   assert(!await page.locator('#resume').isVisible());
   console.log('PASS entrance, pointer lock, release, drag fallback and Escape');
 
+  await page.getByRole('button',{name:'展厅介绍',exact:true}).click();
+  await heading('展厅介绍');
+  assert.equal(await dialog.locator('.ps-slide').count(),15);
+  await page.keyboard.press('End');
+  assert.equal(await dialog.locator('.ps-status').textContent(),'15 / 15');
+  await close();
+  await checkEntranceDrag();
+  await e();await heading('展览前言');
+  await dialog.getByRole('button',{name:/打开介绍用的 PPT/}).click();
+  assert.equal(await dialog.locator('.ps-status').textContent(),'01 / 15');
+  await close();
+  assert.equal(await page.locator('#project .ps-deck').count(),1);
+  await go('?debug&view=epilogue');
+  await e();await heading('结语');
+  assert.match(await dialog.locator('.epilogue-quote').textContent(),/照我思索，能理解我\n照我思索，可认识人/);
+  assert.equal(await dialog.locator('.epilogue-ending').textContent(),'知死而珍惜，知生而热烈');
+  await close();
+  console.log('PASS gallery introduction and closing inscription');
+
   await go('?debug&view=workshop');
   await e();await heading('留下一句话');
   const writing=dialog.getByRole('textbox',{name:'留言'});

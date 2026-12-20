@@ -13,7 +13,7 @@ import {
   renderPosterCanvas
 } from './unit4-data.js';
 
-export function createCatalogue(dialog, onClose) {
+export function createCatalogue(dialog, mountSlides, onClose) {
   const inner=dialog.querySelector('.dialog-content');
 
   let disposeReader;
@@ -21,7 +21,7 @@ export function createCatalogue(dialog, onClose) {
     if(disposeReader){
       disposeReader();
       disposeReader=null;
-      dialog.classList.remove('yan-open');
+      dialog.classList.remove('yan-open','slides-open');
     }
     inner.querySelectorAll('audio,video').forEach(player => player.pause());
     inner.querySelectorAll('.promo-film video').forEach(player=>{
@@ -179,7 +179,20 @@ export function createCatalogue(dialog, onClose) {
     const back=button(label,'quiet collection-back',restore);
     inner.prepend(back);back.focus({preventScroll:true});
   }
+  function epilogue(item) {
+    const content=open(null,'结语');
+    const passage=el('section','epilogue');
+    const inscription=el('blockquote','epilogue-quote',item.inscription);
+    inscription.append(el('cite','','沈从文　／　听涛山墓碑'));
+    passage.append(inscription,
+      el('p','','今天我们站在这里谈论死亡，不是为了恐惧，更不是为了悲伤。不论死，焉知生？'),
+      el('p','','谈论死亡，是为了更好的珍视生命。'),
+      el('p','epilogue-pair','回顾、思考我们的今天\n期待、爱护我们的明天'),
+      el('p','epilogue-ending','知死而珍惜，知生而热烈'));
+    content.append(passage);
+  }
   function exhibit(item) {
+    if(item.id==='wall-guide')return epilogue(item);
     const group=readingGroups.find(g=>g.items.some(record=>record.id===item.id));
     const container=open([units[item.unit].title,group?.title,item.number].filter(Boolean).join(' / '),item.title);
     if(item.id==='part-2-01'){
@@ -264,9 +277,15 @@ export function createCatalogue(dialog, onClose) {
       container.append(section);
     }
   }
+  function intro() {
+    const content=open(null,'展厅介绍');
+    dialog.classList.add('slides-open');
+    disposeReader=mountSlides(content);
+  }
   function preface() {
     const content=open(null,'展览前言');
     for(const copy of exhibition.preface)text(content,copy,'preface-copy');
+    content.append(button('打开介绍用的 PPT →','primary preface-slides',intro));
   }
   function promo() {
     const content=open(null,'《'+exhibition.title+'》展览宣传片');
@@ -274,7 +293,7 @@ export function createCatalogue(dialog, onClose) {
     film.classList.add('promo-film');
     content.append(film);
   }
-  return {open,exhibit,index,preface,promo,close,get isOpen(){return dialog.open;}};
+  return {open,exhibit,index,intro,preface,promo,close,get isOpen(){return dialog.open;}};
 }
 
 function noteThumbCard(note) {

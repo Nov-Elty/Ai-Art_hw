@@ -63,6 +63,7 @@ $('app').innerHTML=`
       <div class="toolbar">
         <span id="connection" class="status-pill">${demo?'本地演示':'单机参观'}</span>
         <button id="cursor-mode" class="hud-button" hidden>Ctrl · 释放鼠标</button>
+        <button id="gallery-intro" class="hud-button">展厅介绍</button>
         <button id="gallery-catalogue" class="hud-button">展品图录</button>
         <button id="help" class="hud-button">帮助</button>
         <button id="settings" class="hud-button">设置</button>
@@ -90,7 +91,7 @@ $('app').innerHTML=`
   </div>
   <dialog id="dialog" class="catalogue" aria-labelledby="dialog-title"><div class="dialog-bar"><button class="close quiet" aria-label="关闭窗口">关闭 <span aria-hidden="true">×</span></button></div><div class="dialog-content"></div></dialog>
 `;
-initProjectSlides($('project'));
+const mountSlides=initProjectSlides($('project'));
 const canvas=$('world'),hud=$('hud'), landing=$('landing');
 const reportProgress=(pct,label)=>{$('progress').value=pct;$('load-label').textContent=label;};
 let world,walker,notes,wall,unit4,visitorLayer,drawMap,cover;
@@ -100,7 +101,7 @@ const debugControls=debug;
 function refreshResume() {
   $('resume').hidden=!(entered && !top && !catalogue.isOpen && $('chat').hidden && !walker?.active && !worldOnly);
 }
-const catalogue=createCatalogue($('dialog'),resumeWalk=>{
+const catalogue=createCatalogue($('dialog'),mountSlides,resumeWalk=>{
   const mode=interactionMode;
   interactionMode=null;
   if(resumeWalk && mode)resume(mode==='drag');
@@ -108,11 +109,13 @@ const catalogue=createCatalogue($('dialog'),resumeWalk=>{
 });
 $('dialog').querySelector('.close').addEventListener('click',()=>catalogue.close());
 $('landing-catalogue').onclick=()=>catalogue.index();
-$('gallery-catalogue').onclick=openCollection;
-function openCollection(){
+$('gallery-catalogue').onclick=()=>openCollection();
+$('gallery-intro').onclick=()=>openCollection('intro');
+function openCollection(section){
   if(!walker || top || catalogue.isOpen)return;
   $('chat').hidden=true;$('chat-toggle').hidden=false;
   interactionMode=walker.active ? (walker.dragMode?'drag':'lock') : null;
+  if(section==='intro'){block();catalogue.intro();return;}
   const item=(action ?? world.gaze())?.item;
   const side=item?.part ?? item?.relatedExhibits?.[0]?.part;
   block();catalogue.index(zone==='unit3'?3:zone==='unit4'?4:side===2?2:1);
@@ -311,6 +314,7 @@ document.addEventListener('keydown',e=>{
   if(!entered || e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey)return;
   if(e.code==='Escape' && !$('chat').hidden){e.preventDefault();$('chat-close').click();return;}
   if(e.code==='Escape' && top){e.preventDefault();setTop(false);return;}
+  if(e.code==='Escape' && document.fullscreenElement)return;
   if(e.code==='Escape' && catalogue.isOpen){e.preventDefault();catalogue.close();return;}
   if(e.code==='Escape' && walker.active && !walker.locked){e.preventDefault();controls();return;}
   if(typing)return;
@@ -348,7 +352,7 @@ canvas.addEventListener('click',e=>{
   if(walker.active && !walker.dragMode && !walker.freeCursor)return activate();
   if(tapStart){
     const hit=world.gaze(4.8,pointerPoint(e));
-    if(hit && (walker.freeCursor || hit.kind==='preface' || hit.kind==='promo' || hit.kind==='guide' || hit.item?.id==='part-2-01'))return activate(hit);
+    if(hit && (walker.freeCursor || hit.item?.id==='wall-guide' || hit.kind==='preface' || hit.kind==='promo' || hit.kind==='guide' || hit.item?.id==='part-2-01'))return activate(hit);
   }
   if(!walker.active && action)activate();
 });
@@ -397,7 +401,7 @@ async function start() {
   const requested=layout.views.find(v=>v.id===params.get('view'));
   if(requested)setView(world.camera,requested);
   if(debugControls || worldOnly){enter();setTop(params.has('plan')); if(worldOnly)$('debug').hidden=true;}
-  const tourViews=['moon-fork','moon-entry','family','nobel','letter-wall','body','family-letters','unit1','unit2','portraits','media','xu','elegy','zhao','sushi','jiangchengzi','xiaoshan','yangjiang','catalogue','yan','moonlight','chair','loquat','sunset','morning','keats','workshop','third','hamlet','camellia','fleurs','munch','manuscript','scrolls','woolf','ophelia','blossom','skylight','promo'];
+  const tourViews=['epilogue','moon-fork','moon-entry','family','nobel','letter-wall','body','family-letters','unit1','unit2','portraits','media','xu','elegy','zhao','sushi','jiangchengzi','xiaoshan','yangjiang','catalogue','yan','moonlight','chair','loquat','sunset','morning','keats','workshop','third','hamlet','camellia','fleurs','munch','manuscript','scrolls','woolf','ophelia','blossom','skylight','promo'];
   if(tourViews.includes(requested?.id) && !params.has('white') && !worldOnly && !params.has('plan') && !params.has('debug')){
     $('debug').hidden=true;
     resume(true);
@@ -476,7 +480,7 @@ async function start() {
         action=top||catalogue.isOpen||!$('chat').hidden||walker.freeCursor?null:world.gaze();
         wall?.setGaze(action);
         $('interaction').hidden=!action || (!walker.active && !$('resume').hidden) || top;
-        $('interaction').classList.toggle('preface-prompt',action?.kind==='preface' || action?.kind==='promo' || action?.item?.part===3 || action?.item?.unit==='remembrance');
+        $('interaction').classList.toggle('preface-prompt',action?.item?.id==='wall-guide' || action?.kind==='preface' || action?.kind==='promo' || action?.item?.part===3 || action?.item?.unit==='remembrance');
         $('interaction').classList.toggle('moon-prompt',action?.item?.unit==='remembrance' && action.item.id!=='part-2-01');
         if(action){
           const prompt=(walker.isTouch?'点击  ·  ':'E  ·  ')+action.title;
@@ -493,7 +497,7 @@ async function start() {
       // redraws for asynchronously loaded prints when the camera is at rest.
       const animated=nearMeadow || multiplayer.status!=='offline';
       const interval=catalogue.isOpen?250:now-lastChange<450?0:animated?30:160;
-      if(now-lastDraw>=interval && (!catalogue.isOpen || (zone!=='unit4' && !$('dialog').classList.contains('yan-open')))){
+      if(now-lastDraw>=interval && (!catalogue.isOpen || (zone!=='unit4' && !$('dialog').matches('.yan-open,.slides-open')))){
         daylight?.(now);
         world.render(now,moved);
         lastDraw=now;

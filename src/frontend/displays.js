@@ -381,6 +381,7 @@ export function addDisplays(world) {
       world.scene.add(group);world.targets.push(group);
       continue;
     }
+    if(item.id==='wall-guide')action.title='阅读结语';
     if(item.inscription){addInscription(item,group,w,h);continue;}
     const preview=item.warning ? [] : item.wallMedia ?? (item.media ?? []).flatMap(media=>{
       if(media.kind==='image')return [media];
